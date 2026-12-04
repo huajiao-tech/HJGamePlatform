@@ -57,8 +57,8 @@ Creator 3.8.8 上游模板的原文声明随源码保留。`LicenseRef-Cocos-Cre
 | 项目位置 | 按 Creator 专用条款记录的上游内容 | 鸿蒙 Release HAR |
 | --- | --- | --- |
 | [Android/iOS Core 入口](android/cocos-core/src/main/cpp/CoreGame.cpp)、[Android 嵌入入口](android/runtime/src/main/cpp/EmbeddedGame.cpp) | `Game.cpp` 模板骨架，2017–2018 Xiamen Yaji Software Co., Ltd. | 无对应输入。 |
-| [Harmony 页面入口](harmony/har/BilliardsCocosView.ets) | 基于固定提交的 `pages/index.ets`，2022–2023 Xiamen Yaji Software Co., Ltd.。项目修改使用 `LGPL-2.1-only`。[上游署名和条款原文](NOTICE) | 作为 HAR 的 `src/main/ets/pages/index.ets`。 |
-| Harmony Creator ArkTS 导出 | `WorkerManager.ets`、`game.ts`、`sys-ability-polyfill.ets`、`cocos_worker.ets`、`ui_port.ts`、`Constants.ts`、`WorkerPort.ts`、`CocosVideoPlayer.ets`、`CocosWebView.ets`、`EditBoxDialog.ets`。 | 各原声明与来源路径列入 HAR 的 `THIRD_PARTY_NOTICES.txt`。 |
+| [Harmony 页面入口](harmony/har/BilliardsCocosView.ets) | 宿主页面、输入框和媒体组件按现有宿主接口和 Worker 协议独立实现，采用 `LGPL-2.1-only`。[旧实现的上游署名和条款](NOTICE) | 页面作为 `src/main/ets/pages/index.ets`。构建移除导出工程中的 Creator 输入框、WebView 和视频组件。 |
+| Harmony Creator ArkTS 导出 | `WorkerManager.ets`、`game.ts`、`sys-ability-polyfill.ets`、`cocos_worker.ets`、`ui_port.ts`、`Constants.ts`、`WorkerPort.ts`。 | 各原声明与来源路径列入 HAR 的 `THIRD_PARTY_NOTICES.txt`。 |
 | Android Core 的 Cocos Java 源集 | `CocosAudioFocusManager.java`、`CocosDownloader.java`、`CocosWebView.java`、`JsbBridge.java`、`JsbBridgeWrapper.java`。 | 无对应输入。 |
 | 三端的原生模板头文件 | `templates/common/Classes/Game.h`，2018 Xiamen Yaji Software Co., Ltd.。 | Harmony、Android 和 iOS Core 构建均引用。 |
 | iOS Core 的其余平台输入 | Apple 音频 `AudioCache.mm`、`AudioDecoder.mm`、`AudioPlayer.mm`，以及 `View.mm` 和各模块中带原条款的实现。 | 无对应输入。 |

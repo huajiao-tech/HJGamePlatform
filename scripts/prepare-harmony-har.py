@@ -41,7 +41,6 @@ def creator_native_notices(engine: Path) -> bytes:
     for relative in (
         'templates/common/Classes/Game.cpp',
         'templates/common/Classes/Game.h',
-        'templates/harmonyos-next/entry/src/main/ets/pages/index.ets',
         'templates/harmonyos-next/entry/src/main/ets/cocos/WorkerManager.ets',
         'templates/harmonyos-next/entry/src/main/ets/cocos/game.ts',
         'templates/harmonyos-next/entry/src/main/ets/cocos/oh-adapter/sys-ability-polyfill.ets',
@@ -49,9 +48,6 @@ def creator_native_notices(engine: Path) -> bytes:
         'templates/harmonyos-next/entry/src/main/ets/workers/ui_port.ts',
         'templates/harmonyos-next/entry/src/main/ets/common/Constants.ts',
         'templates/harmonyos-next/entry/src/main/ets/common/WorkerPort.ts',
-        'templates/harmonyos-next/entry/src/main/ets/components/CocosVideoPlayer.ets',
-        'templates/harmonyos-next/entry/src/main/ets/components/CocosWebView.ets',
-        'templates/harmonyos-next/entry/src/main/ets/components/EditBoxDialog.ets',
         'native/cocos/platform/openharmony/FileUtils-OpenHarmony.cpp',
         'native/cocos/platform/openharmony/FileUtils-OpenHarmony.h',
         'native/cocos/platform/openharmony/OpenHarmonyPlatform.cpp',
@@ -91,10 +87,7 @@ def creator_native_notices(engine: Path) -> bytes:
         header, end, _ = (engine/relative).read_bytes().partition(b'*/')
         if not end or not header.removeprefix(b'\xef\xbb\xbf').startswith(b'/*') or b'solely to develop games' not in header:
             raise ValueError(f'Expected the original Creator notice in {relative}')
-        label = relative
-        if relative == 'templates/harmonyos-next/entry/src/main/ets/pages/index.ets':
-            label += ' (upstream of harmony/har/BilliardsCocosView.ets)'
-        sections.append(label.encode() + b'\n' + header + end)
+        sections.append(relative.encode() + b'\n' + header + end)
     return b'\n\n'.join(sections) + b'\n'
 
 
@@ -187,6 +180,8 @@ def main() -> None:
         if path.name not in ('Index.ets', 'BilliardsCocosView.ets', 'BilliardsSocketBridge.ets'):
             shutil.copy2(path, MODULE/'src/main/ets'/path.name)
     shutil.copy2(SOURCE/'BilliardsCocosView.ets', MODULE/'src/main/ets/pages/index.ets')
+    for template_component in ('EditBoxDialog.ets', 'CocosWebView.ets', 'CocosVideoPlayer.ets'):
+        (MODULE/'src/main/ets/components'/template_component).unlink(missing_ok=True)
     shutil.copy2(SOURCE/'Index.ets', MODULE/'Index.ets')
     types = MODULE/'src/main/cpp/types/libcocos/index.d.ets'
     edit(types, 'export const evalString: (value: string)',

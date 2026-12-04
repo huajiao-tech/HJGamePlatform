@@ -173,6 +173,7 @@ path = [
   "harmony/har/AudioReleaseCompatibility.ets",
   "harmony/har/BilliardsLoadingAnimation.ets",
   "harmony/har/BilliardsLoadingOverlay.ets",
+  "harmony/har/BilliardsCocosView.ets",
   "harmony/har/BilliardsRuntime.ets",
   "harmony/har/BilliardsSession.ets",
   "harmony/har/Index.ets",
@@ -182,6 +183,8 @@ path = [
   "harmony/har/RuntimeControl.ets",
   "harmony/har/GamePlatformV2.ets",
   "harmony/har/GameViewLayout.ets",
+  "harmony/har/HostMediaOverlays.ets",
+  "harmony/har/HostTextInput.ets",
   "harmony/har/PlatformConfiguration.ets",
   "harmony/har/PlatformHTTP.ets",
   "harmony/har/PlatformTypes.ets",
@@ -1601,12 +1604,6 @@ SPDX-FileCopyrightText = "2018 Xiamen Yaji Software Co., Ltd."
 SPDX-License-Identifier = "LicenseRef-Cocos-Creator-Native-Template"
 
 # These files contain project changes and upstream portions. See LICENSE-SCOPE.md for the per-source terms.
-[[annotations]]
-path = "harmony/har/BilliardsCocosView.ets"
-precedence = "closest"
-SPDX-FileCopyrightText = ["2022-2023 Xiamen Yaji Software Co., Ltd.", "2026 Game Platform contributors"]
-SPDX-License-Identifier = "LicenseRef-Cocos-Creator-Native-Template AND LGPL-2.1-only"
-
 [[annotations]]
 path = "scripts/prepare-embedded-adapter.py"
 precedence = "closest"
