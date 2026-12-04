@@ -10,8 +10,8 @@ final class PackageArchiveTests: XCTestCase {
     private func fixture(manifestChange: (inout [String: Any]) -> Void = { _ in }, extra: [PackageZIPTests.Spec] = []) throws -> (URL, URL, CatalogPolicy.Selection) {
         let files = [PackageZIPTests.Spec(name: "bundle/cc.config.json", data: Data("{}".utf8)),
                      PackageZIPTests.Spec(name: "bundle/index.js", data: Data("export const main = 1;".utf8), method: 8)]
-        var manifest: [String: Any] = ["schemaVersion": 3, "gameId": "probe", "version": "1.0.0", "platform": "ios", "engineBuildId": "test-engine", "runtimeApiVersion": 1,
-                                      "bundleName": "probe", "entryScene": "Main", "requiredCapabilities": [],
+        var manifest: [String: Any] = ["schemaVersion": 4, "gameId": "probe", "version": "1.0.0", "platform": "ios", "runtimeApiVersion": 1,
+                                      "bundleName": "probe", "entryScene": "Main",
                                       "files": files.map { ["path": $0.name, "size": $0.data.count, "sha256": ContentDisk.sha($0.data)] }]
         manifestChange(&manifest)
         let bytes = try JSONSerialization.data(withJSONObject: manifest, options: [.sortedKeys])

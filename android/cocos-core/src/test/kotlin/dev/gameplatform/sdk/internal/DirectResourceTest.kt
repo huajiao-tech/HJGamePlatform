@@ -54,15 +54,14 @@ class DirectResourceTest {
         bytes = PackageFixtures.zip(listOf(PackageFixtures.Item("../escape", byteArrayOf(1))))
         assertEquals(SdkError.Code.PACKAGE_FORMAT, assertThrows(SdkError::class.java) { engine.prepare(request(), OperationToken()) { _, _, _ -> } }.code)
     }
-    @Test fun bothManifestFormatsAndOptionalMinimumUseTheSameCachePipeline() {
-        for (schema in listOf(3, 4)) for (minimum in listOf(null, "0.4.0", "0.4.1")) {
-            val manifest = JSONObject(PackageFixtures.manifest()).put("schemaVersion", schema)
-            if (schema == 4) { manifest.remove("engineBuildId"); manifest.remove("requiredCapabilities") }
+    @Test fun schema4AndOptionalMinimumUseTheSameCachePipeline() {
+        for (minimum in listOf(null, "0.4.0", "0.4.1")) {
+            val manifest = JSONObject(PackageFixtures.manifest())
             if (minimum != null) manifest.put("minSdkVersion", minimum)
             bytes = PackageFixtures.packageBytes(manifest = manifest.toString())
             val before = downloads
             val first = engine.prepare(request(), OperationToken()) { _, _, _ -> }.installed
-            assertEquals(schema, first.manifest.schemaVersion); assertEquals(minimum, first.manifest.minSdkVersion)
+            assertEquals(4, first.manifest.schemaVersion); assertEquals(minimum, first.manifest.minSdkVersion)
             val directory = first.directory; first.close()
             val cached = engine.prepare(request(), OperationToken()) { _, _, _ -> }.installed
             assertEquals(directory, cached.directory); cached.close()

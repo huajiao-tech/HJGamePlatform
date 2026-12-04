@@ -42,9 +42,7 @@ def _inspect_package(filename, platform):
         manifest = project.strict_json(archive.read('manifest.json'))
         common = {'schemaVersion', 'gameId', 'version', 'runtimeApiVersion', 'bundleName', 'entryScene', 'files'}
         schema = manifest.get('schemaVersion') if isinstance(manifest, dict) else None
-        required = common | ({'platform', 'engineBuildId'} if schema == 3 else set())
-        optional = {'minSdkVersion', 'requiredCapabilities'} if schema == 3 else {'platform', 'minSdkVersion'}
-        if type(schema) is not int or schema not in (3, 4) or set(manifest) - optional != required:
+        if type(schema) is not int or schema != 4 or set(manifest) - {'platform', 'minSdkVersion'} != common:
             raise ValueError('USB ZIP has an unsupported manifest shape')
         identity = project.game_id(manifest['gameId'])
         if manifest['bundleName'] != identity or not isinstance(manifest['version'], str) or not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', manifest['version']):
@@ -54,8 +52,6 @@ def _inspect_package(filename, platform):
         if 'minSdkVersion' in manifest: parse_sdk_version(manifest['minSdkVersion'])
         if type(manifest['runtimeApiVersion']) is not int or manifest['runtimeApiVersion'] < 1 or not isinstance(manifest['entryScene'], str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}', manifest['entryScene']):
             raise ValueError('USB ZIP runtime/scene metadata is invalid')
-        if schema == 3 and (not isinstance(manifest['engineBuildId'], str) or not 0 < len(manifest['engineBuildId']) <= 256):
-            raise ValueError('USB legacy ZIP engine metadata is invalid')
         rows = manifest['files']
         if not isinstance(rows, list): raise ValueError('USB ZIP has no file inventory')
         inventory = {}

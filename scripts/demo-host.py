@@ -11,10 +11,8 @@ import subprocess
 import zipfile
 from urllib.parse import urlsplit, parse_qs
 from hjgame import bundle, development, project, runtime
-from sdk_versions import require as require_sdk_version
 
 ROOT = Path(__file__).resolve().parents[1]
-CAPABILITIES = {'cocos.lifecycle': 1, 'cocos.audio': 1, 'game.billiards.core': 1, 'game.gomoku.session': 1}
 
 
 def validate(record, manifest):
@@ -32,41 +30,26 @@ def validate(record, manifest):
         if archive.getinfo('manifest.json').file_size > 512 * 1024: raise ValueError('Oversized manifest')
         body = project.strict_json(archive.read('manifest.json'))
         schema, api = body.get('schemaVersion'), body.get('runtimeApiVersion')
-        if type(schema) is not int or schema not in (3, 4) or type(api) is not int or api != 1:
+        if type(schema) is not int or schema != 4 or type(api) is not int or api != 1:
             raise ValueError('Unsupported manifest')
         for name, key in [('gameId', 'gameId'), ('version', 'version'), ('entryScene', 'entryScene'), ('bundleName', 'entryBundle')]:
             if body[name] != record[key]: raise ValueError('Manifest differs from record')
 
         runtime_fields = dict(engineBuildId=manifest['engineBuildId'], runtimeSourceCommit=manifest['sourceCommit'])
-        if schema == 4:
-            common = {'schemaVersion', 'gameId', 'version', 'runtimeApiVersion', 'bundleName', 'entryScene', 'files', 'minSdkVersion'}
-            if set(body) - {'platform'} != common or body.get('platform', record['platform']) != record['platform']:
-                raise ValueError('Invalid schema 4 manifest or platform')
-            minimum = body['minSdkVersion']
-            if record.get('packageFormat') != 'sdk-versioned' or record.get('minSdkVersion') != minimum or record.get('requiredCapabilities', []):
-                raise ValueError('Schema 4 manifest differs from record')
-            runtime.require_package_format({'packageFormat': 'sdk-versioned', 'minSdkVersion': minimum}, manifest)
-            require_sdk_version(manifest['sdkVersion'], minimum)
-            if any(record.get(field, value) != value for field, value in runtime_fields.items()):
-                raise ValueError('Package does not target the published Runtime')
-            # Only the local catalog targets this SDK. The resource ZIP stays platform-neutral.
-            runtime_fields['requiredCapabilities'] = []
-        else:
-            if any(record.get(field) != value for field, value in runtime_fields.items()):
-                raise ValueError('Package does not target the published Runtime')
-            if body['engineBuildId'] != record['engineBuildId'] or body['platform'] != record['platform']:
-                raise ValueError('Manifest differs from record')
-            capabilities = record['requiredCapabilities']
-            if any(CAPABILITIES.get(c['id']) != c['apiVersion'] for c in capabilities):
-                raise ValueError('Unsupported capability')
-            if record['platform'] == 'android':
-                if capabilities or 'requiredCapabilities' in body:
-                    raise ValueError('Android manifests do not declare Native capabilities')
-            elif body['requiredCapabilities'] != capabilities:
-                raise ValueError('Manifest differs from record')
+        common = {'schemaVersion', 'gameId', 'version', 'runtimeApiVersion', 'bundleName', 'entryScene', 'files', 'minSdkVersion'}
+        if set(body) - {'platform'} != common or body.get('platform', record['platform']) != record['platform']:
+            raise ValueError('Invalid schema 4 manifest or platform')
+        minimum = body['minSdkVersion']
+        if record.get('packageFormat') != 'sdk-versioned' or record.get('minSdkVersion') != minimum or record.get('requiredCapabilities', []):
+            raise ValueError('Schema 4 manifest differs from record')
+        runtime.require_package_format({'minSdkVersion': minimum}, manifest)
+        if any(record.get(field, value) != value for field, value in runtime_fields.items()):
+            raise ValueError('Package does not target the published Runtime')
+        # The signed local catalog targets this SDK. The resource ZIP remains platform-neutral.
+        runtime_fields['requiredCapabilities'] = []
         expected = {'manifest.json'} | {i['path'] for i in body['files']}
         if expected != set(archive.namelist()) or len(expected) != len(infos) or len(expected) != len(body['files']) + 1: raise ValueError('Undeclared or duplicate archive entries')
-        if schema == 4 and not {'bundle/index.js', 'bundle/cc.config.json'} <= expected:
+        if not {'bundle/index.js', 'bundle/cc.config.json'} <= expected:
             raise ValueError('Schema 4 manifest is missing the Cocos Bundle entry points')
         for item in body['files']:
             raw = archive.read(item['path'])

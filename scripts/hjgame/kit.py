@@ -34,7 +34,7 @@ def runtime_snapshot(root, commit):
     return value
 
 
-def build(output, runtime_commit=None, sdk_root=None, platforms=('android', 'ios'), profile='legacy'):
+def build(output, runtime_commit=None, sdk_root=None, platforms=('android', 'ios'), profile='independent'):
     from . import runtime
     if not platforms or len(set(platforms)) != len(platforms) or any(p not in ('android', 'ios', 'harmony') for p in platforms):
         raise ValueError('Explicit supported toolkit platforms required')

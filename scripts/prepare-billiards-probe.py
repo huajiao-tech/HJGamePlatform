@@ -16,8 +16,8 @@ sha = lambda raw: hashlib.sha256(raw).hexdigest()
 files = {'bundle/' + f.relative_to(args.bundle).as_posix(): f.read_bytes() for f in sorted(args.bundle.rglob('*')) if f.is_file()}
 if not files: raise ValueError('Exported billiards probe bundle is required')
 caps = [dict(id=name, apiVersion=1) for name in ['cocos.lifecycle', 'cocos.audio', 'game.billiards.core']]
-manifest = dict(schemaVersion=3, gameId='billiards', version='1.0.0', platform='android', engineBuildId='instrumentation-probe', runtimeApiVersion=1,
-                bundleName='billiards', entryScene='EmbeddingProbe', requiredCapabilities=caps,
+manifest = dict(schemaVersion=4, gameId='billiards', version='1.0.0', minSdkVersion='0.4.1', runtimeApiVersion=1,
+                bundleName='billiards', entryScene='EmbeddingProbe',
                 files=[dict(path=name, size=len(raw), sha256=sha(raw)) for name, raw in files.items()])
 archive = args.output / 'billiards-probe.zip'
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:

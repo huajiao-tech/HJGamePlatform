@@ -23,13 +23,11 @@ class USBTests(unittest.TestCase):
         self.real_mode_writer=devices.usb_write_mode
         writer=patch.object(devices,'usb_write_mode'); self.mode_writer=writer.start(); self.addCleanup(writer.stop)
 
-    def package(self, game='probe', platform='android', modern=True):
+    def package(self, game='probe', platform='android'):
         folder=self.root/game; folder.mkdir(exist_ok=True)
         (folder/'cc.config.json').write_text(json.dumps(dict(name=game,deps=[],hasPreloadScript=True,scenes={'db://assets/'+game+'/scenes/Main.scene':{}})))
         (folder/'index.js').write_text('export {};')
         definition=dict(gameId=game,version='1.2.3',entryScene='assets/scenes/Main.scene',minSdkVersion='0.4.1')
-        if modern: definition['packageFormat']='sdk-versioned'
-        else: definition.update(schemaVersion=1,templateVersion=1,runtimeSourceCommit='a'*40,packageFormat='legacy')
         return Path(bundle.write_package(folder,definition,platform,'historical-engine',self.root/'packages')['package'])
 
     def receipt(self, record, **changes):
@@ -44,14 +42,24 @@ class USBTests(unittest.TestCase):
             record=usb.inspect_package(paths[0],p)
             self.assertEqual(record['platform'],p); self.assertEqual(record['version'],'1.2.3')
 
-    def test_legacy_platform_remains_bound_and_header_is_not_rewritten_for_usb(self):
-        path=self.package(modern=False); before=path.read_bytes()
-        self.assertEqual(usb.inspect_package(path,'android')['version'],'1.2.3')
-        with self.assertRaises(ValueError):usb.inspect_package(path,'ios')
-        with zipfile.ZipFile(path) as archive:
-            value=json.loads(archive.read('manifest.json'))
-            self.assertNotIn('minSdkVersion',value); self.assertEqual(value['engineBuildId'],'historical-engine')
-        self.assertEqual(path.read_bytes(),before)
+    def test_schema3_is_rejected_and_schema4_declared_platform_is_enforced(self):
+        source = self.package()
+        with zipfile.ZipFile(source) as archive:
+            entries = {name: archive.read(name) for name in archive.namelist()}
+        manifest = json.loads(entries['manifest.json'])
+        for schema in (3, 4):
+            path = self.root / f'platform-{schema}.zip'
+            entries['manifest.json'] = bundle.encoded(dict(manifest, schemaVersion=schema, platform='android'))
+            with zipfile.ZipFile(path, 'w') as archive:
+                for name, data in entries.items():
+                    archive.writestr(name, data)
+            if schema == 3:
+                with self.assertRaisesRegex(ValueError, 'unsupported manifest'):
+                    usb.inspect_package(path, 'android')
+            else:
+                self.assertEqual(usb.inspect_package(path, 'android')['version'], '1.2.3')
+                with self.assertRaisesRegex(ValueError, 'platform differs'):
+                    usb.inspect_package(path, 'ios')
 
     def test_duplicate_game_is_rejected_before_signing_state_or_device_writes(self):
         path=self.package()
@@ -175,33 +183,6 @@ class USBTests(unittest.TestCase):
             self.real_mode_writer('harmony','device','app','network')
         self.assertEqual(run.call_args.args[0][-1], '/data/storage/el2/base/haps/entry/files/game-platform-v2/')
         self.assertEqual(devices.HARMONY_ROOT, '/data/storage/el2/base/haps/entry/files/hjgame-dev/')
-
-    def test_original_headers_are_frozen_as_reference_not_future_resource_versions(self):
-        root=Path(__file__).resolve().parent/'fixtures/hjgame/legacy'
-        for game in ('billiards','gomoku'):
-            for platform in ('android','ios','harmony'):
-                value=json.loads((root/game/(platform+'.json')).read_bytes());manifest=value['manifest']
-                self.assertEqual(manifest['schemaVersion'],3);self.assertEqual(manifest['runtimeApiVersion'],1)
-                self.assertEqual(manifest['gameId'],game);self.assertEqual(manifest['platform'],platform)
-                self.assertNotIn('minSdkVersion',value['manifestFields'])
-                if platform=='android':self.assertNotIn('requiredCapabilities',value['manifestFields'])
-                else:self.assertEqual(manifest['requiredCapabilities'],[])
-                self.assertRegex(value['referenceArchiveSHA256'],'^[a-f0-9]{64}$')
-                folder=self.root/(game+'-'+platform); folder.mkdir()
-                scene=manifest['entryScene']
-                (folder/'cc.config.json').write_text(json.dumps(dict(name=game,deps=[],hasPreloadScript=True,
-                    scenes={'db://assets/'+game+'/scenes/'+scene+'.scene':{}})))
-                (folder/'index.js').write_text('export {};')
-                definition=dict(schemaVersion=1,templateVersion=1,runtimeSourceCommit='a'*40,packageFormat='legacy',
-                    gameId=game,version='1.2.3',entryScene='assets/scenes/'+scene+'.scene',minSdkVersion='0.4.1')
-                record=bundle.write_package(folder,definition,platform,'selected-target-sdk-engine',self.root/'packages')
-                with zipfile.ZipFile(record['package']) as archive: generated=json.loads(archive.read('manifest.json'))
-                self.assertEqual(sorted(generated),value['manifestFields'])
-                for field in ('schemaVersion','gameId','platform','runtimeApiVersion','bundleName','entryScene'):
-                    self.assertEqual(generated[field],manifest[field])
-                if platform!='android':self.assertEqual(generated['requiredCapabilities'],manifest['requiredCapabilities'])
-                self.assertEqual(generated['engineBuildId'],'selected-target-sdk-engine')
-                self.assertEqual(generated['version'],'1.2.3','resource version must remain independently releasable')
 
 
 if __name__=='__main__':unittest.main()

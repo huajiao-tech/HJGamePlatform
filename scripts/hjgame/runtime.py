@@ -14,7 +14,6 @@ import subprocess
 import tempfile
 import uuid
 from . import bundle, project, workspace, native_contract
-from sdk_versions import require as require_sdk
 from .creator import executable as creator_executable
 
 ROOT = project.ROOT
@@ -89,11 +88,9 @@ def sdk_inventory(path, value):
 
 
 def require_package_format(definition, sdk=None):
-    mode = bundle.package_mode(definition)
-    if mode != 'sdk-versioned' or sdk is None: return
-    supported = sdk.get('supportedPackageSchemas', [])
-    if not isinstance(supported, list) or any(type(value) is not int for value in supported) or 4 not in supported:
-        raise ValueError('The exact target SDK has no schema 4 reader declaration')
+    bundle.package_mode(definition)
+    if sdk is not None:
+        bundle.require_schema4_sdk(sdk, definition['minSdkVersion'])
 
 
 def distribution_inventory(path, sdk):
@@ -129,15 +126,7 @@ def sdk_manifest(definition, platform, variant='debug', sdk_root=None, game_dire
         native_contract.verify_game(Path(game_directory) if game_directory else ROOT / 'game', definition, contract)
         expected = native_contract.describe(lambda name: git_blob(commit, name))
         if contract != expected: raise ValueError('Billiards Native contract differs from the pinned Runtime source')
-    core = definition.get('adapter', 'core') in ('core', 'billiards-ts-v1', 'billiards-wasm-v1')
-    # Published 0.3.5 already supplies standard sockets and audio. Its resource
-    # format needs no new capability declaration or Native extension mechanism.
-    if platform != 'harmony' and core and value.get('sdkVersion') == '0.3.5':
-        native_contract.verify_websocket(lambda name: git_blob(commit, name), platform, value.get('nativeContracts', {}).get('cocos.websocket'))
-    # This SDK locks the export inputs, not the outer resource envelope.
-    # A new envelope can wrap assets exported against an older verified SDK.
-    # Its reader floor is checked by package_mode and the consumer SDK tests.
-    require_package_format(definition)
+    bundle.require_schema4_sdk(value, definition.get('minSdkVersion', '0.4.1'))
     inventory = distribution_inventory(path, value)
     required = ({'game-platform-v2.har'} if platform == 'harmony' else
         {f'{name}-{variant}.aar' for name in ('cocos-core', 'billiards-capability', 'gomoku-capability', 'platform-client')} if platform == 'android' else {'HJGameCore.xcframework/Info.plist'})
@@ -459,8 +448,6 @@ def export_environment(node, platform):
 
 
 def stage_native_audio(config, definition, folder, platform=None):
-    # Modern packages preserve the exported Cocos Bundle as-is.
-    if bundle.package_mode(definition) != "legacy": return
     if definition.get('adapter') == 'billiards-v1':
         shutil.copytree(Path(config).resolve().parent.parent / 'assets/audio', folder / 'sound', dirs_exist_ok=True)
     elif definition.get('adapter') == 'gomoku-v1':
@@ -478,8 +465,6 @@ def build(config, platform, variant='debug', development=False, sdk_root=None, p
     definition = project.for_platform(project.load(config), platform)
     if package_format is not None: definition['packageFormat'] = package_format
     require_package_format(definition)
-    if definition.get('packageFormat') == 'sdk-versioned' and definition.get('adapter') in ('billiards-v1', 'gomoku-v1'):
-        raise ValueError(definition['adapter'] + ' requires legacy packaging: its reviewed game sources still use Native audio; use legacy or an existing verified ZIP')
     if project.is_independent(definition):
         from . import independent
         if sdk_root is not None: raise ValueError('Independent Bundle does not consume --sdk-root')
@@ -533,7 +518,7 @@ def build(config, platform, variant='debug', development=False, sdk_root=None, p
                   producerCommit=evidence['producer']['sourceCommit'], sdkManifestSHA256=evidence['sdkManifestSHA256'],
                   runtimeCompatibilitySha256=bundle.digest(bundle.encoded(sdk['runtimeCompatibility'])))
     if script_policy is not None: record['javascriptMinification'] = script_policy
-    output = directory / ('package-record.sdk-versioned.json' if package_definition.get('packageFormat') == 'sdk-versioned' else 'package-record.json')
+    output = directory / 'package-record.sdk-versioned.json'
     workspace.atomic_json(output, record)
     return record
 
@@ -545,8 +530,7 @@ def export_packages(config, records, variant):
     if project.is_independent(definition):
         destination = config.parent / 'dist/hjgame/independent' / variant / definition['version']
     else:
-        destination = config.parent / 'dist/hjgame' / definition['runtimeSourceCommit'] / variant / definition['version']
-        if records and all(row.get('packageFormat') == 'sdk-versioned' for row in records): destination = destination / 'sdk-versioned'
+        destination = config.parent / 'dist/hjgame' / definition['runtimeSourceCommit'] / variant / definition['version'] / 'sdk-versioned'
     if any(path.is_symlink() for path in (destination,*destination.parents)): raise ValueError('Symlinked output directory refused')
     destination.mkdir(parents=True,exist_ok=True)
     exported=[]
