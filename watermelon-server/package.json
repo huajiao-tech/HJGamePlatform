@@ -1,0 +1,14 @@
+{
+  "name": "watermelon-compute-worker",
+  "version": "0.3.7",
+  "private": true,
+  "engines": { "node": "20.20.2" },
+  "scripts": {
+    "build": "python3 scripts/build-runtime.py",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "1.14.7",
+    "@grpc/proto-loader": "0.8.1"
+  }
+}

@@ -1,0 +1,40 @@
+plugins { id 'com.android.library' }
+def engine = file('../../work/tools/CocosCreator.app/Contents/Resources/resources/3d/engine/native')
+android {
+    namespace 'com.cocos.lib'
+    buildFeatures { buildConfig = true }
+    androidResources { noCompress += ['wav'] }
+    compileSdk rootProject.billiardsToolchain.androidCompileSdk
+    buildToolsVersion rootProject.billiardsToolchain.androidBuildTools
+    ndkVersion rootProject.billiardsToolchain.androidNdk
+    defaultConfig { minSdk 29; consumerProguardFiles 'consumer-rules.pro' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main {
+        res.srcDirs += [new File(engine, 'cocos/platform/android/libcocos2dx/src/main/res')]
+        java.srcDirs += ['../../build/embedded-adapter/java']
+        assets.srcDirs = [layout.buildDirectory.dir('generated/game-assets'), layout.buildDirectory.dir('generated/platform-v2')]
+        jniLibs.srcDirs = [project.findProperty('billiardsNativeLibs') ?: '../../build/embedded-libs']
+    }
+}
+apply from: 'isolate-engine-jars.gradle'
+
+tasks.register('stageCocosAssets', Sync) {
+    from('../../game/build/android/data')
+    from('../../assets/audio') { include '*.wav'; into 'sound' }
+    into(layout.buildDirectory.dir('generated/game-assets/billiards-sdk'))
+}
+tasks.register('stagePlatformV2', Exec) {
+    dependsOn('stageCocosAssets')
+    inputs.file('../../scripts/platform-artifact.py')
+    inputs.file('../../work/platform-v2/platform-environments.json')
+    inputs.file('../../game/build/android/data/assets/main/index.js')
+    outputs.dir(layout.buildDirectory.dir('generated/platform-v2'))
+    commandLine 'python3', file('../../scripts/platform-artifact.py').absolutePath, 'stage-android',
+        '--destination', layout.buildDirectory.dir('generated/platform-v2/billiards-sdk').get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn('stagePlatformV2') }
+
+tasks.register('prepareEmbeddedJava', Exec) {
+    commandLine 'python3', file('../../scripts/prepare-embedded-adapter.py').absolutePath
+}
+tasks.named('preBuild').configure { dependsOn('prepareEmbeddedJava') }

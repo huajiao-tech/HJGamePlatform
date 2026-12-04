@@ -1,0 +1,21 @@
+{
+  "simulationId": "sim-bb7fbf750358366349e9c7aed2960f887d7196b95bfc907bd83cbdbac5fcacf2",
+  "inputs": [
+    "core/src/pose_physics.cpp",
+    "core/include/billiards/pose_physics.hpp",
+    "core/include/billiards/practice_pose.h",
+    "core/simulation-policy.json",
+    "core/src/practice.cpp",
+    "core/src/eight_ball.cpp",
+    "core/src/prediction.cpp",
+    "core/include/billiards/practice.h",
+    "core/include/billiards/simulation_context.hpp",
+    "core/include/billiards/prediction.hpp",
+    "core/include/billiards/eight_ball.hpp",
+    "core/include/billiards/pocket_geometry.hpp",
+    "core/include/billiards/physics_parameters.hpp",
+    "core/include/billiards/cue_placement.hpp",
+    "core/include/billiards/simulation_context.hpp",
+    "server/worker/service.cpp"
+  ]
+}

@@ -1,0 +1,93 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: ball-vs:vert
+      frag: ball-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        ballColor: { value: [1, 1, 1, 1] }
+        ballFlags: { value: [0, 0, 0, 0] }
+        ballRotation: { value: [0, 0, 0, 1] }
+        ballOpacity: { value: [1, 0, 0, 0] }
+}%
+
+CCProgram ball-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  out vec2 ballUV;
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1.0);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    ballUV = a_texCoord;
+    return cc_matViewProj * pos;
+  }
+}%
+
+CCProgram ball-fs %{
+  precision highp float;
+  in vec2 ballUV;
+  uniform BallUniforms {
+    vec4 ballColor;
+    vec4 ballFlags;
+    vec4 ballRotation;
+    vec4 ballOpacity;
+  };
+  vec3 rotateVector(vec3 v, vec4 q) {
+    return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
+  }
+  vec4 frag () {
+    vec2 p = (ballUV - 0.5) * vec2(2.4, -2.4);
+    float radius = length(p);
+    float edge = 0.045;
+    float cover = 1.0 - smoothstep(1.0 - edge, 1.0, radius);
+    float shadowRadius = length((p - vec2(0.065, -0.085)) / vec2(1.07, 0.99));
+    float shadow = (1.0 - smoothstep(0.82, 1.13, shadowRadius)) * 0.36 * (1.0 - ballOpacity.y);
+    if (radius >= 1.0) return vec4(0.015, 0.022, 0.028, shadow * ballOpacity.x);
+    vec3 n = vec3(p, sqrt(max(0.0, 1.0 - dot(p, p))));
+    vec3 local = rotateVector(n, vec4(-ballRotation.xyz, ballRotation.w));
+    vec3 ivory = vec3(0.96, 0.95, 0.90);
+    float bandEdge = 0.045;
+    float whiteCaps = smoothstep(0.54 - bandEdge, 0.54 + bandEdge, abs(local.y)) * ballFlags.x;
+    vec3 pigment = mix(ballColor.rgb, ivory, whiteCaps);
+    float patchEdge = 0.016;
+    float numberMask = smoothstep(0.885 - patchEdge, 0.885 + patchEdge, abs(local.z)) * ballFlags.y;
+    pigment = mix(pigment, ivory, numberMask);
+    vec3 light = normalize(vec3(-0.43, 0.55, 0.85));
+    float diffuse = max(dot(n, light), 0.0);
+    vec3 halfDirection = normalize(light + vec3(0.0, 0.0, 1.0));
+    float reflection = max(dot(n, halfDirection), 0.0);
+    // Two highlight widths keep the lacquered reflection visible on small balls.
+    float softHighlight = pow(reflection, 12.0);
+    float brightHighlight = pow(reflection, 86.0);
+    float lowerShade = mix(0.86, 1.0, smoothstep(-0.8, 0.3, n.y));
+    float litRim = pow(1.0 - n.z, 3.0) * max(dot(n, light), 0.0);
+    vec3 surface = pigment * (0.37 + 0.64 * diffuse) * lowerShade;
+    surface += vec3(0.18, 0.21, 0.24) * softHighlight + vec3(0.55) * brightHighlight;
+    surface += vec3(0.08, 0.09, 0.10) * litRim;
+    // Below-cloth illumination decreases with depth; pigments/specular model
+    // above the table are unchanged. The shared stencil owns actual occlusion.
+    float surfaceHeight = 1.0 + ballOpacity.z + n.z;
+    float pocketLight = mix(clamp(1.0 + surfaceHeight * 0.18, 0.12, 1.0), 1.0, step(0.0, surfaceHeight));
+    surface *= mix(1.0, pocketLight, ballOpacity.y);
+    float alpha = cover + shadow * (1.0 - cover);
+    vec3 result = mix(vec3(0.015, 0.022, 0.028), surface, cover / max(alpha, 0.001));
+    return vec4(result, alpha * ballOpacity.x);
+  }
+}%

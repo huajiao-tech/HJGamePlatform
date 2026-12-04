@@ -1,0 +1,58 @@
+syntax = "proto3";
+package billiards.worker.v1;
+option go_package = "billiards.local/server/gen/worker/v1;workerv1";
+
+// Internal room-service -> compute worker contract. Never accept a client snapshot.
+service PhysicsWorker {
+  rpc Initialize(InitializeRequest) returns (Snapshot);
+  rpc Execute(ExecuteRequest) returns (ExecuteResponse);
+}
+message Versions { uint32 protocol = 1; uint32 physics = 2; uint32 rules = 3; uint32 table = 4; string simulation_id = 5; }
+message Quaternion { double x = 1; double y = 2; double z = 3; double w = 4; }
+// Checkpoints are exact, settled states. Linear/angular velocities are zero.
+// active means eligible for table collision, not visibility. state follows the
+// recovered engine: stationary=0, rolling=1, sliding=2, falling=3, in-pocket=4.
+message Ball {
+  uint32 id = 1; double x = 2; double y = 3; bool active = 4;
+  double z = 5; Quaternion rot = 6; uint32 state = 7;
+  sint32 pocket = 8; uint32 pocket_path_idx = 9;
+}
+// Presentation only: floating values are rounded to five decimals. Never use
+// these samples to restore a simulator; restore the exact Snapshot instead.
+message BallPose {
+  uint32 id = 1; double x = 2; double y = 3; bool active = 4;
+  double z = 5; Quaternion rot = 6; uint32 state = 7;
+  sint32 pocket = 8; uint32 pocket_path_idx = 9;
+}
+enum Phase { PHASE_UNSPECIFIED = 0; AIM = 1; BALL_IN_HAND = 2; FINISHED = 3; }
+message Rules {
+  uint32 turn = 1; uint32 group0 = 2; uint32 group1 = 3; bool breaking = 4;
+  sint32 winner = 5; uint32 foul = 6; uint32 outcome = 7;
+}
+message Snapshot { Versions versions = 1; uint64 state_version = 2; Phase phase = 3; Rules rules = 4; repeated Ball balls = 5; }
+message InitializeRequest { Versions versions = 1; }
+message Shot { double dx = 1; double dy = 2; double power = 3; double top = 4; double side = 5; }
+message Placement { double x = 1; double y = 2; }
+message Resignation {}
+message TurnTimeout {} // Room-service deadline only; not a public client action.
+message ExecuteRequest {
+  string match_id = 1; string operation_id = 2; uint64 turn_id = 3;
+  uint64 expected_version = 4; uint32 actor = 5; Snapshot before = 6;
+  oneof command { Shot shot = 10; Placement placement = 11; Resignation resignation = 12; TurnTimeout timeout = 13; }
+}
+enum FrameKind { SAMPLE = 0; CUE = 1; BALL_CONTACT = 2; CUSHION_CONTACT = 3; POCKET = 4; SETTLED = 5; RULE_RESPOT = 6; STATE_CHANGE = 7; }
+// Absolute seconds within this shot, ordered by (time, sequence). Same-time frames are intentional.
+// Interpolate xyz and quaternion only within adjacent event boundaries. Discrete
+// states switch at the endpoint. strength is a clamped 0..1 audio gain (CUE uses
+// normalized shot power); tick is the integer 5 ms physics step.
+message Frame {
+  uint32 sequence = 1; double time = 2; FrameKind kind = 3;
+  sint32 ball = 4; sint32 other = 5; repeated BallPose balls = 6;
+  double strength = 7; uint32 tick = 8;
+}
+message ShotFacts { sint32 first_contact = 1; bool rail_after_contact = 2; uint32 object_rails = 3; uint32 pocket_mask = 4; repeated uint32 pocket_order = 5; }
+message ExecuteResponse {
+  string match_id = 1; string operation_id = 2; uint64 turn_id = 3; uint64 expected_version = 4;
+  Snapshot after = 5; repeated Frame frames = 6; double duration = 7; ShotFacts facts = 8;
+  bool respot_eight = 9;
+}

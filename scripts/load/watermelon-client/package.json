@@ -1,0 +1,7 @@
+{
+  "name": "watermelon-test-transport",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": "20.20.2" },
+  "dependencies": { "ws": "8.21.0" }
+}

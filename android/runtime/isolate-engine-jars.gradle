@@ -1,0 +1,112 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.util.jar.JarEntry
+import java.util.jar.JarOutputStream
+import java.util.zip.ZipFile
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.commons.ClassRemapper
+import org.objectweb.asm.commons.Remapper
+
+buildscript {
+    dependencies {
+        classpath files(new File(gradle.gradleHomeDir, 'lib/asm-9.7.jar'),
+            new File(gradle.gradleHomeDir, 'lib/asm-commons-9.7.jar'))
+    }
+}
+
+// ASM 9.7 is supplied by the checksum-pinned Gradle 8.11.1 distribution.
+// Rewrite bytecode references as well as entry names; never alter the editor jars.
+def isolationLockFile = rootProject.file('../toolchain.lock.json')
+def isolation = new JsonSlurper().parse(isolationLockFile).androidEmbeddedAdapter.dependencyIsolation
+def jarSource = rootProject.file('../work/tools/CocosCreator.app/Contents/Resources/resources/3d/engine/native/cocos/platform/android/java/libs')
+def isolatedOutput = layout.buildDirectory.dir('generated/isolated-engine-jars')
+def rules = isolation.packages as Map<String, String>
+def relocateText = { String text ->
+    rules.each { from, to ->
+        text = text.replace(from, to).replace(from.replace('/', '.'), to.replace('/', '.'))
+    }
+    text
+}
+
+def isolateEngineJars = tasks.register('isolateEngineJars') {
+    inputs.file(isolationLockFile)
+    inputs.files(isolation.jarSha256.keySet().collect { new File(jarSource, it) })
+    outputs.dir(isolatedOutput)
+    doLast {
+        def output = isolatedOutput.get().asFile
+        output.mkdirs()
+        def remapper = new Remapper() {
+            @Override String map(String name) {
+                for (def entry : rules.entrySet()) {
+                    if (name.startsWith(entry.key + '/')) {
+                        return entry.value + name.substring(entry.key.length())
+                    }
+                }
+                return name
+            }
+
+            @Override Object mapValue(Object value) {
+                return value instanceof String ? relocateText(value) : super.mapValue(value)
+            }
+        }
+        isolation.jarSha256.each { name, expected ->
+            def input = new File(jarSource, name)
+            def actual = MessageDigest.getInstance('SHA-256').digest(input.bytes).encodeHex().toString()
+            if (actual != expected) throw new GradleException("Pinned engine jar changed: ${name}")
+            def temporary = new File(output, name + '.tmp')
+            new ZipFile(input).withCloseable { zip ->
+                def needsIsolation = zip.entries().toList().findAll { !it.directory }.any { entry ->
+                    String value = zip.getInputStream(entry).withCloseable {
+                        new String(it.bytes, 'ISO-8859-1')
+                    }
+                    rules.keySet().any { prefix ->
+                        entry.name.startsWith(prefix + '/') || value.contains(prefix) ||
+                            value.contains(prefix.replace('/', '.'))
+                    }
+                }
+                // Preserve unrelated jars byte-for-byte, including their class bytecode.
+                if (!needsIsolation) {
+                    temporary.bytes = input.bytes
+                    return
+                }
+                new JarOutputStream(new FileOutputStream(temporary)).withCloseable { target ->
+                    def seen = new HashSet<String>()
+                    zip.entries().toList().findAll { !it.directory }.sort { it.name }.each { entry ->
+                        if (entry.name ==~ /(?i)META-INF\/.*\.(SF|RSA|DSA)/) {
+                            throw new GradleException("Signed engine jar requires explicit review: ${name}")
+                        }
+                        byte[] bytes = zip.getInputStream(entry).withCloseable { it.bytes }
+                        def relocatedName = relocateText(entry.name)
+                        if (entry.name.endsWith('.class')) {
+                            def writer = new ClassWriter(0)
+                            new ClassReader(bytes).accept(new ClassRemapper(writer, remapper), 0)
+                            bytes = writer.toByteArray()
+                        } else if (entry.name.startsWith('META-INF/services/')) {
+                            bytes = relocateText(new String(bytes, 'UTF-8')).getBytes('UTF-8')
+                        }
+                        if (!seen.add(relocatedName)) throw new GradleException("Relocation entry collision: ${relocatedName}")
+                        def result = new JarEntry(relocatedName)
+                        result.time = 0L
+                        target.putNextEntry(result)
+                        target.write(bytes)
+                        target.closeEntry()
+                    }
+                }
+            }
+            def destination = new File(output, name)
+            // Do not invalidate downstream tasks when regenerated bytes are unchanged.
+            if (destination.exists() && Arrays.equals(destination.bytes, temporary.bytes)) {
+                temporary.delete()
+            } else {
+                java.nio.file.Files.move(temporary.toPath(), destination.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
+        }
+    }
+}
+dependencies {
+    // Explicit filenames keep fresh-checkout dependency resolution independent of task timing.
+    api files(isolation.jarSha256.keySet().collect { new File(isolatedOutput.get().asFile, it) })
+        .builtBy(isolateEngineJars)
+}

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "keyId": "public-development-unconfigured",
+  "algorithm": "ECDSA_P256_SHA256",
+  "curve": "P-256",
+  "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEg2Vh5//zuSVMPK6S7obglznr56yR6a0TzPvdF3ltbd9vE94vqXvb8zvlD6QcpqqHuw+YKAHgauN1fD/Xfl/nQw=="
+}

@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "gomoku.lobby-title",
+  "duration": 2.4,
+  "loop": true,
+  "canvas": {
+    "width": 600,
+    "height": 400
+  },
+  "sprites": [
+    {
+      "id": "title",
+      "key": "UI029:title",
+      "width": 520,
+      "height": 260
+    },
+    {
+      "id": "flying-black",
+      "key": "UI004:stone-black",
+      "width": 38,
+      "height": 23
+    }
+  ],
+  "trails": [
+    {
+      "id": "white",
+      "x": -107,
+      "y": -28,
+      "dx": -62,
+      "dy": -27,
+      "width": 14,
+      "alpha": 30
+    },
+    {
+      "id": "black",
+      "x": 44,
+      "y": 102,
+      "dx": 54,
+      "dy": 23,
+      "width": 14,
+      "alpha": 35
+    }
+  ],
+  "root": [
+    {
+      "time": 0.0,
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "angle": 0,
+      "strength": 0.7
+    },
+    {
+      "time": 0.6,
+      "x": 2,
+      "y": 5,
+      "scale": 1.01,
+      "angle": 1,
+      "strength": 0.8
+    },
+    {
+      "time": 1.2,
+      "x": 0,
+      "y": 1,
+      "scale": 1,
+      "angle": 0,
+      "strength": 0.55
+    },
+    {
+      "time": 1.8,
+      "x": -2,
+      "y": -3,
+      "scale": 0.995,
+      "angle": -0.7,
+      "strength": 0.45
+    },
+    {
+      "time": 2.4,
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "angle": 0,
+      "strength": 0.7
+    }
+  ],
+  "stone": [
+    {
+      "time": 0.0,
+      "x": 44,
+      "y": 102,
+      "scale": 1,
+      "angle": 32,
+      "strength": 0.7
+    },
+    {
+      "time": 0.6,
+      "x": 61,
+      "y": 109,
+      "scale": 1.04,
+      "angle": 55,
+      "strength": 1
+    },
+    {
+      "time": 1.2,
+      "x": 75,
+      "y": 99,
+      "scale": 1,
+      "angle": 43,
+      "strength": 0.8
+    },
+    {
+      "time": 1.8,
+      "x": 59,
+      "y": 95,
+      "scale": 0.98,
+      "angle": 25,
+      "strength": 0.5
+    },
+    {
+      "time": 2.4,
+      "x": 44,
+      "y": 102,
+      "scale": 1,
+      "angle": 32,
+      "strength": 0.7
+    }
+  ]
+}

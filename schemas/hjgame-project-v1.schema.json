@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hjgame:project:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "templateVersion",
+    "gameId",
+    "version",
+    "entryScene",
+    "requiredCapabilities",
+    "runtimeSourceCommit"
+  ],
+  "properties": {
+    "adapter": {
+      "enum": [
+        "core",
+        "billiards-v1",
+        "billiards-ts-v1", "billiards-wasm-v1",
+        "gomoku-v1"
+      ],
+      "default": "core"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "templateVersion": {
+      "const": 1
+    },
+    "gameId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$",
+      "not": {
+        "enum": [
+          "main",
+          "resources",
+          "internal",
+          "launcher",
+          "start-scene"
+        ]
+      }
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "entryScene": {
+      "type": "string",
+      "pattern": "^assets/(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\:]+\\.scene$"
+    },
+    "runtimeSourceCommit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "requiredCapabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "contains": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "const": "cocos.lifecycle"
+          }
+        }
+      },
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "apiVersion"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "cocos.lifecycle",
+              "cocos.audio",
+              "game.billiards.core",
+              "game.gomoku.session"
+            ]
+          },
+          "apiVersion": {
+            "const": 1
+          }
+        }
+      }
+    },
+    "minSdkVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]{0,2})$"
+    },
+    "packageFormat": {
+      "enum": [
+        "legacy",
+        "sdk-versioned"
+      ],
+      "default": "legacy"
+    },
+    "targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "android": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runtimeSourceCommit"
+          ],
+          "properties": {
+            "runtimeSourceCommit": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            }
+          }
+        },
+        "ios": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runtimeSourceCommit"
+          ],
+          "properties": {
+            "runtimeSourceCommit": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            }
+          }
+        },
+        "harmony": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runtimeSourceCommit"
+          ],
+          "properties": {
+            "runtimeSourceCommit": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "adapter"
+        ],
+        "properties": {
+          "adapter": {
+            "enum": [
+              "billiards-v1",
+              "billiards-ts-v1"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "gameId": {
+            "const": "billiards"
+          },
+          "entryScene": {
+            "const": "assets/scenes/EmbeddingProbe.scene"
+          },
+          "requiredCapabilities": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "cocos.lifecycle",
+                    "cocos.audio",
+                    "game.billiards.core"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "adapter"
+        ],
+        "properties": {
+          "adapter": {
+            "const": "gomoku-v1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "gameId": {
+            "const": "gomoku"
+          },
+          "entryScene": {
+            "const": "assets/scenes/Gomoku.scene"
+          },
+          "requiredCapabilities": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "cocos.lifecycle",
+                    "cocos.audio",
+                    "game.gomoku.session"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "adapter": {
+            "const": "core"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "requiredCapabilities": {
+            "items": {
+              "properties": {
+                "id": {
+                  "enum": [
+                    "cocos.lifecycle",
+                    "cocos.audio"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+{$DEMO_HARMONY_HOST} {
+	tls {$DEMO_HARMONY_TLS_CERT} {$DEMO_HARMONY_TLS_KEY}
+
+	@demo path /demo /demo/* /v2/sdk/* /v2/ws /watermelon/v2/ws
+	route {
+		respond /demo/callbacks/* 404
+		reverse_proxy @demo https://127.0.0.1:8443 {
+			transport http {
+				tls_trust_pool file {$DEMO_HARMONY_UPSTREAM_CA}
+			}
+		}
+		respond 404
+	}
+}

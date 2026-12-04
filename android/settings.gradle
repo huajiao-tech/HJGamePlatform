@@ -1,0 +1,15 @@
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'billiards-sdk'
+include ':sdk', ':demo'
+
+include ':runtime'
+include ':cocos-core'
+include ':billiards-capability'
+include ':dynamic-demo'
+
+include ':gomoku-capability'
+include ':platform-client'

@@ -1,0 +1,29 @@
+# Optional Harmony demo. Keep the application image and its Web ZIPs bound to
+# the same origin configured here. The gateway uses the existing loopback port.
+x-harmony-env: &harmony-env
+  DEMO_HARMONY_RESOURCES: /harmony-resources
+  DEMO_PUBLIC_ORIGIN: ${DEMO_PUBLIC_ORIGIN:-https://127.0.0.1:8443}
+
+x-harmony-archive-mount: &harmony-archive-mount
+  type: bind
+  source: ${DEMO_HARMONY_RESOURCES:?Set the absolute Harmony resource directory on the host}
+  target: /harmony-resources
+  read_only: true
+  bind:
+    create_host_path: false
+
+services:
+  prepare:
+    environment: *harmony-env
+    volumes:
+      - *harmony-archive-mount
+  init:
+    environment: *harmony-env
+    volumes:
+      - *harmony-archive-mount
+  platform:
+    environment: *harmony-env
+  lobby:
+    environment: *harmony-env
+    volumes:
+      - *harmony-archive-mount

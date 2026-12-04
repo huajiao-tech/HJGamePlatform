@@ -1,0 +1,43 @@
+# 复制到私有目录，将副本设为 0600，并替换 DSN、示例域名和版本占位值。
+environment: test
+
+database:
+  dsn: "REPLACE_DB_USER:REPLACE_DB_PASSWORD@tcp(mysql.example.test:3306)/REPLACE_DB_NAME?charset=utf8mb4&parseTime=true"
+
+worker_discovery:
+  dns_name: billiards-workers.example.test
+  port: 50051
+  refresh_interval: 5s
+  lookup_timeout: 2s
+
+# 路径相对于配置副本。客户端私钥必须为 0600。
+worker_tls:
+  server_name: billiards-worker
+  ca_file: tls/worker/ca.crt
+  client_cert_file: tls/worker/client.crt
+  client_key_file: tls/worker/client.key
+
+platform:
+  # 客户端可达的地址。统一入口的实际 WebSocket 路径为 /v2/ws。
+  wss_endpoints:
+    billiards: "wss://games.example.test/v2/ws"
+    watermelon: "wss://games.example.test/watermelon/v2/ws"
+  # 应用回调使用私有 CA 时，将证书放在配置副本所在目录内。
+  # callback_ca_file: tls/callback-ca.crt
+  release:
+    combinations:
+      android:
+        - sdk_version: "REPLACE_ANDROID_SDK_VERSION"
+          runtime_version: "REPLACE_ANDROID_RUNTIME_VERSION"
+          resource_version: "REPLACE_ANDROID_RESOURCE_VERSION"
+          host_contract: 2
+      ios:
+        - sdk_version: "REPLACE_IOS_SDK_VERSION"
+          runtime_version: "REPLACE_IOS_RUNTIME_VERSION"
+          resource_version: "REPLACE_IOS_RESOURCE_VERSION"
+          host_contract: 2
+      harmony:
+        - sdk_version: "REPLACE_HARMONY_SDK_VERSION"
+          runtime_version: "REPLACE_HARMONY_RUNTIME_VERSION"
+          resource_version: "REPLACE_HARMONY_RESOURCE_VERSION"
+          host_contract: 2

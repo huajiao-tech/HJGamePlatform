@@ -1,0 +1,11 @@
+{
+  "schema": 3,
+  "hostContract": 2,
+  "testArtifact": true,
+  "environments": {
+    "test": {
+      "httpsOrigin": "https://platform.example.invalid",
+      "wssEndpoint": "wss://platform.example.invalid/v2/ws"
+    }
+  }
+}

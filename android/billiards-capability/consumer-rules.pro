@@ -1,0 +1,2 @@
+-keep class dev.gameplatform.billiards.BilliardsCapability { *; }
+-keep class dev.gameplatform.billiards.BilliardsAudio { *; }

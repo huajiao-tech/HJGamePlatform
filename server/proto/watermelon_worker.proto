@@ -1,0 +1,31 @@
+syntax = "proto3";
+package watermelon.worker.v1;
+option go_package = "billiards.local/server/gen/watermelon/v1;watermelonv1";
+
+// Stateless trusted Go authority -> Node computation. No player-facing listener.
+service WatermelonWorker {
+  rpc GetIdentity(IdentityRequest) returns (Identity);
+  rpc Compute(ComputeRequest) returns (ComputeResponse);
+}
+
+message IdentityRequest {}
+message Identity {
+  uint32 protocol_version = 1;
+  string core_id = 2;
+  string simulation_id = 3;
+  string node_version = 4;
+  string architecture = 5;
+}
+message ComputeRequest {
+  uint32 protocol_version = 1;
+  string core_id = 2;
+  string simulation_id = 3;
+  // Existing state/seed/untilTick/action JSON; at most 1 MiB.
+  bytes payload = 4;
+}
+message ComputeResponse {
+  Identity identity = 1;
+  // Existing state/accepted/events/frames JSON; at most 2 MiB.
+  // accepted=false is a normal game-rule decision, not an RPC failure.
+  bytes payload = 2;
+}

@@ -1,0 +1,5 @@
+{
+  "cocos/platform/ios/IOSPlatform.mm": "bfbffacceecea57dd2198cfb3f8b22f33853eac740d39e0827b27c44f212e90d",
+  "cocos/platform/ios/modules/SystemWindow.mm": "adac453990110f08a2f95b10e272494570efa0554f350fc1422a72872a551792",
+  "cocos/platform/ios/modules/Screen.mm": "f52af6873ba64240ddd12105239ea17cd58c2caa66acc76adec5037fc8df5581"
+}

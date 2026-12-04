@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "releaseId": "replace-with-platform-release",
+  "sdkVersion": "2.0.0",
+  "runtimeVersion": "2.0.0",
+  "resourceVersion": "2.0.0",
+  "hostContract": 2,
+  "testArtifact": true,
+  "environments": {
+    "test": {
+      "httpsOrigin": "https://platform.example.invalid",
+      "wssEndpoint": "wss://platform.example.invalid/v2/ws"
+    }
+  },
+  "games": [
+    {
+      "mgId": "1001",
+      "module": "billiards",
+      "version": "2.0.0",
+      "contentGameId": "billiards"
+    },
+    {
+      "mgId": "1002",
+      "module": "lobby-probe",
+      "version": "2.0.0",
+      "contentGameId": "billiards"
+    }
+  ]
+}

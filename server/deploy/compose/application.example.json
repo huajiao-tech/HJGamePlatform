@@ -1,0 +1,22 @@
+{
+  "app_id": "10000101",
+  "name": "Example game host",
+  "environment": "prod",
+  "enabled": true,
+  "packages": {
+    "android": ["com.example.gamehost"]
+  },
+  "callbacks": {
+    "get_sstoken": "https://app.example.com/game/callbacks/get_sstoken",
+    "update_sstoken": "https://app.example.com/game/callbacks/update_sstoken",
+    "get_user_info": "https://app.example.com/game/callbacks/get_user_info",
+    "authorize_room": "https://app.example.com/game/callbacks/authorize_room"
+  },
+  "communication_key": {"secret_base64": "REPLACE_WITH_SHARED_32_BYTE_KEY_BASE64"},
+  "token_encryption_key_id": "session-1",
+  "token_encryption_key_base64": "REPLACE_WITH_DIFFERENT_32_BYTE_KEY_BASE64",
+  "room_policy": "callback",
+  "subscriptions": [],
+  "verified_hosts": ["app.example.com"],
+  "callback_concurrency": 4
+}

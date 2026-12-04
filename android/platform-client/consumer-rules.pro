@@ -1,0 +1,1 @@
+-keep public class dev.billiards.sdk.GamePlatformV2** { public *; }

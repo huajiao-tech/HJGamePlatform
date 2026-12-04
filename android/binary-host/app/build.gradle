@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.example.billiards'
+    compileSdk rootProject.billiardsToolchain.androidCompileSdk
+    buildToolsVersion rootProject.billiardsToolchain.androidBuildTools
+    defaultConfig { applicationId 'org.example.billiards'; minSdk 29; targetSdk rootProject.billiardsToolchain.androidCompileSdk; versionCode 1; versionName '0.2-local' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation files('libs/billiards-sdk-debug.aar')
+    implementation files('libs/billiards-runtime-debug.aar')
+}

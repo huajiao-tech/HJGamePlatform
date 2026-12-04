@@ -1,0 +1,734 @@
+{
+  "schemaVersion": 1,
+  "errors": [
+    {
+      "key": "CAPABILITY_UNSUPPORTED",
+      "category": "compatibility",
+      "message": "当前客户端不支持此游戏",
+      "description": "必要能力缺失或版本不满足。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "CAPABILITY_UNSUPPORTED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "CAPABILITY_UNSUPPORTED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "CAPABILITY_MISSING",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "CAPABILITY_MISSING",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "CAPABILITY_VERSION_MISMATCH",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "CAPABILITY_VERSION_MISMATCH",
+          "legacyCode": 2104
+        }
+      ]
+    },
+    {
+      "key": "ENGINE_INCOMPATIBLE",
+      "category": "compatibility",
+      "message": "当前客户端不支持此游戏",
+      "description": "引擎能力或构建身份不满足。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "INCOMPATIBLE_ENGINE",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "INCOMPATIBLE_ENGINE",
+          "legacyCode": 2104
+        }
+      ]
+    },
+    {
+      "key": "RESOURCE_ARCHIVE_HASH",
+      "category": "resource",
+      "message": "游戏资源校验失败",
+      "description": "授权 ZIP 的摘要与实际内容不符。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "ARCHIVE_HASH",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "ARCHIVE_HASH",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_hash_mismatch",
+          "legacyCode": 2013
+        }
+      ]
+    },
+    {
+      "key": "RESOURCE_FORMAT",
+      "category": "resource",
+      "message": "游戏资源格式异常",
+      "description": "ZIP 或 manifest 的结构不符合支持的格式。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "CATALOG_FORMAT",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "CATALOG_FORMAT",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "PACKAGE_FORMAT",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "PACKAGE_FORMAT",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "invalid_resource",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_manifest_mismatch",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_manifest_fields_invalid",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_min_sdk_invalid",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_capabilities_invalid",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "native_resource_forbidden",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_entry_missing",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "unexpected_resource_file",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "unexpected_cache_entry",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "invalid_resource_archive",
+          "legacyCode": 2013
+        }
+      ]
+    },
+    {
+      "key": "RESOURCE_INTEGRITY",
+      "category": "resource",
+      "message": "游戏资源完整性校验失败",
+      "description": "资源身份、大小、文件清单或文件内容不符。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "CATALOG_SIGNATURE",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "CATALOG_SIGNATURE",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "CATALOG_DOWNGRADE",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "CATALOG_DOWNGRADE",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "PACKAGE_INTEGRITY",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "PACKAGE_INTEGRITY",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_size_mismatch",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_truncated",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_file_invalid",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_inventory_invalid",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_file_hash_mismatch",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "local_resource_size_mismatch",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_download_incomplete",
+          "legacyCode": 2103
+        }
+      ]
+    },
+    {
+      "key": "RESOURCE_NETWORK",
+      "category": "resource",
+      "message": "游戏资源下载失败",
+      "description": "资源获取过程中发生网络错误。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "CATALOG_NETWORK",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "CATALOG_NETWORK",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "NETWORK",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "NETWORK",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_download_failed",
+          "legacyCode": 2103
+        }
+      ]
+    },
+    {
+      "key": "RESOURCE_STORAGE",
+      "category": "resource",
+      "message": "游戏资源存储不可用",
+      "description": "资源读写、缓存空间或文件操作失败。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "STORAGE",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "STORAGE",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "content_cache_full",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "local_resource_copy_failed",
+          "legacyCode": 2013
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_write_failed",
+          "legacyCode": 2103
+        }
+      ]
+    },
+    {
+      "key": "RUNTIME_FAILURE",
+      "category": "runtime",
+      "message": "游戏启动失败",
+      "description": "已明确的游戏运行环境错误。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "RUNTIME_START",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "RUNTIME_START",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "RUNTIME_TIMEOUT",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "RUNTIME_TIMEOUT",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "runtime_error",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "runtime_unavailable",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "invalid_platform_options",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "invalid_runtime_event",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "platform_load_rejected",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "runtime_error",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "runtime_unavailable",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "invalid_platform_options",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "invalid_runtime_event",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "platform_load_rejected",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "runtime_error",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "runtime_unavailable",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "invalid_platform_options",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "invalid_runtime_event",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "platform_load_rejected",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "invalid_runtime_load",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "invalid_ticket",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "audio_rejected",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "bridge_rejected",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "invalid_runtime_state",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "invalid_presentation_event",
+          "legacyCode": 2104
+        }
+      ]
+    },
+    {
+      "key": "RUNTIME_INCOMPATIBLE",
+      "category": "compatibility",
+      "message": "当前客户端不支持此游戏，请升级客户端",
+      "description": "最低 SDK 或运行接口能力不满足。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "INCOMPATIBLE_RUNTIME",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "INCOMPATIBLE_RUNTIME",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "invalid_embedded_sdk_version",
+          "legacyCode": 2014
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_sdk_incompatible",
+          "legacyCode": 2014
+        }
+      ]
+    },
+    {
+      "key": "SESSION_TRANSPORT",
+      "category": "session",
+      "message": "游戏连接失败",
+      "description": "平台会话传输或连接失败。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "transport_error",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "connection_failed",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "android",
+          "source": "platform",
+          "code": "invalid_session_response",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "transport_error",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "connection_failed",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "ios",
+          "source": "platform",
+          "code": "invalid_session_response",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "transport_error",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "connection_failed",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "invalid_session_response",
+          "legacyCode": 2103
+        }
+      ]
+    },
+    {
+      "key": "UNKNOWN",
+      "category": "unknown",
+      "message": "游戏暂不可用",
+      "description": "信息不足，不能由聚合数字码推测具体原因。",
+      "troubleshooting": "按错误标识、来源、SDK 制品和目录摘要查询同次会话日志；不要记录凭据或资源地址。",
+      "bindings": [
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "NOT_INITIALIZED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "NOT_INITIALIZED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "ALREADY_INITIALIZED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "ALREADY_INITIALIZED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "SESSION_BUSY",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "SESSION_BUSY",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "WRONG_THREAD",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "WRONG_THREAD",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "SESSION_DESTROYED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "SESSION_DESTROYED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "GAME_DISABLED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "GAME_DISABLED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "GAME_NOT_FOUND",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "GAME_NOT_FOUND",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "android",
+          "source": "core",
+          "code": "CANCELLED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "ios",
+          "source": "core",
+          "code": "CANCELLED",
+          "legacyCode": 2104
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_cancelled",
+          "legacyCode": 2102
+        },
+        {
+          "platform": "harmony",
+          "source": "content",
+          "code": "resource_prepare_failed",
+          "legacyCode": 2103
+        },
+        {
+          "platform": "harmony",
+          "source": "platform",
+          "code": "authentication_deadline",
+          "legacyCode": 2018
+        }
+      ]
+    }
+  ]
+}

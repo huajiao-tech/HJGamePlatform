@@ -1,0 +1,6 @@
+{
+  "cocos/audio/AudioEngine.cpp": "da68cbbae13e8aa8901aece8bf72b2e19f4e2789d05966ca7cbd1f5a3811ae5c",
+  "cocos/audio/apple/AudioEngine-inl.mm": "187d16ef5343ddf76dd1b1932f492e7a7cdeb546cb325499b5b6d32c9bdb632a",
+  "pal/audio/native/player.ts": "368f798e17387c2318a238a6de1fd464f6b251db9bb401f4c1d7e9f8d931157b",
+  "cocos/audio/audio-source.ts": "dc903119f1eda1e3af897d8f79be136196f1b1ae960614a0e1cc414c2743e7ea"
+}

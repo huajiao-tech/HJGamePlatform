@@ -1,0 +1,50 @@
+[
+  {
+    "name": "callback-unicode",
+    "profile": "GP2-HMAC-SHA256-SHARED-V1",
+    "app_id": "app_fixture",
+    "environment": "test",
+    "timestamp": 1792051200123,
+    "nonce": "AAECAwQFBgcICQoLDA0ODw",
+    "method": "POST",
+    "path": "/callbacks/get_sstoken",
+    "request_id": "golden-callback-unicode",
+    "body_base64": "eyAiY29kZSI6ICLmqKHmi58t8J+OsSIgfQ==",
+    "key_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "body_sha256": "1b3a8c96823ca3086e7bafa674d78c3dc31b6501d592aaa3d0b8fed24dbbca53",
+    "canonical": "GP2-HMAC-SHA256-SHARED-V1\napp_fixture\ntest\n1792051200123\nAAECAwQFBgcICQoLDA0ODw\nPOST\n/callbacks/get_sstoken\ngolden-callback-unicode\n1b3a8c96823ca3086e7bafa674d78c3dc31b6501d592aaa3d0b8fed24dbbca53",
+    "signature": "cv6bWQktZwn8grSzUv+xGLSUe8MwYSkkxBGAqhQPnRY="
+  },
+  {
+    "name": "directory-large-id",
+    "profile": "GP2-HMAC-SHA256-SHARED-V1",
+    "app_id": "app_fixture",
+    "environment": "test",
+    "timestamp": 1792051200123,
+    "nonce": "AAECAwQFBgcICQoLDA0ODw",
+    "method": "POST",
+    "path": "/v2/server/mg_info",
+    "request_id": "golden-directory-large-id",
+    "body_base64": "eyJtZ19pZCI6IjkyMjMzNzIwMzY4NTQ3NzU4MDciLCJwbGF0Zm9ybSI6Imhhcm1vbnkifQ==",
+    "key_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "body_sha256": "6057811825c97eefd89547dead90a57a532b8cceb085f8ce8cb05153332369a6",
+    "canonical": "GP2-HMAC-SHA256-SHARED-V1\napp_fixture\ntest\n1792051200123\nAAECAwQFBgcICQoLDA0ODw\nPOST\n/v2/server/mg_info\ngolden-directory-large-id\n6057811825c97eefd89547dead90a57a532b8cceb085f8ce8cb05153332369a6",
+    "signature": "pmxdAyEAfUdrujONDcEPkVg+rDIwz+qcE3avFTR9DXA="
+  },
+  {
+    "name": "empty-bytes",
+    "profile": "GP2-HMAC-SHA256-SHARED-V1",
+    "app_id": "app_fixture",
+    "environment": "test",
+    "timestamp": 1792051200123,
+    "nonce": "AAECAwQFBgcICQoLDA0ODw",
+    "method": "POST",
+    "path": "/callbacks/notify",
+    "request_id": "golden-empty-bytes",
+    "body_base64": "",
+    "key_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "canonical": "GP2-HMAC-SHA256-SHARED-V1\napp_fixture\ntest\n1792051200123\nAAECAwQFBgcICQoLDA0ODw\nPOST\n/callbacks/notify\ngolden-empty-bytes\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signature": "v5tjTqFS/uZHl1G2LijKia7pzg4g3NNXU0z2NO7tXfQ="
+  }
+]

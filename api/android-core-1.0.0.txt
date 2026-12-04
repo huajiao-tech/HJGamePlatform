@@ -1,0 +1,137 @@
+dev.gameplatform.sdk.CancellationSignal|public abstract boolean isCancelled();|descriptor: ()Z
+dev.gameplatform.sdk.CancellationSignal|public abstract void onCancel(java.lang.Runnable);|descriptor: (Ljava/lang/Runnable;)V
+dev.gameplatform.sdk.CancellationSignal|public interface dev.gameplatform.sdk.CancellationSignal {
+dev.gameplatform.sdk.CatalogProvider$Cancelable|public abstract byte[] load(java.net.URI, int, dev.gameplatform.sdk.CancellationSignal) throws java.io.IOException;|descriptor: (Ljava/net/URI;ILdev/gameplatform/sdk/CancellationSignal;)[B
+dev.gameplatform.sdk.CatalogProvider$Cancelable|public interface dev.gameplatform.sdk.CatalogProvider$Cancelable extends dev.gameplatform.sdk.CatalogProvider {
+dev.gameplatform.sdk.CatalogProvider|public abstract byte[] load(java.net.URI, int) throws java.io.IOException;|descriptor: (Ljava/net/URI;I)[B
+dev.gameplatform.sdk.CatalogProvider|public interface dev.gameplatform.sdk.CatalogProvider {
+dev.gameplatform.sdk.ContentState|public final class dev.gameplatform.sdk.ContentState extends java.lang.Enum<dev.gameplatform.sdk.ContentState> {
+dev.gameplatform.sdk.ContentState|public static dev.gameplatform.sdk.ContentState valueOf(java.lang.String);|descriptor: (Ljava/lang/String;)Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static dev.gameplatform.sdk.ContentState[] values();|descriptor: ()[Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static final dev.gameplatform.sdk.ContentState CHECKING;|descriptor: Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static final dev.gameplatform.sdk.ContentState DOWNLOADING;|descriptor: Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static final dev.gameplatform.sdk.ContentState INSTALLING;|descriptor: Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static final dev.gameplatform.sdk.ContentState LAUNCHING;|descriptor: Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static final dev.gameplatform.sdk.ContentState READY;|descriptor: Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static final dev.gameplatform.sdk.ContentState RETRYABLE_ERROR;|descriptor: Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static final dev.gameplatform.sdk.ContentState TERMINAL_ERROR;|descriptor: Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static final dev.gameplatform.sdk.ContentState VERIFYING;|descriptor: Ldev/gameplatform/sdk/ContentState;
+dev.gameplatform.sdk.ContentState|public static kotlin.enums.EnumEntries<dev.gameplatform.sdk.ContentState> getEntries();|descriptor: ()Lkotlin/enums/EnumEntries;
+dev.gameplatform.sdk.CredentialProvider$Callback|public abstract void onCredential(java.lang.String, long);|descriptor: (Ljava/lang/String;J)V
+dev.gameplatform.sdk.CredentialProvider$Callback|public abstract void onError(dev.gameplatform.sdk.SdkError);|descriptor: (Ldev/gameplatform/sdk/SdkError;)V
+dev.gameplatform.sdk.CredentialProvider$Callback|public interface dev.gameplatform.sdk.CredentialProvider$Callback {
+dev.gameplatform.sdk.CredentialProvider|public abstract void request(java.lang.String, java.lang.String, java.lang.String, dev.gameplatform.sdk.CredentialProvider$Callback);|descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ldev/gameplatform/sdk/CredentialProvider$Callback;)V
+dev.gameplatform.sdk.CredentialProvider|public interface dev.gameplatform.sdk.CredentialProvider {
+dev.gameplatform.sdk.GamePackageTransport$Cancelable|public abstract void download(java.net.URI, long, java.io.File, dev.gameplatform.sdk.GamePackageTransport$Progress, dev.gameplatform.sdk.CancellationSignal) throws java.io.IOException;|descriptor: (Ljava/net/URI;JLjava/io/File;Ldev/gameplatform/sdk/GamePackageTransport$Progress;Ldev/gameplatform/sdk/CancellationSignal;)V
+dev.gameplatform.sdk.GamePackageTransport$Cancelable|public interface dev.gameplatform.sdk.GamePackageTransport$Cancelable extends dev.gameplatform.sdk.GamePackageTransport {
+dev.gameplatform.sdk.GamePackageTransport$Progress|public abstract void onBytes(long, long);|descriptor: (JJ)V
+dev.gameplatform.sdk.GamePackageTransport$Progress|public interface dev.gameplatform.sdk.GamePackageTransport$Progress {
+dev.gameplatform.sdk.GamePackageTransport|public abstract void download(java.net.URI, long, java.io.File, dev.gameplatform.sdk.GamePackageTransport$Progress) throws java.io.IOException;|descriptor: (Ljava/net/URI;JLjava/io/File;Ldev/gameplatform/sdk/GamePackageTransport$Progress;)V
+dev.gameplatform.sdk.GamePackageTransport|public interface dev.gameplatform.sdk.GamePackageTransport {
+dev.gameplatform.sdk.GameRequest|public dev.gameplatform.sdk.GameRequest(java.lang.String, java.lang.String);|descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+dev.gameplatform.sdk.GameRequest|public final class dev.gameplatform.sdk.GameRequest {
+dev.gameplatform.sdk.GameRequest|public final dev.gameplatform.sdk.internal.ResolvedContent getContentSource$hjgame_core();|descriptor: ()Ldev/gameplatform/sdk/internal/ResolvedContent;
+dev.gameplatform.sdk.GameRequest|public final java.lang.String getGameId();|descriptor: ()Ljava/lang/String;
+dev.gameplatform.sdk.GameRequest|public final java.lang.String getLaunchId();|descriptor: ()Ljava/lang/String;
+dev.gameplatform.sdk.GameRequest|public final void setContentSource$hjgame_core(dev.gameplatform.sdk.internal.ResolvedContent);|descriptor: (Ldev/gameplatform/sdk/internal/ResolvedContent;)V
+dev.gameplatform.sdk.GameRequest|public static final kotlin.text.Regex access$getIDENTIFIER$cp();|descriptor: ()Lkotlin/text/Regex;
+dev.gameplatform.sdk.GameSession|public abstract android.view.View getView();|descriptor: ()Landroid/view/View;
+dev.gameplatform.sdk.GameSession|public abstract void configurePlatform(java.lang.String);|descriptor: (Ljava/lang/String;)V
+dev.gameplatform.sdk.GameSession|public abstract void destroy();|descriptor: ()V
+dev.gameplatform.sdk.GameSession|public abstract void destroy(java.lang.Runnable);|descriptor: (Ljava/lang/Runnable;)V
+dev.gameplatform.sdk.GameSession|public abstract void load();|descriptor: ()V
+dev.gameplatform.sdk.GameSession|public abstract void pause();|descriptor: ()V
+dev.gameplatform.sdk.GameSession|public abstract void resume();|descriptor: ()V
+dev.gameplatform.sdk.GameSession|public abstract void sendPlatformEvent(java.lang.String, java.lang.String);|descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+dev.gameplatform.sdk.GameSession|public default void close();|descriptor: ()V
+dev.gameplatform.sdk.GameSession|public interface dev.gameplatform.sdk.GameSession extends java.lang.AutoCloseable {
+dev.gameplatform.sdk.HJGameSdk$Companion|public dev.gameplatform.sdk.HJGameSdk$Companion(kotlin.jvm.internal.DefaultConstructorMarker);|descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+dev.gameplatform.sdk.HJGameSdk$Companion|public final class dev.gameplatform.sdk.HJGameSdk$Companion {
+dev.gameplatform.sdk.HJGameSdk$Companion|public final java.lang.String sdkVersion();|descriptor: ()Ljava/lang/String;
+dev.gameplatform.sdk.HJGameSdk$Companion|public final synchronized dev.gameplatform.sdk.GameSession createSession(android.app.Activity, dev.gameplatform.sdk.GameRequest, dev.gameplatform.sdk.SessionListener);|descriptor: (Landroid/app/Activity;Ldev/gameplatform/sdk/GameRequest;Ldev/gameplatform/sdk/SessionListener;)Ldev/gameplatform/sdk/GameSession;
+dev.gameplatform.sdk.HJGameSdk$Companion|public final synchronized void ensureInitialized(android.app.Application);|descriptor: (Landroid/app/Application;)V
+dev.gameplatform.sdk.HJGameSdk$Companion|public final synchronized void initialize(android.app.Application, dev.gameplatform.sdk.SdkConfig);|descriptor: (Landroid/app/Application;Ldev/gameplatform/sdk/SdkConfig;)V
+dev.gameplatform.sdk.HJGameSdk$Companion|public final void requireMainThread();|descriptor: ()V
+dev.gameplatform.sdk.HJGameSdk|public final class dev.gameplatform.sdk.HJGameSdk {
+dev.gameplatform.sdk.HJGameSdk|public static final dev.gameplatform.sdk.HJGameSdk$Companion Companion;|descriptor: Ldev/gameplatform/sdk/HJGameSdk$Companion;
+dev.gameplatform.sdk.HJGameSdk|public static final dev.gameplatform.sdk.HJGameSdk$Companion$ProcessConfig access$getProcess$cp();|descriptor: ()Ldev/gameplatform/sdk/HJGameSdk$Companion$ProcessConfig;
+dev.gameplatform.sdk.HJGameSdk|public static final java.lang.Object access$getOwner$cp();|descriptor: ()Ljava/lang/Object;
+dev.gameplatform.sdk.HJGameSdk|public static final java.lang.String sdkVersion();|descriptor: ()Ljava/lang/String;
+dev.gameplatform.sdk.HJGameSdk|public static final synchronized dev.gameplatform.sdk.GameSession createSession(android.app.Activity, dev.gameplatform.sdk.GameRequest, dev.gameplatform.sdk.SessionListener);|descriptor: (Landroid/app/Activity;Ldev/gameplatform/sdk/GameRequest;Ldev/gameplatform/sdk/SessionListener;)Ldev/gameplatform/sdk/GameSession;
+dev.gameplatform.sdk.HJGameSdk|public static final synchronized void ensureInitialized(android.app.Application);|descriptor: (Landroid/app/Application;)V
+dev.gameplatform.sdk.HJGameSdk|public static final synchronized void initialize(android.app.Application, dev.gameplatform.sdk.SdkConfig);|descriptor: (Landroid/app/Application;Ldev/gameplatform/sdk/SdkConfig;)V
+dev.gameplatform.sdk.HJGameSdk|public static final void access$setOwner$cp(java.lang.Object);|descriptor: (Ljava/lang/Object;)V
+dev.gameplatform.sdk.HJGameSdk|public static final void access$setProcess$cp(dev.gameplatform.sdk.HJGameSdk$Companion$ProcessConfig);|descriptor: (Ldev/gameplatform/sdk/HJGameSdk$Companion$ProcessConfig;)V
+dev.gameplatform.sdk.HJGameSdk|public static final void requireMainThread();|descriptor: ()V
+dev.gameplatform.sdk.LoadingViewFactory$Controller|public abstract android.view.View getView();|descriptor: ()Landroid/view/View;
+dev.gameplatform.sdk.LoadingViewFactory$Controller|public abstract void render(dev.gameplatform.sdk.ContentState, long, long, dev.gameplatform.sdk.SdkError, java.lang.Runnable);|descriptor: (Ldev/gameplatform/sdk/ContentState;JJLdev/gameplatform/sdk/SdkError;Ljava/lang/Runnable;)V
+dev.gameplatform.sdk.LoadingViewFactory$Controller|public interface dev.gameplatform.sdk.LoadingViewFactory$Controller {
+dev.gameplatform.sdk.LoadingViewFactory|public abstract dev.gameplatform.sdk.LoadingViewFactory$Controller create(android.content.Context);|descriptor: (Landroid/content/Context;)Ldev/gameplatform/sdk/LoadingViewFactory$Controller;
+dev.gameplatform.sdk.LoadingViewFactory|public interface dev.gameplatform.sdk.LoadingViewFactory {
+dev.gameplatform.sdk.SdkConfig$Builder|public dev.gameplatform.sdk.SdkConfig$Builder();|descriptor: ()V
+dev.gameplatform.sdk.SdkConfig$Builder|public final class dev.gameplatform.sdk.SdkConfig$Builder {
+dev.gameplatform.sdk.SdkConfig$Builder|public final dev.gameplatform.sdk.SdkConfig build();|descriptor: ()Ldev/gameplatform/sdk/SdkConfig;
+dev.gameplatform.sdk.SdkConfig$Builder|public final dev.gameplatform.sdk.SdkConfig$Builder cacheQuotaBytes(long);|descriptor: (J)Ldev/gameplatform/sdk/SdkConfig$Builder;
+dev.gameplatform.sdk.SdkConfig$Builder|public final dev.gameplatform.sdk.SdkConfig$Builder catalogProvider(dev.gameplatform.sdk.CatalogProvider);|descriptor: (Ldev/gameplatform/sdk/CatalogProvider;)Ldev/gameplatform/sdk/SdkConfig$Builder;
+dev.gameplatform.sdk.SdkConfig$Builder|public final dev.gameplatform.sdk.SdkConfig$Builder credentialProvider(dev.gameplatform.sdk.CredentialProvider);|descriptor: (Ldev/gameplatform/sdk/CredentialProvider;)Ldev/gameplatform/sdk/SdkConfig$Builder;
+dev.gameplatform.sdk.SdkConfig$Builder|public final dev.gameplatform.sdk.SdkConfig$Builder loadingViewFactory(dev.gameplatform.sdk.LoadingViewFactory);|descriptor: (Ldev/gameplatform/sdk/LoadingViewFactory;)Ldev/gameplatform/sdk/SdkConfig$Builder;
+dev.gameplatform.sdk.SdkConfig$Builder|public final dev.gameplatform.sdk.SdkConfig$Builder packageTransport(dev.gameplatform.sdk.GamePackageTransport);|descriptor: (Ldev/gameplatform/sdk/GamePackageTransport;)Ldev/gameplatform/sdk/SdkConfig$Builder;
+dev.gameplatform.sdk.SdkConfig$Builder|public final dev.gameplatform.sdk.SdkConfig$Builder telemetrySink(dev.gameplatform.sdk.TelemetrySink);|descriptor: (Ldev/gameplatform/sdk/TelemetrySink;)Ldev/gameplatform/sdk/SdkConfig$Builder;
+dev.gameplatform.sdk.SdkConfig$Companion|public dev.gameplatform.sdk.SdkConfig$Companion(kotlin.jvm.internal.DefaultConstructorMarker);|descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+dev.gameplatform.sdk.SdkConfig$Companion|public final class dev.gameplatform.sdk.SdkConfig$Companion {
+dev.gameplatform.sdk.SdkConfig|public dev.gameplatform.sdk.SdkConfig(dev.gameplatform.sdk.SdkConfig$Values, kotlin.jvm.internal.DefaultConstructorMarker);|descriptor: (Ldev/gameplatform/sdk/SdkConfig$Values;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+dev.gameplatform.sdk.SdkConfig|public final class dev.gameplatform.sdk.SdkConfig {
+dev.gameplatform.sdk.SdkConfig|public final dev.gameplatform.sdk.CatalogProvider getCatalogProvider();|descriptor: ()Ldev/gameplatform/sdk/CatalogProvider;
+dev.gameplatform.sdk.SdkConfig|public final dev.gameplatform.sdk.CredentialProvider getCredentialProvider();|descriptor: ()Ldev/gameplatform/sdk/CredentialProvider;
+dev.gameplatform.sdk.SdkConfig|public final dev.gameplatform.sdk.GamePackageTransport getPackageTransport();|descriptor: ()Ldev/gameplatform/sdk/GamePackageTransport;
+dev.gameplatform.sdk.SdkConfig|public final dev.gameplatform.sdk.LoadingViewFactory getLoadingViewFactory();|descriptor: ()Ldev/gameplatform/sdk/LoadingViewFactory;
+dev.gameplatform.sdk.SdkConfig|public final dev.gameplatform.sdk.TelemetrySink getTelemetrySink();|descriptor: ()Ldev/gameplatform/sdk/TelemetrySink;
+dev.gameplatform.sdk.SdkConfig|public final java.util.Map<java.lang.String, java.security.PublicKey> getTrustedCatalogKeys();|descriptor: ()Ljava/util/Map;
+dev.gameplatform.sdk.SdkConfig|public final long getCacheQuotaBytes();|descriptor: ()J
+dev.gameplatform.sdk.SdkConfig|public static final dev.gameplatform.sdk.SdkConfig$Companion Companion;|descriptor: Ldev/gameplatform/sdk/SdkConfig$Companion;
+dev.gameplatform.sdk.SdkConfig|public static final long DEFAULT_CACHE_BYTES;|descriptor: J
+dev.gameplatform.sdk.SdkError$Code|public final class dev.gameplatform.sdk.SdkError$Code extends java.lang.Enum<dev.gameplatform.sdk.SdkError$Code> {
+dev.gameplatform.sdk.SdkError$Code|public static dev.gameplatform.sdk.SdkError$Code valueOf(java.lang.String);|descriptor: (Ljava/lang/String;)Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static dev.gameplatform.sdk.SdkError$Code[] values();|descriptor: ()[Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code ALREADY_INITIALIZED;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code ARCHIVE_HASH;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code CANCELLED;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code CAPABILITY_MISSING;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code CAPABILITY_UNSUPPORTED;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code CAPABILITY_VERSION_MISMATCH;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code CATALOG_DOWNGRADE;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code CATALOG_FORMAT;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code CATALOG_NETWORK;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code CATALOG_SIGNATURE;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code GAME_DISABLED;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code GAME_NOT_FOUND;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code INCOMPATIBLE_ENGINE;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code INCOMPATIBLE_RUNTIME;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code NETWORK;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code NOT_INITIALIZED;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code PACKAGE_FORMAT;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code PACKAGE_INTEGRITY;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code RUNTIME_START;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code RUNTIME_TIMEOUT;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code SESSION_BUSY;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code SESSION_DESTROYED;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code STORAGE;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static final dev.gameplatform.sdk.SdkError$Code WRONG_THREAD;|descriptor: Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SdkError$Code|public static kotlin.enums.EnumEntries<dev.gameplatform.sdk.SdkError$Code> getEntries();|descriptor: ()Lkotlin/enums/EnumEntries;
+dev.gameplatform.sdk.SdkError|public dev.gameplatform.sdk.SdkError(dev.gameplatform.sdk.SdkError$Code, java.lang.String);|descriptor: (Ldev/gameplatform/sdk/SdkError$Code;Ljava/lang/String;)V
+dev.gameplatform.sdk.SdkError|public dev.gameplatform.sdk.SdkError(dev.gameplatform.sdk.SdkError$Code, java.lang.String, boolean);|descriptor: (Ldev/gameplatform/sdk/SdkError$Code;Ljava/lang/String;Z)V
+dev.gameplatform.sdk.SdkError|public dev.gameplatform.sdk.SdkError(dev.gameplatform.sdk.SdkError$Code, java.lang.String, boolean, java.lang.Throwable);|descriptor: (Ldev/gameplatform/sdk/SdkError$Code;Ljava/lang/String;ZLjava/lang/Throwable;)V
+dev.gameplatform.sdk.SdkError|public dev.gameplatform.sdk.SdkError(dev.gameplatform.sdk.SdkError$Code, java.lang.String, boolean, java.lang.Throwable, int, kotlin.jvm.internal.DefaultConstructorMarker);|descriptor: (Ldev/gameplatform/sdk/SdkError$Code;Ljava/lang/String;ZLjava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+dev.gameplatform.sdk.SdkError|public final boolean isRetryable();|descriptor: ()Z
+dev.gameplatform.sdk.SdkError|public final class dev.gameplatform.sdk.SdkError extends java.lang.RuntimeException {
+dev.gameplatform.sdk.SdkError|public final dev.gameplatform.sdk.SdkError$Code getCode();|descriptor: ()Ldev/gameplatform/sdk/SdkError$Code;
+dev.gameplatform.sdk.SessionListener|public abstract void onError(dev.gameplatform.sdk.SdkError);|descriptor: (Ldev/gameplatform/sdk/SdkError;)V
+dev.gameplatform.sdk.SessionListener|public default void onEvent(java.lang.String);|descriptor: (Ljava/lang/String;)V
+dev.gameplatform.sdk.SessionListener|public default void onReady(java.lang.String, java.lang.String);|descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+dev.gameplatform.sdk.SessionListener|public default void onStateChanged(dev.gameplatform.sdk.ContentState, long, long);|descriptor: (Ldev/gameplatform/sdk/ContentState;JJ)V
+dev.gameplatform.sdk.SessionListener|public interface dev.gameplatform.sdk.SessionListener {
+dev.gameplatform.sdk.TelemetrySink$Companion|public final class dev.gameplatform.sdk.TelemetrySink$Companion {
+dev.gameplatform.sdk.TelemetrySink|public abstract void record(java.lang.String, java.util.Map<java.lang.String, java.lang.String>);|descriptor: (Ljava/lang/String;Ljava/util/Map;)V
+dev.gameplatform.sdk.TelemetrySink|public interface dev.gameplatform.sdk.TelemetrySink {
+dev.gameplatform.sdk.TelemetrySink|public static final dev.gameplatform.sdk.TelemetrySink NONE;|descriptor: Ldev/gameplatform/sdk/TelemetrySink;
+dev.gameplatform.sdk.TelemetrySink|public static final dev.gameplatform.sdk.TelemetrySink$Companion Companion;|descriptor: Ldev/gameplatform/sdk/TelemetrySink$Companion;

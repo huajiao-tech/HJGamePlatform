@@ -1,0 +1,38 @@
+{
+  "generator": "scripts/generate-audio.py",
+  "source": "original synthesis from notes and envelopes without samples",
+  "assets": [
+    {
+      "file": "praise_cool.wav",
+      "sha256": "d3b9f3067c99657f8003669db8f112d5abdf787e9e5f8a927381e4e34e376cb8",
+      "sampleRate": 22050,
+      "duration": 0.52,
+      "peak": 0.54,
+      "rms": 0.1343864961699439
+    },
+    {
+      "file": "praise_sweet.wav",
+      "sha256": "78f799f4a0012e2f018719a7a0a72a13de9814295f9f436cc366d83940787a79",
+      "sampleRate": 22050,
+      "duration": 0.6099773242630385,
+      "peak": 0.54,
+      "rms": 0.14043401168140995
+    },
+    {
+      "file": "praise_delicious.wav",
+      "sha256": "1e1653ec7e260778bdda53210ea76c45c8e1baac02707d5993d7ee2cf6fdde21",
+      "sampleRate": 22050,
+      "duration": 0.66,
+      "peak": 0.54,
+      "rms": 0.1443633891904583
+    },
+    {
+      "file": "praise_fantastic.wav",
+      "sha256": "944ba5f0f40142a949bb069a79eb41a8116b4863cf211a8cd9535589e17f5073",
+      "sampleRate": 22050,
+      "duration": 0.82,
+      "peak": 0.54,
+      "rms": 0.13904152204130926
+    }
+  ]
+}

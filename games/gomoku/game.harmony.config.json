@@ -1,0 +1,6 @@
+{
+  "gameId": "gomoku",
+  "version": "0.2.8",
+  "entryScene": "assets/scenes/Gomoku.scene",
+  "minSdkVersion": "0.4.1"
+}

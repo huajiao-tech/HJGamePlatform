@@ -1,0 +1,21 @@
+{
+  "app_id": "10000002",
+  "name": "Standalone game lobby",
+  "environment": "test",
+  "enabled": true,
+  "packages": {"web": ["dev.gameplatform.demo.web"]},
+  "callbacks": {
+    "get_sstoken": "https://127.0.0.1:8443/demo/callbacks/get_sstoken",
+    "update_sstoken": "https://127.0.0.1:8443/demo/callbacks/update_sstoken",
+    "get_user_info": "https://127.0.0.1:8443/demo/callbacks/get_user_info",
+    "authorize_room": "https://127.0.0.1:8443/demo/callbacks/authorize_room"
+  },
+  "communication_key": {"secret_base64": "GENERATE_PRIVATE_KEY"},
+  "token_encryption_key_id": "standalone-session-1",
+  "token_encryption_key_base64": "GENERATE_DIFFERENT_PRIVATE_KEY",
+  "room_policy": "callback",
+  "subscriptions": [],
+  "verified_hosts": ["127.0.0.1"],
+  "allowed_cidrs": ["127.0.0.1/32"],
+  "callback_concurrency": 4
+}

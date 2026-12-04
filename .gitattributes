@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.bat text eol=crlf
+# Preserve supplied third-party notice formatting verbatim.
+third_party/licenses/** -whitespace
+android/sdk/licenses/LICENSE-Android-NDK-Toolchain.txt -whitespace
+# Unified diff context includes space-only lines, including at EOF.
+harmony/har/creator-3.8.8-harmony.patch whitespace=space-before-tab,-blank-at-eol,-blank-at-eof

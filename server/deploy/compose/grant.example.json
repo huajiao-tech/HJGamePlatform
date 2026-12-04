@@ -1,0 +1,14 @@
+{
+  "app_id": "10000101",
+  "mg_id": "20000001",
+  "platform": "android",
+  "enabled": true,
+  "min_sdk_version": "REPLACE_WITH_MINIMUM_SDK_VERSION",
+  "revision": 0,
+  "resource": {
+    "url": "https://assets.example.com/games/billiards-android.zip",
+    "size": 0,
+    "sha256": "REPLACE_WITH_ARCHIVE_SHA256",
+    "platform": "android"
+  }
+}

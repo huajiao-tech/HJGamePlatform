@@ -1,0 +1,4 @@
+-keep class com.cocos.lib.** { *; }
+-keep class dev.billiards.runtime.** { *; }
+-keep class dev.billiards.internal.google.androidgamesdk.** { *; }
+-keep class dev.billiards.internal.expansion.zipfile.** { *; }

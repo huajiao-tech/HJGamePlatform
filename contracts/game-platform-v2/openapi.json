@@ -1,0 +1,2031 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Independent Game Platform V2",
+    "version": "2.0.0",
+    "description": "Game platform V2 integration contract. Application credentials are scoped to this platform. Implemented and deployed to TEST; production release is planned for release/0.3.0. The current control layer supports synchronous identity/room callbacks, directory, SDK sessions and room close/info. subscriptions must be empty; push_event is unsupported and report/notify payloads remain historical contracts only, not delivered by this release. This specification contains no deployment URL. Callback paths are illustrative and exact HTTPS URLs are registered per application. Duplicate/unknown fields and invalid UTF-8 are rejected. Byte limits require runtime validation in addition to JSON Schema."
+  },
+  "paths": {
+    "/v2/sdk/init": {
+      "post": {
+        "description": "Validate application, environment, real package and SDK policy; list installed and authorized games. Android/iOS/Harmony use the SDK-reported public VERSION M.F.B. Init does not select or read ZIP resource metadata.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InitResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/sdk/session": {
+      "post": {
+        "description": "Exchange application code through registered synchronous callbacks, verify identity and room authorization, and create a scoped private platform session. The first Android/iOS/Harmony session selects game.resource (HTTPS URL, exact byte length, SHA-256 and platform). This selection is fixed for the session; new SDKs require it on first load.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SessionResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/sdk/session/connection": {
+      "post": {
+        "description": "Public game WSS configuration. Body contains only game, a configured game key (for example billiards or watermelon); no session_id, ticket or session authentication. Returns the complete URL from explicit environment configuration without contacting the game service. Unconfigured games return unsupported. Actual WS authentication and authorization are unchanged. Query failure stops connection; ordinary socket reconnects reuse the resolved URL.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionConnectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Envelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "wss_endpoint"
+                          ],
+                          "properties": {
+                            "wss_endpoint": {
+                              "type": "string",
+                              "format": "uri",
+                              "maxLength": 512
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "operationId": "sdkSessionConnection"
+      }
+    },
+    "/v2/sdk/session/refresh": {
+      "post": {
+        "description": "Rotate a ticket; renew the application token only when required. If its committed response is lost, the immediately previous ticket may recover the same current ticket over HTTPS for at most 60 seconds; it is never accepted by WSS. No extra rotation or application callback is performed for this recovery. Retain the initial module/content identity and resource selection; game.resource may be omitted and is never reselected during credential renewal.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SessionResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ticket": []
+          }
+        ]
+      }
+    },
+    "/v2/sdk/session/reauthenticate": {
+      "post": {
+        "description": "Recover the same identity and scope using a new application code. Retain the initial module/content identity and resource selection; game.resource may be omitted and is never reselected during credential renewal.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthenticateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SessionResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ticket": []
+          }
+        ]
+      }
+    },
+    "/v2/sdk/session/destroy": {
+      "post": {
+        "description": "Idempotently revoke this session; close the View separately.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result envelope; ret_code is authoritative. HTTP errors also use this envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ticket": []
+          }
+        ]
+      }
+    },
+    "/v2/server/mg_list": {
+      "post": {
+        "description": "Signed allowed game directory.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/GameListResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/v2/server/mg_info": {
+      "post": {
+        "description": "Signed game information.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InfoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/GameInfoResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/callbacks/get_sstoken": {
+      "post": {
+        "description": "Independent application callback.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TokenResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/callbacks/update_sstoken": {
+      "post": {
+        "description": "Application token renewal; platform always re-fetches user_info.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TokenResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/callbacks/get_user_info": {
+      "post": {
+        "description": "Trusted display profile.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserInfo"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/callbacks/authorize_room": {
+      "post": {
+        "description": "Optional private-room authorization for load, refresh and join. Verify the current application/user/game/room and business lifecycle. Authorization is bounded by the returned expiry, SS token expiry and a two-hour platform maximum; it is rechecked on load, credential renewal and module admission as applicable.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomAuthorizationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RoomAuthorizationResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/callbacks/report_game_info": {
+      "post": {
+        "description": "Historical asynchronous callback contract only. This release does not deliver report_game_info and requires subscriptions=[]. The illustrative path and frozen event_id/idempotency payload remain for historical tooling and future contract reference, not as a current integration dependency.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameReport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ret_code"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/callbacks/notify": {
+      "post": {
+        "description": "Historical asynchronous callback contract only. This release does not deliver notify and requires subscriptions=[]. The illustrative path and frozen notify_id/idempotency payload remain for historical tooling and future contract reference, not as a current integration dependency.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Notification"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope; errors use the documented ret_code and HTTP status. Origin rejection is HTTP 403 / ret_code 2019 (origin_not_allowed).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ret_code"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/v2/server/push_event": {
+      "post": {
+        "description": "Currently unsupported: after signature/runtime validation this release returns capability_unsupported (2014) without a game mutation. Do not use this endpoint to proxy player commands or assume report/notify delivery.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsupportedControlRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "Failure envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/v2/ws": {
+      "get": {
+        "description": "Private platform WSS, not a host URL input. See websocket.md for envelopes, context, explicit watch/join and authority semantics.",
+        "responses": {
+          "101": {
+            "description": "Upgrade, then mandatory auth frame; Origin allowlist applies."
+          },
+          "default": {
+            "description": "Handshake rejected"
+          }
+        }
+      }
+    },
+    "/v2/server/room_close": {
+      "post": {
+        "description": "Close a scoped game-room lifecycle synchronously; cancel unfinished round without winner/reward, invalidate existing sessions and in-flight admission/commits, and persist an idempotent receipt. Same request ID and raw body replays the original operation; different body conflicts. A fresh fully authorized generic admission can establish a new lifecycle; Live denies admission to its ended instance and uses a new room ID. Unknown rooms close successfully without a fake round. Valid application-server signature required even for disabled apps and during maintenance; new-game enablement is not a drain permission. Two-second close / one-second info processing budget including verification. No Live callback or Worker call is required to close.",
+        "security": [
+          {
+            "signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Game-Request-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomCloseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed closed result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RoomClosed"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Existing signed-server error envelope. Signature/replay/conflict/dependency errors are not closure acknowledgement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/server/room_info": {
+      "post": {
+        "description": "Read the current lifecycle without creating a room or game. Closed includes the stable closure result even if never loaded. This implementation returns not_found/open/closed; closing is reserved. Not a player/seat query. Valid application-server signature required even for disabled apps and during maintenance; new-game enablement is not a drain permission. Two-second close / one-second info processing budget including verification. No Live callback or Worker call is required to close.",
+        "security": [
+          {
+            "signature": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Game-Request-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomInfoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current lifecycle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ret_code": {
+                      "const": 0
+                    },
+                    "ret_msg": {
+                      "const": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RoomInfoResponse"
+                    }
+                  },
+                  "required": [
+                    "ret_code",
+                    "ret_msg",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Existing signed-server error envelope. Signature/replay/conflict/dependency errors are not closure acknowledgement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UserInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "1–200 UTF-8 bytes, opaque; no controls"
+          },
+          "nick_name": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "No leading/trailing whitespace or controls"
+          },
+          "avatar_url": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Empty or HTTPS URL"
+          },
+          "gender": {
+            "enum": [
+              "",
+              "male",
+              "female"
+            ]
+          }
+        },
+        "required": [
+          "uid",
+          "nick_name",
+          "avatar_url",
+          "gender"
+        ]
+      },
+      "InitRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "app_id": {
+            "type": "string"
+          },
+          "app_key": {
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "test",
+              "prod"
+            ]
+          },
+          "platform": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "enum": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ]
+          },
+          "package_id": {
+            "type": "string"
+          },
+          "sdk_version": {
+            "type": "string",
+            "description": "Android/iOS/Harmony SDK-reported public root VERSION M.F.B (three 0..999 integers), for example 0.3.0; source SHA/platform/variant belong to artifact provenance. Installed legacy immutable SDK identities retain explicit exact catalog routes. This field is distinct from runtime_version, resource_version and ZIP manifest version."
+          },
+          "runtime_version": {
+            "type": "string",
+            "description": "Runtime protocol identity reported by the SDK; currently 2.0.0 for the Android/iOS/Harmony facade, independent of public SDK M.F.B and ZIP version."
+          },
+          "resource_version": {
+            "type": "string",
+            "description": "Resource protocol identity reported by the SDK; currently 2.0.0 for the Android/iOS/Harmony facade, independent of public SDK M.F.B and ZIP manifest version."
+          },
+          "host_contract": {
+            "type": "integer",
+            "const": 2
+          },
+          "user_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app_id",
+          "app_key",
+          "environment",
+          "platform",
+          "package_id",
+          "sdk_version",
+          "runtime_version",
+          "resource_version",
+          "host_contract",
+          "user_id"
+        ]
+      },
+      "SessionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "app_id": {
+            "type": "string"
+          },
+          "app_key": {
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "test",
+              "prod"
+            ]
+          },
+          "platform": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "enum": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ]
+          },
+          "package_id": {
+            "type": "string"
+          },
+          "sdk_version": {
+            "type": "string",
+            "description": "Android/iOS/Harmony SDK-reported public root VERSION M.F.B (three 0..999 integers), for example 0.3.0; source SHA/platform/variant belong to artifact provenance. Installed legacy immutable SDK identities retain explicit exact catalog routes. This field is distinct from runtime_version, resource_version and ZIP manifest version."
+          },
+          "runtime_version": {
+            "type": "string",
+            "description": "Runtime protocol identity reported by the SDK; currently 2.0.0 for the Android/iOS/Harmony facade, independent of public SDK M.F.B and ZIP version."
+          },
+          "resource_version": {
+            "type": "string",
+            "description": "Resource protocol identity reported by the SDK; currently 2.0.0 for the Android/iOS/Harmony facade, independent of public SDK M.F.B and ZIP manifest version."
+          },
+          "host_contract": {
+            "type": "integer",
+            "const": 2
+          },
+          "uid": {
+            "type": "string"
+          },
+          "room_id": {
+            "type": "string",
+            "description": "1–128 UTF-8 bytes, opaque; no controls"
+          },
+          "mg_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Positive signed 64-bit decimal string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+          }
+        },
+        "required": [
+          "app_id",
+          "app_key",
+          "environment",
+          "platform",
+          "package_id",
+          "sdk_version",
+          "runtime_version",
+          "resource_version",
+          "host_contract",
+          "uid",
+          "room_id",
+          "mg_id",
+          "code",
+          "client_id"
+        ]
+      },
+      "SessionConnectionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "game"
+        ],
+        "properties": {
+          "game": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "RenewRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id"
+        ]
+      },
+      "ReauthenticateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "code"
+        ]
+      },
+      "SessionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "ticket": {
+            "type": "string"
+          },
+          "expire_date": {
+            "type": "integer",
+            "description": "Unix milliseconds"
+          },
+          "refresh_after_ms": {
+            "type": "integer"
+          },
+          "user_info": {
+            "$ref": "#/components/schemas/UserInfo"
+          },
+          "room_id": {
+            "type": "string"
+          },
+          "mg_id": {
+            "type": "string"
+          },
+          "game": {
+            "$ref": "#/components/schemas/GameInfo"
+          }
+        },
+        "required": [
+          "session_id",
+          "ticket",
+          "expire_date",
+          "refresh_after_ms",
+          "user_info",
+          "room_id",
+          "mg_id"
+        ],
+        "description": "Scoped private session response. The first Android/iOS/Harmony session includes game.resource; credential renewal retains the first resource selection and may omit that field. Tickets are SDK-private and must not enter host/H5 business parameters."
+      },
+      "Envelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ret_code": {
+            "type": "integer"
+          },
+          "ret_msg": {
+            "type": "string"
+          },
+          "sdk_error_code": {
+            "type": "integer"
+          },
+          "data": {}
+        },
+        "required": [
+          "ret_code",
+          "ret_msg"
+        ]
+      },
+      "GameInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mg_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Positive signed 64-bit decimal string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "module_version": {
+            "type": "string"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "content_game_id": {
+            "type": "string"
+          },
+          "catalog_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Legacy SDK signed-catalog route; absent for direct resource SDKs."
+          },
+          "catalog_channel": {
+            "type": "string",
+            "description": "Legacy SDK signed-catalog channel; absent for direct resource SDKs."
+          },
+          "sdk_version": {
+            "type": "string",
+            "description": "Android/iOS/Harmony SDK-reported public root VERSION M.F.B (three 0..999 integers), for example 0.3.0; source SHA/platform/variant belong to artifact provenance. Installed legacy immutable SDK identities retain explicit exact catalog routes. This field is distinct from runtime_version, resource_version and ZIP manifest version."
+          },
+          "resource": {
+            "$ref": "#/components/schemas/GameResource"
+          }
+        },
+        "required": [
+          "mg_id",
+          "name",
+          "module",
+          "module_version",
+          "platforms",
+          "capabilities"
+        ]
+      },
+      "DirectoryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "enum": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "default": "ios"
+          },
+          "unity_engine_version": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "InfoRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "enum": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "default": "ios"
+          },
+          "mg_id": {
+            "type": "string"
+          },
+          "unity_engine_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mg_id"
+        ]
+      },
+      "TokenRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ss_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ss_token"
+        ]
+      },
+      "CodeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "RoomAuthorizationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "ss_token": {
+            "type": "string"
+          },
+          "mg_id": {
+            "type": "string"
+          },
+          "room_id": {
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "load",
+              "join",
+              "refresh"
+            ]
+          }
+        },
+        "required": [
+          "uid",
+          "ss_token",
+          "mg_id",
+          "room_id",
+          "action"
+        ]
+      },
+      "InitResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "host_contract": {
+            "const": 2
+          },
+          "release_id": {
+            "type": "string"
+          },
+          "mg_info_list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameInfo"
+            }
+          },
+          "sdk_version": {
+            "type": "string",
+            "description": "Android/iOS/Harmony SDK-reported public root VERSION M.F.B (three 0..999 integers), for example 0.3.0; source SHA/platform/variant belong to artifact provenance. Installed legacy immutable SDK identities retain explicit exact catalog routes. This field is distinct from runtime_version, resource_version and ZIP manifest version."
+          }
+        },
+        "required": [
+          "host_contract",
+          "release_id",
+          "mg_info_list",
+          "sdk_version"
+        ]
+      },
+      "GameListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mg_info_list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameInfo"
+            }
+          }
+        },
+        "required": [
+          "mg_info_list"
+        ]
+      },
+      "GameInfoResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mg_info": {
+            "$ref": "#/components/schemas/GameInfo"
+          }
+        },
+        "required": [
+          "mg_info"
+        ]
+      },
+      "TokenResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ss_token": {
+            "type": "string"
+          },
+          "expire_date": {
+            "type": "integer",
+            "description": "Unix milliseconds"
+          },
+          "expire_date_str": {
+            "type": "string"
+          },
+          "user_info": {
+            "$ref": "#/components/schemas/UserInfo"
+          }
+        },
+        "required": [
+          "ss_token",
+          "expire_date"
+        ]
+      },
+      "RoomAuthorizationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "allow": {
+            "type": "boolean"
+          },
+          "expire_date": {
+            "type": "integer",
+            "description": "Unix milliseconds"
+          },
+          "room_context": {
+            "type": "object",
+            "additionalProperties": true,
+            "minProperties": 1,
+            "description": "Optional signed application room initialization. Serialized object is limited to 4096 UTF-8 bytes and immutable within the room generation; the selected module validates its required fields."
+          }
+        },
+        "required": [
+          "allow",
+          "expire_date"
+        ]
+      },
+      "EmptyResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "ReportPlayer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "is_ai": {
+            "const": 0
+          }
+        },
+        "required": [
+          "uid",
+          "is_ai"
+        ]
+      },
+      "ReportResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "is_ai": {
+            "const": 0
+          },
+          "is_escaped": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "is_win": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2,
+            "description": "2 winner, 1 loser"
+          }
+        },
+        "required": [
+          "uid",
+          "rank",
+          "is_ai",
+          "is_escaped",
+          "is_win"
+        ]
+      },
+      "GameStartReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "report_type": {
+            "const": "game_start"
+          },
+          "report_msg": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mg_id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854775807
+              },
+              "mg_id_str": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,18}$",
+                "description": "Positive signed 64-bit decimal string"
+              },
+              "room_id": {
+                "type": "string"
+              },
+              "game_round_id": {
+                "type": "string"
+              },
+              "game_mode": {
+                "const": 1
+              },
+              "battle_start_at": {
+                "type": "integer",
+                "description": "Unix seconds"
+              },
+              "players": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReportPlayer"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "mg_id",
+              "mg_id_str",
+              "room_id",
+              "game_round_id",
+              "game_mode",
+              "battle_start_at",
+              "players"
+            ]
+          }
+        },
+        "required": [
+          "event_id",
+          "report_type",
+          "report_msg"
+        ]
+      },
+      "GameSettleReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "report_type": {
+            "const": "game_settle"
+          },
+          "report_msg": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mg_id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854775807
+              },
+              "mg_id_str": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,18}$",
+                "description": "Positive signed 64-bit decimal string"
+              },
+              "room_id": {
+                "type": "string"
+              },
+              "game_round_id": {
+                "type": "string"
+              },
+              "game_mode": {
+                "const": 1
+              },
+              "battle_start_at": {
+                "type": "integer",
+                "description": "Unix seconds"
+              },
+              "battle_end_at": {
+                "type": "integer",
+                "description": "Unix seconds"
+              },
+              "battle_duration": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReportResult"
+                },
+                "maxItems": 2
+              },
+              "status": {
+                "const": "cancelled"
+              },
+              "cancel_reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "mg_id",
+              "mg_id_str",
+              "room_id",
+              "game_round_id",
+              "game_mode",
+              "battle_start_at",
+              "battle_end_at",
+              "battle_duration",
+              "results"
+            ]
+          }
+        },
+        "required": [
+          "event_id",
+          "report_type",
+          "report_msg"
+        ],
+        "description": "Normal settlement has two results; cancellation has empty results and required status=cancelled/cancel_reason. End minus start equals duration. mg_id_str is authoritative for languages without exact int64 JSON numbers."
+      },
+      "GameReport": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/GameStartReport"
+          },
+          {
+            "$ref": "#/components/schemas/GameSettleReport"
+          }
+        ],
+        "description": "Historical asynchronous payload retained for frozen contract/tooling reference; not delivered by the current release (subscriptions=[]). "
+      },
+      "RoomStateNotification": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "app_id": {
+            "type": "string"
+          },
+          "notify_id": {
+            "type": "string"
+          },
+          "notify_time": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Unix milliseconds as decimal string"
+          },
+          "notify_event": {
+            "const": "gp.room.state.changed"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "room_id": {
+                "type": "string"
+              },
+              "mg_id": {
+                "type": "string"
+              },
+              "game_round_id": {
+                "type": "string"
+              },
+              "phase": {
+                "enum": [
+                  "waiting",
+                  "aim",
+                  "placement",
+                  "playing",
+                  "finished"
+                ]
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "closed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "room_id",
+              "mg_id",
+              "game_round_id",
+              "phase",
+              "revision",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "app_id",
+          "notify_id",
+          "notify_time",
+          "notify_event",
+          "data"
+        ]
+      },
+      "Notification": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RoomStateNotification"
+          }
+        ],
+        "description": "Historical asynchronous payload retained for frozen contract/tooling reference; not delivered by the current release (subscriptions=[]). "
+      },
+      "UnsupportedControlRequest": {
+        "type": "object",
+        "description": "No backend control events are enabled in this release."
+      },
+      "RoomInfoRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mg_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Positive signed 64-bit decimal string"
+          },
+          "room_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+            "description": "Opaque identifier, 1-128 UTF-8 bytes. Never parsed as a Live instance or business room."
+          }
+        },
+        "required": [
+          "mg_id",
+          "room_id"
+        ]
+      },
+      "RoomCloseRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mg_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Positive signed 64-bit decimal string"
+          },
+          "room_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+            "description": "Opaque identifier, 1-128 UTF-8 bytes. Never parsed as a Live instance or business room."
+          },
+          "reason": {
+            "enum": [
+              "host_ended",
+              "empty_mic",
+              "business_room_closed",
+              "start_compensated",
+              "release_drained"
+            ]
+          }
+        },
+        "required": [
+          "mg_id",
+          "room_id",
+          "reason"
+        ]
+      },
+      "RoomClosed": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mg_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Positive signed 64-bit decimal string"
+          },
+          "room_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+            "description": "Opaque identifier, 1-128 UTF-8 bytes. Never parsed as a Live instance or business room."
+          },
+          "state": {
+            "const": "closed"
+          },
+          "close_operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "closed_at": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Unix milliseconds, stable across retries"
+          },
+          "cancelled_round_ids": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "Only the unfinished round cancelled by this closure; [] if none. Completed rounds stay immutable."
+          }
+        },
+        "required": [
+          "mg_id",
+          "room_id",
+          "state",
+          "close_operation_id",
+          "closed_at",
+          "cancelled_round_ids"
+        ]
+      },
+      "RoomInfoResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RoomClosed"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mg_id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,18}$",
+                "description": "Positive signed 64-bit decimal string"
+              },
+              "room_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                "description": "Opaque identifier, 1-128 UTF-8 bytes. Never parsed as a Live instance or business room."
+              },
+              "state": {
+                "enum": [
+                  "not_found",
+                  "open",
+                  "closing"
+                ]
+              }
+            },
+            "required": [
+              "mg_id",
+              "room_id",
+              "state"
+            ]
+          }
+        ]
+      },
+      "GameResource": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Optional additive field on game; present on the first direct-resource session (Android, iOS, Harmony and Web). Credential renewal omits it and retains the initial selection. Clients fail first load if absent. The authorized SHA-256 binds the complete ZIP manifest.",
+        "required": [
+          "url",
+          "size",
+          "sha256",
+          "platform"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "description": "HTTPS ZIP URL without user info or fragment"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 67108864,
+            "description": "Exact ZIP length in bytes"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "harmony",
+              "web"
+            ]
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ticket": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "signature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "GP2-HMAC-SHA256-SHARED-V1; Game-Auth app_id, timestamp, nonce, signature only (no key_id). Shared 32-byte communication secret; also requires X-Game-Request-Id. See signature-vectors.json and signing.md."
+      }
+    }
+  }
+}

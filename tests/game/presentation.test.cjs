@@ -1,0 +1,44 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '../..');
+const ts = require(path.join(root, 'work/tools/CocosCreator.app/Contents/Resources/resources/3d/engine/node_modules/typescript'));
+function load(name) {
+    const source = fs.readFileSync(path.join(root, 'game/assets/scripts', name + '.ts'), 'utf8');
+    const js = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText;
+    const module = {exports: {}};
+    vm.runInNewContext(js, {module, exports: module.exports, require});
+    return module.exports;
+}
+const tray = new (load('PocketDisplay').PocketDisplay)();
+const state = new Float64Array(80);
+for (let id = 0; id < 16; id++) state[id * 5 + 4] = 1;
+for (const id of [14, 3, 14, 8, 0]) tray.record(id);
+for (const id of [14, 3, 8, 0]) state[id * 5 + 4] = 0;
+tray.reconcile(state);
+assert.equal(tray.balls.join(','), '14,3,8', 'event order retained; no duplicate or cue ball');
+state[8 * 5 + 4] = 1;
+tray.reconcile(state);
+assert.equal(tray.balls.join(','), '14,3', 'respotted black leaves the tray');
+tray.reset();
+tray.reconcile(state);
+assert.equal(tray.balls.join(','), '3,14', 'snapshot reconstructs membership without claiming event order');
+for (let id = 1; id < 16; id++) state[id * 5 + 4] = 1;
+tray.reconcile(state);
+assert.equal(tray.balls.length, 0, 'fresh rack has no potted balls');
+console.log('PASS pocket presentation: order, duplicate, cue exclusion, respot, snapshot and new rack');
+
+const {identity, rotateBall, numberPose} = load('BallOrientation');
+const q = identity();
+rotateBall(q, 0, 1, 0, Math.PI / 2);
+assert.ok(Math.abs(numberPose(q).facing) < 1e-9, 'quarter turn moves the number to the horizon');
+rotateBall(q, 0, 1, 0, Math.PI / 2);
+assert.ok(Math.abs(numberPose(q).facing - 1) < 1e-9, 'opposite number faces the camera after half turn');
+const spin = identity(); rotateBall(spin, 0, 0, 1, Math.PI / 2);
+assert.ok(Math.abs(numberPose(spin).angle - 90) < 1e-9, 'side spin rotates the visible number');
+const still = JSON.stringify(spin); rotateBall(spin, 0, 0, 0, 1); rotateBall(spin, NaN, 0, 0, 1);
+assert.equal(JSON.stringify(spin), still, 'stationary or invalid velocity cannot change appearance');
+for (let i = 0; i < 20000; i++) rotateBall(q, 1.3, -2.1, .7, 1/60);
+assert.ok(Math.abs(Math.hypot(q.x, q.y, q.z, q.w) - 1) < 1e-12, 'long-running motion keeps a unit rotation');
+console.log('PASS ball presentation: roll, opposite patch, side spin, rest and normalization');

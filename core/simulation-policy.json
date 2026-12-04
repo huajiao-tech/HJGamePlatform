@@ -1,0 +1,10 @@
+{
+  "physics": 5,
+  "rules": 1,
+  "table": 4,
+  "logicHz": 200,
+  "sampleHz": 50,
+  "floatingPoint": "IEEE754 double; no fast math; contraction off",
+  "maxSteps": 10000,
+  "maxFrames": 4096
+}

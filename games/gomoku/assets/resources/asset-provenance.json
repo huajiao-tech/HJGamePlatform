@@ -1,0 +1,846 @@
+{
+  "schema": 1,
+  "packs": [
+    "gomoku-original"
+  ],
+  "files": [
+    {
+      "key": "UI001:board-complete",
+      "path": "images/UI001-board-complete",
+      "width": 1204,
+      "height": 1204,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "97e74da9ce90d3302729e6779687f61d3f32a9c4d821b714f7f2cf8dfc143458"
+    },
+    {
+      "key": "UI004:stone-black",
+      "path": "images/UI004-stone-black",
+      "width": 128,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "0e60630e08c8dd9358cf8ce91a0bbe4fb2a536855b742a64f009268009028022"
+    },
+    {
+      "key": "UI005:stone-white",
+      "path": "images/UI005-stone-white",
+      "width": 128,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "616dd6e0a26c837e4615c6fbec7dacca62b8cdaa90a57af91247090c9f18926e"
+    },
+    {
+      "key": "UI006:selection",
+      "path": "images/UI006-selection",
+      "width": 128,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "34d13de1bb7e1c2cdbf87f7712ed66f10147e0d1096a8c66bc8dfb5655809446"
+    },
+    {
+      "key": "UI007:last-on-black",
+      "path": "images/UI007-last-on-black",
+      "width": 64,
+      "height": 64,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "d1a7e27ba242e7b2bb7b34d801d054b182e02f5c5562f21ae46581e0f13fd647"
+    },
+    {
+      "key": "UI007:last-on-white",
+      "path": "images/UI007-last-on-white",
+      "width": 64,
+      "height": 64,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "e4f62da0ebc77e71dd509e7b8460bfabe84579784e3960ebbed40d4e32b5fdfc"
+    },
+    {
+      "key": "UI009:hud-red",
+      "path": "images/UI009-hud-red",
+      "width": 512,
+      "height": 160,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "2b9381f304071a99222af6cbaf220231ad05bba7167b1621d18eac54be1a8e5f"
+    },
+    {
+      "key": "UI009:hud-blue",
+      "path": "images/UI009-hud-blue",
+      "width": 512,
+      "height": 160,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "bcdca625db27917a4d1db6ea9da799735a640d109642bd6d5a85317071e38510"
+    },
+    {
+      "key": "UI010:avatar-ring",
+      "path": "images/UI010-avatar-ring",
+      "width": 256,
+      "height": 256,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "4ea4b0c48fc5bc6d6cfaac2c546de248799fa94bb42e989fafca22ba9513bbd2"
+    },
+    {
+      "key": "UI011:side-black",
+      "path": "images/UI011-side-black",
+      "width": 80,
+      "height": 80,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "44a70d698b5af2ec75261605a37d6cfeb92d69065f57a696a292497cd182f80d"
+    },
+    {
+      "key": "UI011:side-white",
+      "path": "images/UI011-side-white",
+      "width": 80,
+      "height": 80,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "03dc50d87d43f2599c4c45c34277adad0051efa2acaee97399c2e5b17b30667a"
+    },
+    {
+      "key": "UI012:timer-ring",
+      "path": "images/UI012-timer-ring",
+      "width": 256,
+      "height": 256,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "4af9f17d727469d4bb732229d5fc782a772173e07529aeb6cbd4e1c30a524632"
+    },
+    {
+      "key": "UI030:button-green-normal",
+      "path": "images/UI030-button-green-normal",
+      "width": 360,
+      "height": 120,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "0e410184ce8a36b698dd8ce50a6fb0dc05ad062e33db5b6d6f7adb61414c395a"
+    },
+    {
+      "key": "UI030:button-green-pressed",
+      "path": "images/UI030-button-green-pressed",
+      "width": 360,
+      "height": 120,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "c1bdabac8c740101b61af9a00a59dfa5dfa6ad4764517325504844a277789409"
+    },
+    {
+      "key": "UI030:button-green-disabled",
+      "path": "images/UI030-button-green-disabled",
+      "width": 360,
+      "height": 120,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "7182d5a5b209f5fc3bec371ad2b9a6164b4e1198d723b2aadaa637ae91ca7821"
+    },
+    {
+      "key": "UI030:button-gold-normal",
+      "path": "images/UI030-button-gold-normal",
+      "width": 360,
+      "height": 120,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "8ffbbd6cd15d444a5dad66b408f2bc32e12907f7120708461f59cb147d459bdb"
+    },
+    {
+      "key": "UI030:button-gold-pressed",
+      "path": "images/UI030-button-gold-pressed",
+      "width": 360,
+      "height": 120,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "5d3000916f366b81a212a4980a0b22212eff0f45b1bb817db459e644a8083a58"
+    },
+    {
+      "key": "UI030:button-gold-disabled",
+      "path": "images/UI030-button-gold-disabled",
+      "width": 360,
+      "height": 120,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "7182d5a5b209f5fc3bec371ad2b9a6164b4e1198d723b2aadaa637ae91ca7821"
+    },
+    {
+      "key": "UI030:button-blue-normal",
+      "path": "images/UI030-button-blue-normal",
+      "width": 360,
+      "height": 120,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "b0066b5d9ecc7774da0e1d9c3b400baa8c57416870c321d04969aa30315a8b64"
+    },
+    {
+      "key": "UI030:button-blue-pressed",
+      "path": "images/UI030-button-blue-pressed",
+      "width": 360,
+      "height": 120,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "32b932728c3de18aeee3847a244c32007d3663500c19ba275026dfd9bea046c2"
+    },
+    {
+      "key": "UI030:button-blue-disabled",
+      "path": "images/UI030-button-blue-disabled",
+      "width": 360,
+      "height": 120,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "7182d5a5b209f5fc3bec371ad2b9a6164b4e1198d723b2aadaa637ae91ca7821"
+    },
+    {
+      "key": "UI015:rule-caption",
+      "path": "images/UI015-rule-caption",
+      "width": 1000,
+      "height": 80,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "a21d3e88a8c4a60791c8ced74b3928ba843bd5180b396f2197dd92acaa06c84a"
+    },
+    {
+      "key": "UI016:settings",
+      "path": "images/UI016-settings",
+      "width": 128,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "a75a4a36bbe52926c5149ead4628c9403e8f3010f942bd9d9f0834f8b1a8b4bf"
+    },
+    {
+      "key": "UI017:robot",
+      "path": "images/UI017-robot",
+      "width": 512,
+      "height": 512,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "32fc238d64e2c2d33b495c485a25afd2a6779881f42ed8669ba5989a54e0e8d7"
+    },
+    {
+      "key": "UI019:win-ring",
+      "path": "images/UI019-win-ring",
+      "width": 128,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "34d13de1bb7e1c2cdbf87f7712ed66f10147e0d1096a8c66bc8dfb5655809446"
+    },
+    {
+      "key": "UI020:mvp-halo",
+      "path": "images/UI020-mvp-halo",
+      "width": 512,
+      "height": 512,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "b4d036471cf96462b9ec87ab41e01bfb4d46610d2960171227c907111196a580"
+    },
+    {
+      "key": "UI023:result-red",
+      "path": "images/UI023-result-red",
+      "width": 1024,
+      "height": 224,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "1d5f3885ce9b1a772a750cf9413766a2e0498646ed92a5ec3694d718bbf9f255"
+    },
+    {
+      "key": "UI023:result-blue",
+      "path": "images/UI023-result-blue",
+      "width": 1024,
+      "height": 224,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "a4346e43e309b561b446472db3c2c246b90589816f74a985f2174098578f8fc3"
+    },
+    {
+      "key": "UI024:crown-win",
+      "path": "images/UI024-crown-win",
+      "width": 288,
+      "height": 224,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "47256e5653d1fa89e2752a659d2677b07ecbcc285260426ad7625e3ee804f3ba"
+    },
+    {
+      "key": "UI028:intro-background",
+      "path": "images/UI028-intro-background",
+      "width": 642,
+      "height": 1389,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "651983c4324b6aaddbf1069b125f5f34f04194b1bfa6a3001840e10c9c074035"
+    },
+    {
+      "key": "UI028:game-background",
+      "path": "images/UI028-game-background",
+      "width": 642,
+      "height": 1389,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "b5023d25bd74fff49adf9625a8a50b45e6873fa8a91a24f835fb0ca2a3a34e8b"
+    },
+    {
+      "key": "UI008:vs",
+      "path": "images/UI008-vs",
+      "width": 320,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "e6150e9d2bb8cda70343aa31b08896b8f247538693815250bb76f6b2b107c418"
+    },
+    {
+      "key": "UI031:confetti-cyan",
+      "path": "images/UI031-confetti-cyan",
+      "width": 48,
+      "height": 48,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "5f9557920968ce585d090863b15d1853cdf6f85dc95a1aac57eb6e456c7d85aa"
+    },
+    {
+      "key": "UI031:confetti-pink",
+      "path": "images/UI031-confetti-pink",
+      "width": 48,
+      "height": 48,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "9287330c3840bd1df5b786ee7b013c1725da2796a2570057e0a79979651a76c3"
+    },
+    {
+      "key": "UI031:confetti-gold",
+      "path": "images/UI031-confetti-gold",
+      "width": 48,
+      "height": 48,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "5513a4c668bc9a343894be12dd78561b6502239d0206c2fe05dc35847b9e1d5b"
+    },
+    {
+      "key": "UI031:sparkle",
+      "path": "images/UI031-sparkle",
+      "width": 64,
+      "height": 64,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "6da22cd3f5257fa08b9cda6f64deb1d09664275aefa44b8946d71382af8440b1"
+    },
+    {
+      "key": "UI029:title",
+      "path": "images/UI029-title",
+      "width": 1774,
+      "height": 887,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "8bf819efce88f743747626541bc64c4cc1b4b799b2a1f2833a63590032e490f6"
+    },
+    {
+      "key": "UI022:defeat",
+      "path": "images/UI022-defeat",
+      "width": 1536,
+      "height": 1024,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "d2d273b3d18ec0b9710d90d78500689a615b2d7e4b8339fc4a08662ced62f4e2"
+    },
+    {
+      "key": "UI021:mvp",
+      "path": "images/UI021-mvp",
+      "width": 2172,
+      "height": 724,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "dbd560294aeea6bf7bdbe979664cc93eea0427a664eba6230adfac39389eace5"
+    },
+    {
+      "key": "UI031:victory",
+      "path": "images/UI031-victory",
+      "width": 1774,
+      "height": 887,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "78e7eb68f52b12bd3b74eec95fb821992fa7bc04b6cfa959b540149086e7b63e"
+    },
+    {
+      "key": "LB001:kick-x-normal",
+      "path": "images/LB001-kick-x-normal",
+      "width": 72,
+      "height": 72,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "6967a1ec03c40b7d5f18fe871442d2da2af3c1433d8ef023a3cd2ba2325c4970"
+    },
+    {
+      "key": "LB002:kick-x-pressed",
+      "path": "images/LB002-kick-x-pressed",
+      "width": 72,
+      "height": 72,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "6967a1ec03c40b7d5f18fe871442d2da2af3c1433d8ef023a3cd2ba2325c4970"
+    },
+    {
+      "key": "LB003:kick-x-disabled",
+      "path": "images/LB003-kick-x-disabled",
+      "width": 72,
+      "height": 72,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "6967a1ec03c40b7d5f18fe871442d2da2af3c1433d8ef023a3cd2ba2325c4970"
+    },
+    {
+      "key": "LB004:kick-dialog-panel",
+      "path": "images/LB004-kick-dialog-panel",
+      "width": 660,
+      "height": 360,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "7cca45e55a08bbf38094b96a48cf478b678444e4ce35de6016a88c32ba6b07e2"
+    },
+    {
+      "key": "LB005:confirm-normal",
+      "path": "images/LB005-confirm-normal",
+      "width": 280,
+      "height": 88,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "a8e9f6d5af72d89efa54f6aec1f0c8e3f6c47873acd51195b5f5f486057aa278"
+    },
+    {
+      "key": "LB006:confirm-pressed",
+      "path": "images/LB006-confirm-pressed",
+      "width": 280,
+      "height": 88,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "2674cc05d8beb6015e387058717fc9c8bae86f1264cb2b1c503afd61202918cb"
+    },
+    {
+      "key": "LB007:confirm-disabled",
+      "path": "images/LB007-confirm-disabled",
+      "width": 280,
+      "height": 88,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "33e7fc877435d6cee4515de06c0176628649698c44fb3517b8f30acfa1f5fee1"
+    },
+    {
+      "key": "LB008:cancel-normal",
+      "path": "images/LB008-cancel-normal",
+      "width": 280,
+      "height": 88,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "fd924753c13819522532c4b4d20f18eb7be5214170c101e1b8745f3ddd3dca41"
+    },
+    {
+      "key": "LB009:cancel-pressed",
+      "path": "images/LB009-cancel-pressed",
+      "width": 280,
+      "height": 88,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "392f09949be4d400ae2f5c1d897e7934ded809073b46ce0480c18e5038cc7850"
+    },
+    {
+      "key": "LB010:cancel-disabled",
+      "path": "images/LB010-cancel-disabled",
+      "width": 280,
+      "height": 88,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "33e7fc877435d6cee4515de06c0176628649698c44fb3517b8f30acfa1f5fee1"
+    },
+    {
+      "key": "LB011:kick-pending",
+      "path": "images/LB011-kick-pending",
+      "width": 80,
+      "height": 80,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "d63c588e94ce8b9fca997c3febd1f7aff746a5b6e0cd48962e945b289c7ce575"
+    },
+    {
+      "key": "LB012:removed-from-game",
+      "path": "images/LB012-removed-from-game",
+      "width": 96,
+      "height": 96,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "c95aa8f717717631947073eb87531f1690a2b8073b5ca9038f34d068f490cbf1"
+    },
+    {
+      "key": "LB013:captain-flag",
+      "path": "images/LB013-captain-flag",
+      "width": 96,
+      "height": 96,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "dfb88711725509f01bb9276ccf19c7e77e03778dae63985041b7035a66776c5f"
+    },
+    {
+      "key": "LB014:ready-check",
+      "path": "images/LB014-ready-check",
+      "width": 96,
+      "height": 96,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "c13039cf0f332e27c0e30e50cc104b30ec30399a631fdc808865cb027782c553"
+    },
+    {
+      "key": "PG001:rank-emblem",
+      "path": "images/PG001-rank-emblem",
+      "width": 1254,
+      "height": 1254,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "6f39eee3239de9428a009642da57afef1358728cec52cfbeb1a0c0bd6739b075"
+    },
+    {
+      "key": "PG002:star-filled",
+      "path": "images/PG002-star-filled",
+      "width": 128,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "c912d17e74efbb46a5c6c5af6dcb93aece711ea7f5da08ed2526fca2cc20d384"
+    },
+    {
+      "key": "PG003:star-empty",
+      "path": "images/PG003-star-empty",
+      "width": 128,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "a07ac24cd523b8fbe62a0a6aea0702715d072aabaea9217fb48eb5a87cfd0cd8"
+    },
+    {
+      "key": "PG004:three-star-slots",
+      "path": "images/PG004-three-star-slots",
+      "width": 360,
+      "height": 96,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "0e621ebb141efa1f47a98c2f0b1e0ab12ad21a9e62c887764ccd7d33700ca2c0"
+    },
+    {
+      "key": "PG005:star-progress-track",
+      "path": "images/PG005-star-progress-track",
+      "width": 512,
+      "height": 48,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "2cdc427e5815179a17b94ae153ef30157dbc363cccd49dee00d2e0a6328c627b"
+    },
+    {
+      "key": "PG006:star-progress-fill",
+      "path": "images/PG006-star-progress-fill",
+      "width": 512,
+      "height": 48,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "9d9601a95afd2a18b576cb6e0edf255be8c55993dbd59340fce3b7e28da37ae9"
+    },
+    {
+      "key": "PG007:profile-panel",
+      "path": "images/PG007-profile-panel",
+      "width": 640,
+      "height": 176,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "2c6b5ba24c577129b2bbfe42b471b5dd690fa3b39f4d33df07ece55d52fefc36"
+    },
+    {
+      "key": "PG008:settlement-panel",
+      "path": "images/PG008-settlement-panel",
+      "width": 640,
+      "height": 224,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "2fe59f59f3befc3e06555f82aba70924c39565ba1baa3cfd8ef6880d27b17ae3"
+    },
+    {
+      "key": "PG009:daily-quota-panel",
+      "path": "images/PG009-daily-quota-panel",
+      "width": 480,
+      "height": 64,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "e9239b38701fd0ed60ef010d6d147743ac6b39721c07cf1a6eff59da27f4e238"
+    },
+    {
+      "key": "PG010:daily-cap-label",
+      "path": "images/PG010-daily-cap-label",
+      "width": 224,
+      "height": 64,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "979155b535ae40b490ac2f71a83f08246b0cd0668b3852c14d865d2234d50040"
+    },
+    {
+      "key": "PG011:settlement-pending",
+      "path": "images/PG011-settlement-pending",
+      "width": 96,
+      "height": 96,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "9a928df7cfe03b40cd4b0ffa31ca914b6d9b96e3f963ad306f3d4ddee15b493c"
+    },
+    {
+      "key": "PG012:sync-retry",
+      "path": "images/PG012-sync-retry",
+      "width": 96,
+      "height": 96,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "e3e3fa7e74c684f8c2538d02c7a2a92273f6484fdcc200c23bf345e53f7358f5"
+    },
+    {
+      "key": "PG014:rank-up-halo",
+      "path": "images/PG014-rank-up-halo",
+      "width": 384,
+      "height": 384,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "688a9395ba526ee831a9a795841190afc702ebd1bc211754f4c5db1d0f1ac0af"
+    },
+    {
+      "key": "PG015:star-up-sparkle",
+      "path": "images/PG015-star-up-sparkle",
+      "width": 192,
+      "height": 192,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "6001c065ab4b42c9fdd47a0e7b0a491e6de8941b7b3d7df927f487f62bf154c9"
+    },
+    {
+      "key": "UI037:phone-grid-background",
+      "path": "images/UI037-phone-grid-background",
+      "width": 853,
+      "height": 1844,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "11ec4bc6b8b9673854db8fb0922e5d3ec8a672c20d11f08e790dc75ae943ce8d"
+    },
+    {
+      "key": "UI032:draw-proposed",
+      "path": "images/UI032-draw-proposed",
+      "width": 640,
+      "height": 480,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "3d90b46514ad6cfe3ad0315f131c2dcb2d270e06de51002b05d4731648188fbb"
+    },
+    {
+      "key": "UI008:turn-local",
+      "path": "images/UI008-turn-local",
+      "width": 1350,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "39908f71340a1cc01faf13ceee4a41310c29b5dd887e7e6b404a76c1a17c7aeb"
+    },
+    {
+      "key": "UI008:turn-opponent",
+      "path": "images/UI008-turn-opponent",
+      "width": 1350,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "5261a2b141b4fef072e6c643df468e19e3430677541954c601e77a62d3e4529f"
+    },
+    {
+      "key": "UI036:opponent-operating",
+      "path": "images/UI036-opponent-operating",
+      "width": 1350,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "a3c4872f343f0f12bc66d8c17e45bf91c2d83dd61675c0b1594adddb6bffb89c"
+    },
+    {
+      "key": "UI025:trophy",
+      "path": "images/UI025-trophy",
+      "width": 256,
+      "height": 256,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "7660762f71050b2ba5491c18f6ddaeef83eedf9686c9b9e75592568d208624a0"
+    },
+    {
+      "key": "PG013:trophy",
+      "path": "images/PG013-trophy",
+      "width": 256,
+      "height": 256,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "7660762f71050b2ba5491c18f6ddaeef83eedf9686c9b9e75592568d208624a0"
+    },
+    {
+      "key": "UI008:vs-lobby",
+      "path": "images/UI008-vs-lobby",
+      "width": 1983,
+      "height": 793,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "191f9b1c2527d44529e2436734615dfe62958b395b35d77c712574d142d38f62"
+    },
+    {
+      "key": "UI016:settings-reference",
+      "path": "images/UI016-settings-reference",
+      "width": 128,
+      "height": 128,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "a75a4a36bbe52926c5149ead4628c9403e8f3010f942bd9d9f0834f8b1a8b4bf"
+    },
+    {
+      "key": "UI033:dialog-panel-reference",
+      "path": "images/UI033-dialog-panel-reference",
+      "width": 784,
+      "height": 548,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "53a35b5e2a82485810ca0006fdfbe2e1d8779572dcf413c7361b64d419e9d03f"
+    },
+    {
+      "key": "UI034:question-reference",
+      "path": "images/UI034-question-reference",
+      "width": 128,
+      "height": 160,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "94007388e0f94accb66e3ea3b75f3af62aaad224449ca434414d3eb09057c0a3"
+    },
+    {
+      "key": "UI035:notice-reference",
+      "path": "images/UI035-notice-reference",
+      "width": 160,
+      "height": 160,
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-procedural-art",
+      "sha256": "663e727aa9dafa58e431b3263d8340ef45ac9661885161800cb668efad28f2c6"
+    },
+    {
+      "key": "SFX001",
+      "path": "sound/SFX001",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "interface",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.1350113378684807,
+      "sha256": "acff93d7c745bb15f8704bc502777b6cd95922869b823e187184d358a48c27a6"
+    },
+    {
+      "key": "SFX002",
+      "path": "sound/SFX002",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "stone commit",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.16,
+      "sha256": "002663d05779ccb4a9377b7a28b5ef5777424db370c93ed70ffcaac7e41b2d86"
+    },
+    {
+      "key": "SFX003",
+      "path": "sound/SFX003",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "intro",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.71,
+      "sha256": "ec24f2f98f6ccc15bfd3e6beabdf92840c72d48c1b0b9fbfc26de45bda36a412"
+    },
+    {
+      "key": "SFX004",
+      "path": "sound/SFX004",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "last countdown seconds",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.08299319727891157,
+      "sha256": "36965aacbd6b39dc17727085d9608c377bc667ba2b18868337529637a1084702"
+    },
+    {
+      "key": "SFX005",
+      "path": "sound/SFX005",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "five connected",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.69,
+      "sha256": "535bc7cf1c12db01373702b6589fa6240cfb2a7c7a7be6bb25b7a80ce47ee343"
+    },
+    {
+      "key": "SFX006",
+      "path": "sound/SFX006",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "MVP phase",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 2.12,
+      "sha256": "cd0e7856065588edbcdbe379add1153b0a4e5c6811f866ae9ff8bea8cd8b1cb2"
+    },
+    {
+      "key": "SFX007",
+      "path": "sound/SFX007",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "local defeat result",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 1.09,
+      "sha256": "12ba6735feb058335e1297c686d366a449e34e7a446ff6a9e5d66f47249c9411"
+    },
+    {
+      "key": "SFX008",
+      "path": "sound/SFX008",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "local victory result",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 1.01,
+      "sha256": "5470e5296a4ffa200244191625894edc7079201b797c3ebc7d9871dc651b3f3d"
+    },
+    {
+      "key": "SFX009",
+      "path": "sound/SFX009",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "draw result",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 1.07,
+      "sha256": "de6bc18a9a014cc68f150061416f6dc2623d83931a9a8c94ed00ad14de577cfe"
+    },
+    {
+      "key": "SFX010",
+      "path": "sound/SFX010",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "selection",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.06,
+      "sha256": "715a54a7ca1fd7c7dfd028d494ea9d920e986eff3787b40ec39b648958a52a49"
+    }
+  ],
+  "animations": [
+    {
+      "key": "gomoku.lobby-title",
+      "path": "animations/lobby-title",
+      "source": "config/gomoku/lobby-title.animation.json",
+      "sha256": "d30c039c4cc734728103a9d4e8651bf5bfb3243f702161fdb06d6acc5f2ba024"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "BilliardsDemo",
+  "platform": "ios",
+  "debug": true,
+  "buildPath": "project://build",
+  "outputName": "ios",
+  "startScene": "df64c90a-6f72-4c21-b138-2bc5da86e930",
+  "scenes": [
+    {
+      "url": "db://assets/scenes/EmbeddingProbe.scene",
+      "uuid": "df64c90a-6f72-4c21-b138-2bc5da86e930"
+    }
+  ],
+  "packages": {
+    "ios": {
+      "targetVersion": "15.0",
+      "renderBackEnd": {
+        "metal": true,
+        "gles3": false,
+        "gles2": false
+      },
+      "orientation": {
+        "portrait": true,
+        "upsideDown": false,
+        "landscapeLeft": false,
+        "landscapeRight": false
+      },
+      "packageName": "dev.billiards.iosdemo"
+    }
+  },
+  "mainBundleCompressionType": "merge_dep"
+}

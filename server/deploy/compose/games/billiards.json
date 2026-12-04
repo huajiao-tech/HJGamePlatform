@@ -1,0 +1,10 @@
+{
+  "mg_id": "20000001",
+  "name": "桌球",
+  "game_key": "billiards",
+  "module": "billiards",
+  "content_game_id": "billiards",
+  "platforms": ["android"],
+  "capabilities": ["game.billiards.core"],
+  "enabled": true
+}

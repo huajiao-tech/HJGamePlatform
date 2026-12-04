@@ -1,0 +1,89 @@
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#111b24;color:#e8f0f4;font:15px system-ui}header{display:flex;gap:12px;align-items:center;padding:14px 20px;background:#192934;border-bottom:1px solid #334753}.badge{color:#f1ca7b;border:1px solid #8d7034;border-radius:4px;padding:2px 5px;font-size:11px}#user{margin-left:auto;color:#a9bdc9;font-size:12px;overflow-wrap:anywhere}main{max-width:1120px;margin:auto;padding:22px 14px}h1{font-size:28px;margin:6px 0}h2{font-size:20px;margin:0}p{color:#adc1ce}button,input{font:inherit;border:1px solid #405b6c;border-radius:7px;padding:10px 14px;background:#223a49;color:inherit}button{cursor:pointer;background:#31675a}button:disabled{opacity:.45;cursor:default}input{min-width:0;flex:1}.join{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.danger{background:#693c43}.welcome,.directory-heading{display:flex;gap:16px;align-items:center;justify-content:space-between}.welcome{padding:16px 0 24px}.welcome button{flex-shrink:0}.manual-join{color:#adc1ce;border-bottom:1px solid #334753;padding-bottom:20px}.manual-join summary{cursor:pointer}.directory{padding-top:24px}.directory-hint,#list-status{font-size:13px;color:#a9bdc9}#list-status{min-height:24px;padding:4px 0 10px}#room-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.room-card{padding:18px;border:1px solid #334b5b;border-radius:10px;background:#192934}.card-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.card-heading strong{font-size:17px}.room-state{font-size:12px;color:#a8dbc7}.room-state.closing{color:#f1ca7b}.room-code{font:12px ui-monospace,monospace;overflow-wrap:anywhere;line-height:1.6;color:#a9bdc9;user-select:all}.room-meta{font-size:13px;color:#adc1ce}.card-actions{display:flex;gap:8px;flex-wrap:wrap}.card-actions button{font-size:14px;padding:8px 12px}.empty{padding:40px 20px;text-align:center;border:1px dashed #405b6c;border-radius:10px;grid-column:1/-1;color:#adc1ce}#status,#copy-status{color:#a8dbc7;padding:8px 0}#error{color:#ffc2b8;overflow-wrap:anywhere}#copy-fallback{padding:12px;border:1px solid #8d7034;border-radius:8px;margin:10px 0}strong{overflow-wrap:anywhere}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #92d9c5}@media(max-width:600px){header{flex-wrap:wrap}#user{margin-left:0;width:100%}.welcome{align-items:flex-start;flex-direction:column}.welcome p{line-height:1.6}.card-actions button{flex:1}}
+
+dialog{max-width:min(480px,90vw);border:1px solid #405b6c;border-radius:12px;padding:24px;background:#192934;color:#e8f0f4}dialog::backdrop{background:#0009}
+
+html {
+  height: 100%;
+}
+
+body.in-room {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.in-room > header {
+  display: none;
+}
+
+.in-room > main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.room-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  background: #192934;
+  border-bottom: 1px solid #334753;
+}
+
+.room-id {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #a9bdc9;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.room-toolbar button {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.in-room #status,
+.in-room #error,
+.in-room #copy-status {
+  flex: none;
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.in-room #error:empty,
+.in-room #copy-status:empty {
+  display: none;
+}
+
+.in-room #copy-fallback {
+  flex: none;
+  margin: 4px 6px;
+}
+
+#game {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+#game iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #142027;
+}

@@ -1,0 +1,1 @@
+-keep class dev.billiards.sdk.CoreDiagnostics { *; }

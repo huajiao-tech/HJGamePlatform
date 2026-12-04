@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Game-local entry; setup uses a checksummed distribution, not a private path."""
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+root = Path(__file__).resolve().parent
+cache = root / '.hjgame'
+lock = root / 'hjgame.tools.json'
+
+
+def sha(path):
+    value = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''): value.update(block)
+    return value.hexdigest()
+
+
+def verify(folder):
+    meta = json.loads((folder / '.hjgame-toolkit.json').read_text())
+    for name, expected in meta['files'].items():
+        if PurePosixPath(name).is_absolute() or any(p in ('', '.', '..') for p in name.split('/')) or '\\' in name:
+            raise ValueError('Unsafe toolkit inventory path')
+        path = folder / name
+        if path.is_symlink() or not path.is_file() or path.stat().st_size != expected['bytes'] or sha(path) != expected['sha256']:
+            raise ValueError('Toolkit file mismatch: ' + name)
+    definition = json.loads((root / 'game.config.json').read_text())
+    if 'runtimeSourceCommit' in definition:
+        if meta.get('runtimeSourceCommit') != definition['runtimeSourceCommit']:
+            raise ValueError('Toolkit Runtime differs from game configuration')
+    elif set(definition) != {'gameId','version','entryScene','minSdkVersion'} or meta.get('profile') != 'independent':
+        raise ValueError('Independent Bundle requires an SDK-independent toolkit, not a legacy SDK capsule')
+    return meta
+
+
+def main():
+    if sys.argv[1:2] == ['setup']:
+        import argparse
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--kit', required=True, type=Path)
+        parser.add_argument('--sha256', required=True)
+        args = parser.parse_args(sys.argv[2:])
+        if sha(args.kit) != args.sha256: raise ValueError('Toolkit archive SHA-256 mismatch')
+        if cache.is_symlink(): raise ValueError('Unsafe toolkit cache')
+        cache.mkdir(mode=0o700, exist_ok=True)
+        destination = cache / ('toolkit-' + args.sha256)
+        if not destination.exists():
+            with tempfile.TemporaryDirectory(prefix='setup-', dir=cache) as temporary:
+                folder = Path(temporary) / 'kit'; folder.mkdir()
+                with tarfile.open(args.kit) as archive:
+                    members = archive.getmembers()
+                    names = set()
+                    if len(members) > 20000 or sum(m.size for m in members) > 3 * 1024**3: raise ValueError('Oversized toolkit')
+                    for item in members:
+                        name = PurePosixPath(item.name)
+                        if not item.isfile() or name.is_absolute() or any(p in ('', '.', '..') for p in item.name.split('/')) or '\\' in item.name or item.name in names or item.size > 512 * 1024**2:
+                            raise ValueError('Unsafe toolkit member')
+                        names.add(item.name)
+                        target = folder / item.name; target.parent.mkdir(parents=True, exist_ok=True)
+                        with archive.extractfile(item) as source, target.open('wb') as output:
+                            import shutil
+                            shutil.copyfileobj(source, output)
+                    (folder / 'hjgame').chmod(0o755)
+                meta = verify(folder)
+                if names != set(meta['files']) | {'.hjgame-toolkit.json'}: raise ValueError('Undeclared toolkit files')
+                folder.rename(destination)
+        meta = verify(destination)
+        value = dict(schemaVersion=1, archiveSha256=args.sha256, manifestSha256=sha(destination / '.hjgame-toolkit.json'), producerCommit=meta['producerCommit'])
+        if meta.get('profile') == 'independent': value['profile'] = 'independent'
+        else: value['runtimeSourceCommit'] = meta['runtimeSourceCommit']
+        if lock.exists() and json.loads(lock.read_text()) != value: raise ValueError('Different toolkit already pinned; review the lock update explicitly')
+        lock.write_text(json.dumps(value, indent=2) + '\n')
+        print('Toolkit ready. Commit hjgame.tools.json; cache and SDK binaries stay ignored.')
+        return 0
+    if not lock.is_file(): raise ValueError('First run ./hjgame setup --kit <distribution.tar.gz> --sha256 <published SHA-256>')
+    pinned = json.loads(lock.read_text())
+    folder = cache / ('toolkit-' + pinned['archiveSha256'])
+    if sha(folder / '.hjgame-toolkit.json') != pinned['manifestSha256']: raise ValueError('Toolkit manifest changed')
+    meta = verify(folder)
+    if meta['producerCommit'] != pinned['producerCommit']: raise ValueError('Pinned toolkit commit mismatch')
+    env = dict(os.environ)
+    if meta.get('profile') != 'independent': env['HJGAME_SDK_ROOT'] = str(folder / 'dist/dynamic-sdk')
+    return subprocess.call([str(folder / 'hjgame'), '--project', str(root), *sys.argv[1:]], cwd=root, env=env)
+
+
+if __name__ == '__main__':
+    try: sys.exit(main())
+    except (ValueError, KeyError, OSError, tarfile.TarError) as error:
+        print('hjgame: ' + str(error), file=sys.stderr); sys.exit(2)

@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Local V2 SDK verification"
+    },
+    {
+      "name": "ability_label",
+      "value": "Platform V2 Local Host"
+    }
+  ]
+}

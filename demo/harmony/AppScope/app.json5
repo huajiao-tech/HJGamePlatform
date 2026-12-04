@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "dev.gameplatform.demo.harmony",
+    "vendor": "Game Platform",
+    "versionCode": 1000000,
+    "versionName": "1.0.0",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

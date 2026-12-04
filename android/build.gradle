@@ -1,0 +1,6 @@
+plugins {
+    id 'com.android.library' version '8.10.1' apply false
+    id 'com.android.application' version '8.10.1' apply false
+    alias(libs.plugins.kotlin.android) apply false
+}
+ext.billiardsToolchain = new groovy.json.JsonSlurper().parse(file('../toolchain.lock.json'))

@@ -1,0 +1,10 @@
+{
+  "mg_id": "20000003",
+  "name": "合成大西瓜",
+  "game_key": "watermelon",
+  "module": "watermelon",
+  "content_game_id": "watermelon",
+  "platforms": ["android"],
+  "capabilities": ["game_stream"],
+  "enabled": true
+}

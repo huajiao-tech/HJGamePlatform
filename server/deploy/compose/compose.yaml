@@ -1,0 +1,107 @@
+name: game-platform-v2
+
+x-prod-env: &prod-env
+  BILLIARDS_CONFIG_ENV: prod
+  BILLIARDS_APP_ENV: prod
+  BILLIARDS_BUILD_SHA: ${BILLIARDS_BUILD_SHA:?Set BILLIARDS_BUILD_SHA to the revision used to build both images}
+
+x-platform-image: &platform-image
+  image: ${PLATFORM_IMAGE:-game-platform-server:0.4.2}
+  platform: ${IMAGE_PLATFORM:-linux/amd64}
+  pull_policy: never
+
+services:
+  gateway:
+    image: ${CADDY_IMAGE:?Set CADDY_IMAGE to an approved Caddy image reference with a digest}
+    platform: ${IMAGE_PLATFORM:-linux/amd64}
+    restart: unless-stopped
+    environment:
+      GAME_DOMAIN: ${GAME_DOMAIN:?Set GAME_DOMAIN to the public DNS hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      platform:
+        condition: service_healthy
+
+  platform:
+    <<: *platform-image
+    restart: unless-stopped
+    environment:
+      <<: *prod-env
+      GAME_PLATFORM_WSS_ENDPOINTS: >-
+        {"billiards":"wss://${GAME_DOMAIN}/v2/ws","watermelon":"wss://${GAME_DOMAIN}/watermelon/v2/ws"}
+    command:
+      - -config
+      - /config/platform.yaml
+      - -role
+      - unified
+      - -listen
+      - ":8788"
+      - -origins
+      - "${GAME_ORIGINS:-https://${GAME_DOMAIN}}"
+      - -worker-pool-size
+      - "${BILLIARDS_WORKER_COUNT:-1}"
+    volumes:
+      - ./private/platform:/config:ro
+    depends_on:
+      billiards-worker:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8788/v2/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  billiards-worker:
+    image: ${WORKER_IMAGE:-game-platform-billiards-worker:0.4.2}
+    platform: ${IMAGE_PLATFORM:-linux/amd64}
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      <<: *prod-env
+      BILLIARDS_WORKER_TLS_CA: /tls/ca.crt
+      BILLIARDS_WORKER_TLS_CERT: /tls/server.crt
+      BILLIARDS_WORKER_TLS_KEY: /tls/server.key
+    volumes:
+      - ./private/worker:/tls:ro
+
+  ops:
+    <<: *platform-image
+    profiles: [ops]
+    environment: *prod-env
+    volumes:
+      - ./private/ops:/ops:ro
+      - ./private/platform/tls:/ops/tls:ro
+
+  mysql:
+    image: ${MYSQL_IMAGE:-game-platform-mysql:8.0}
+    platform: ${IMAGE_PLATFORM:-linux/amd64}
+    pull_policy: never
+    profiles: [local-mysql]
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql-root-password
+    secrets:
+      - mysql-root-password
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+secrets:
+  mysql-root-password:
+    file: ${MYSQL_ROOT_PASSWORD_FILE:-./private/mysql-root-password}
+
+volumes:
+  caddy-data:
+  caddy-config:
+  mysql-data:

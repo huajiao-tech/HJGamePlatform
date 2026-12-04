@@ -1,0 +1,18 @@
+{
+  "game-sdk.jar": {
+    "bytes": 34608,
+    "sha256": "278d3be907a5866e24efebb4a9c3810ad4bc26e3c05a08a8f6a00c343a20f849"
+  },
+  "okhttp-3.12.14.jar": {
+    "bytes": 438807,
+    "sha256": "87a6e2517e61a9aa72078263280af85f7acf1f6393447e2d43f9c63fd7b91f86"
+  },
+  "com.android.vending.expansion.zipfile.jar": {
+    "bytes": 12370,
+    "sha256": "841078e42ba6ab87d5decec28a59b8737d4bdaf1518c3a36c8fd7668390c2ca5"
+  },
+  "okio-1.15.0.jar": {
+    "bytes": 91114,
+    "sha256": "9a6d895f48b7c6c29e77a1674cfff19af486ccaf23f541c340dbc15135ff624d"
+  }
+}

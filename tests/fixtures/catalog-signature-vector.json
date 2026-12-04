@@ -1,0 +1,6 @@
+{
+  "keyId": "test-vector-p256-1",
+  "publicKeySpkiBase64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUMOYgtxJQ8+AllaNxLInC8IFNRutx0AXs6tYP28QpE2PdZ/KVWLCzL4rsETi2V7g8krf12qfyPvG+gnKCd4J+Q==",
+  "payloadBase64": "eyJjYXRhbG9nUmV2aXNpb24iOjcsInJ1bnRpbWVBcGlWZXJzaW9uIjoxLCJnYW1lcyI6W119Cg==",
+  "signatureBase64": "MEQCIA4tHXpNufLUJFtMiWN0OycGRDrIiJeTpGR+qZCPHoZ3AiANcVgoOqp+6tbZBqtnjMYCIytDM2iFM/BxMTlb2pxIFQ=="
+}

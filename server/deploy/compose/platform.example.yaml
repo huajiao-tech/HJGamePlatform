@@ -1,0 +1,28 @@
+environment: prod
+
+database:
+  dsn: "REPLACE_DB_USER:REPLACE_DB_PASSWORD@tcp(mysql:3306)/game_platform?charset=utf8mb4&parseTime=true"
+
+worker_discovery:
+  dns_name: billiards-worker
+  port: 50051
+  refresh_interval: 5s
+  lookup_timeout: 2s
+
+worker_tls:
+  server_name: billiards-worker
+  ca_file: tls/ca.crt
+  client_cert_file: tls/client.crt
+  client_key_file: tls/client.key
+
+platform:
+  # Public WebSocket URLs come from GAME_DOMAIN in Compose.
+  # For a private host callback CA, place the trust anchor under tls/.
+  # callback_ca_file: tls/callback-ca.crt
+  release:
+    combinations:
+      android:
+        - sdk_version: "REPLACE_WITH_ANDROID_SDK_VERSION"
+          runtime_version: "REPLACE_WITH_ANDROID_RUNTIME_VERSION"
+          resource_version: "REPLACE_WITH_ANDROID_RESOURCE_VERSION"
+          host_contract: 2

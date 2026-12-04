@@ -1,0 +1,19 @@
+{
+  "name": "cocos-watermelon",
+  "version": "0.1.0",
+  "private": true,
+  "creator": {
+    "version": "3.8.8"
+  },
+  "uuid": "2fc30c57-4604-40a9-a7cd-63996a98b51e",
+  "scripts": {
+    "test": "tsc -p tsconfig.core.json && node --test tests/*.test.cjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build:web": "bash scripts/build-web.sh",
+    "build:android": "bash scripts/build-android.sh"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.80",
+    "typescript": "5.9.3"
+  }
+}

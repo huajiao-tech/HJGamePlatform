@@ -1,0 +1,147 @@
+{
+  "source": "Original procedural synthesis in scripts/generate-sounds.py",
+  "sounds": {
+    "aim_wheel_long": {
+      "frames": 5760,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.12,
+      "sha256": "e5bcf595a1415f04face513d3733387aeec5c3847864aa7264d0636a3745672f"
+    },
+    "aim_wheel_short": {
+      "frames": 3360,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.07,
+      "sha256": "3d1205509dccb4edda87acb70d8f40e2b37fe59efa96e452fb0173c3e146d7b8"
+    },
+    "amazing": {
+      "frames": 45120,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.94,
+      "sha256": "9621e4eb9eb84b32be88e885fe22fcb2252aef7260f3a7c7999870341e3e06f2"
+    },
+    "ball": {
+      "frames": 5280,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.11,
+      "sha256": "a58ec6e9824134d09593361c5074db1eb9032c6b3c9bdd7591f238ef1a2e9980"
+    },
+    "button": {
+      "frames": 4800,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.1,
+      "sha256": "99cca6539e87ca7ec64da5068ea394a5591af523cd4f68bcf0dfc2ebeff2554c"
+    },
+    "button_confirm": {
+      "frames": 11520,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.24,
+      "sha256": "0d9756d64553e0c5ae247202a54efbd655da54f7a3af6c30e72b10468dbc2e98"
+    },
+    "click_target_ball": {
+      "frames": 8640,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.18,
+      "sha256": "bd4373e688f070948253e2bd0e2e4183012d34d5093167ba719fee35b6eb8efe"
+    },
+    "clock": {
+      "frames": 18720,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.39,
+      "sha256": "b36fd98a48f5e0d838074d2e03ed37aaa62b7389f4ea232a97519dcdcee3742d"
+    },
+    "combo": {
+      "frames": 27840,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.58,
+      "sha256": "c76a51aa362e4762afa565a04aadf0a2f88a292cf3e54967ca157c57c0d111b5"
+    },
+    "cue": {
+      "frames": 6720,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.14,
+      "sha256": "4de379c94d4727c9d74c6264f2c17c8139eec28474f9b6dcc678bf21b196e3ed"
+    },
+    "cue_strong": {
+      "frames": 10080,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.21,
+      "sha256": "6faa42dd792a67f8bf24a3c346271e34cb2309cbe3db5e7bfc5d3173b673e909"
+    },
+    "lose": {
+      "frames": 39360,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.82,
+      "sha256": "cd7958d17defaa922053d3f158d49d94cd28ffdb9e8469651f7baa1f35ccafc0"
+    },
+    "pocket": {
+      "frames": 17760,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.37,
+      "sha256": "1f4386819cdae14c3708104fd361969080ff204f24d2d96a07ce2bc1953f4164"
+    },
+    "rack": {
+      "frames": 19680,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.41,
+      "sha256": "09d0f0c308348ac63e3ec4f6e0b4d82279df150f1d91d3b867233630da63ad1a"
+    },
+    "rail": {
+      "frames": 10560,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.22,
+      "sha256": "5072b020b1cb6dafd23cb3b5d9b67adf06016f1716e6dd418738d20500be9157"
+    },
+    "win": {
+      "frames": 50400,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 1.05,
+      "sha256": "7ba503b32d932ee2d2fb6cc8c4912900c2dc68baa9765d0a7f83cd6b8af3f579"
+    },
+    "you_are_turn": {
+      "frames": 20160,
+      "sampleRate": 48000,
+      "channels": 1,
+      "peak": 0.7000030518509476,
+      "durationSeconds": 0.42,
+      "sha256": "33ad0f5d7ac5b6cc0b0acc455f388ba37614bfa36e46f5cbb4f39567dc69f41f"
+    }
+  },
+  "background": {
+    "file": "background.mp3",
+    "sha256": "267ac26860dafa223e1e9f14a655cd2130e38ba8c3110d650a52eed777568bb3",
+    "bytes": 192672,
+    "durationSeconds": 16.0
+  }
+}

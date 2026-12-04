@@ -1,0 +1,16 @@
+{
+  "name": "BilliardsEmbeddingProbe",
+  "platform": "android",
+  "debug": true,
+  "buildPath": "project://build",
+  "startScene": "df64c90a-6f72-4c21-b138-2bc5da86e930",
+  "scenes": [{ "url": "db://assets/scenes/EmbeddingProbe.scene", "uuid": "df64c90a-6f72-4c21-b138-2bc5da86e930" }],
+  "packages": {
+    "android": {
+      "packageName": "dev.billiards.probe",
+      "apiLevel": 35,
+      "appABIs": ["arm64-v8a"],
+      "orientation": {"landscapeRight": false, "landscapeLeft": false, "portrait": true, "upsideDown": false}
+    }
+  }
+}

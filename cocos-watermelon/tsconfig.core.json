@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "strict": true,
+    "rootDir": "assets/scripts",
+    "outDir": "temp/core-tests",
+    "skipLibCheck": true
+  },
+  "include": [
+    "assets/scripts/core/**/*.ts",
+    "assets/scripts/platform/**/*.ts",
+    "assets/scripts/game/DropPreviewState.ts",
+    "assets/scripts/network/**/*.ts",
+    "assets/scripts/game/FixedAppearance.ts",
+    "assets/scripts/game/FooterActions.ts",
+    "assets/scripts/game/GamePresentation.ts"
+  ]
+}

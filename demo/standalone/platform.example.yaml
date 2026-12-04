@@ -1,0 +1,31 @@
+# 复制到私有目录并将副本设为 0600。将 DSN 占位符替换为自己的连接字符串。
+# TLS 文件路径相对于配置副本，tls/client.key 也须为 0600。
+environment: test
+
+database:
+  dsn: "REPLACE_DB_DSN"
+
+worker_discovery:
+  dns_name: localhost
+  port: 50051
+  refresh_interval: 5s
+  lookup_timeout: 2s
+
+worker_tls:
+  server_name: billiards-worker
+  ca_file: tls/ca.crt
+  client_cert_file: tls/client.crt
+  client_key_file: tls/client.key
+
+platform:
+  callback_ca_file: tls/ca.crt
+  wss_endpoints:
+    billiards: "wss://127.0.0.1:8443/v2/ws"
+    watermelon: "wss://127.0.0.1:8443/watermelon/v2/ws"
+  release:
+    combinations:
+      web:
+        - sdk_version: "0.1.0"
+          runtime_version: "2.0.0"
+          resource_version: "2.0.0"
+          host_contract: 2

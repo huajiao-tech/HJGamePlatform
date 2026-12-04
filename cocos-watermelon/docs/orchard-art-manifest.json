@@ -1,0 +1,113 @@
+{
+  "generator": "scripts/generate-orchard-art.cjs",
+  "assets": [
+    {
+      "file": "assets/resources/appearance/garden/fruit-0.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "ca6ccd0323b1d895979c43a8bf832e6abc308d2c7c35a7e84002191a887987be"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-1.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "30e5ef9f385aa5c91d7bccc9f0affbe3a930a5b80358e1cd9a30f168553a48e1"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-2.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "0f2cf8f75520e9f46a8f413be10a46aa43a8a36a2cc486bc9516ad7f4a462d15"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-3.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "ab5b9f5ad352f404e22e81608f5a8ff004dbb4f33c4b4ecf89b2b9a308d1591d"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-4.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "a4dc1edccba9d2a7f37ff0494ceb60dfcca94aa52e2b1611a6353786785033b7"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-5.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "937808d42fd892f69fc1753cbbaf10ad2f58f6d2d346217c019c2916d064d176"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-6.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "78bdb9d0b869b84441ab2e733a5f5cc2bc44508c487ba9d5cc5b80adb8caad83"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-7.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "f1d391beafbacf9aa74ab884cfb1ba7b42c8f035ce513ce8bfc511371e44fcf8"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-8.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "9a68794e426ea38b0f21959d704213d6f6a3217832799b9ba3f59d05d1b6a1d7"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-9.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "1c72480c0cd861521c7ff015c1a32258722bc4547ffb39b01952c09da3337c1e"
+    },
+    {
+      "file": "assets/resources/appearance/garden/fruit-10.png",
+      "width": 384,
+      "height": 384,
+      "sha256": "7abeb85e0e61ff2a4ce0ae0059f47b2840505ad286ebaee03ba29208520424a0"
+    },
+    {
+      "file": "assets/resources/appearance/garden/background.png",
+      "width": 720,
+      "height": 1280,
+      "sha256": "ceac193806dd548cee2534018f1c21411dd196b67db9ed3d318e59d6ba685873"
+    },
+    {
+      "file": "assets/resources/appearance/garden/frame.png",
+      "width": 650,
+      "height": 808,
+      "sha256": "a6d42d29a9228df8f6d7b0a7b2d8618ce5e1439e9ac24d5dcfdb4eee9ad4d673"
+    },
+    {
+      "file": "native/engine/android/res/mipmap-mdpi/ic_launcher.png",
+      "width": 48,
+      "height": 48,
+      "sha256": "53e1781e671a60d03361d49b3e57ab7e0c0ac8e8f7bfc63a9acc8443fe64d146"
+    },
+    {
+      "file": "native/engine/android/res/mipmap-hdpi/ic_launcher.png",
+      "width": 72,
+      "height": 72,
+      "sha256": "b1e5a5bed7a5a30e15908541a04ae8c1a3a1b75149ca146c43870afd3927689f"
+    },
+    {
+      "file": "native/engine/android/res/mipmap-xhdpi/ic_launcher.png",
+      "width": 96,
+      "height": 96,
+      "sha256": "663c046e0bdc1f8e1e8601b8f85595f3b84aa75d63225cb0af20fe359411a6c3"
+    },
+    {
+      "file": "native/engine/android/res/mipmap-xxhdpi/ic_launcher.png",
+      "width": 144,
+      "height": 144,
+      "sha256": "aeaa30de0a4888f3849a08fc5b95c4d0fa4a29f70f82895d4d5c622e341cc11e"
+    },
+    {
+      "file": "native/engine/android/res/mipmap-xxxhdpi/ic_launcher.png",
+      "width": 192,
+      "height": 192,
+      "sha256": "74b3dd0a02bfea459601d6ccd55ab6095bb245ee461395b1f24d4032f83eb89f"
+    }
+  ]
+}

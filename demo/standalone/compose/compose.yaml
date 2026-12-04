@@ -1,0 +1,104 @@
+name: game-platform-demo
+
+x-app: &app
+  image: ${DEMO_APP_IMAGE:-game-platform-demo-app:0.4.2}
+  platform: ${DEMO_IMAGE_PLATFORM:-linux/amd64}
+  pull_policy: never
+
+services:
+  prepare:
+    <<: *app
+    command: ["prepare"]
+    network_mode: none
+    volumes:
+      - app-state:/state
+      - db-bootstrap:/db-state
+      - worker-tls:/worker-state
+
+  db:
+    image: ${DEMO_MYSQL_IMAGE:-game-platform-demo-mysql:8.0}
+    platform: ${DEMO_IMAGE_PLATFORM:-linux/amd64}
+    pull_policy: never
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /docker-entrypoint-initdb.d/root-password
+      MYSQL_ROOT_HOST: localhost
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - db-bootstrap:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # First-boot SQL runs on MySQL's temporary socket-only server.
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  init:
+    <<: *app
+    command: ["init"]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - app-state:/state
+
+  billiards-worker:
+    image: ${DEMO_WORKER_IMAGE:-game-platform-demo-worker:0.4.2}
+    platform: ${DEMO_IMAGE_PLATFORM:-linux/amd64}
+    pull_policy: never
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    environment:
+      BILLIARDS_WORKER_TLS_CA: /worker-state/ca.crt
+      BILLIARDS_WORKER_TLS_CERT: /worker-state/worker.crt
+      BILLIARDS_WORKER_TLS_KEY: /worker-state/worker.key
+    volumes:
+      - worker-tls:/worker-state:ro
+
+  platform:
+    <<: *app
+    command: ["platform"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      billiards-worker:
+        condition: service_started
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - app-state:/state:ro
+    healthcheck:
+      test: ["CMD", "/opt/demo/bin/compose-demo", "platform-health"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  lobby:
+    <<: *app
+    command: ["lobby"]
+    # Keep both the private V2 upstream and the same-origin callback on loopback.
+    network_mode: service:platform
+    depends_on:
+      platform:
+        condition: service_healthy
+        restart: true
+    restart: unless-stopped
+    volumes:
+      - app-state:/state:ro
+    healthcheck:
+      test: ["CMD", "/opt/demo/bin/compose-demo", "lobby-health"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  app-state:
+  db-bootstrap:
+  worker-tls:
+  mysql-data:

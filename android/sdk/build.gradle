@@ -1,0 +1,41 @@
+plugins { id 'com.android.library' }
+def loadingResourceDir = layout.buildDirectory.dir('generated/billiards-loading-res')
+def ndkNoticeResourceDir = layout.buildDirectory.dir('generated/billiards-ndk-notice')
+def stageNdkNotice = tasks.register('stageBilliardsNdkNotice', Copy) {
+    from('licenses/LICENSE-Android-NDK-Toolchain.txt')
+    into(ndkNoticeResourceDir.map { it.dir('META-INF') })
+    rename { 'NDK-toolchain-NOTICE.txt' }
+}
+android {
+    namespace 'dev.billiards.sdk'
+    compileSdk rootProject.billiardsToolchain.androidCompileSdk
+    buildToolsVersion rootProject.billiardsToolchain.androidBuildTools
+    ndkVersion rootProject.billiardsToolchain.androidNdk
+    defaultConfig {
+        minSdk 29
+        consumerProguardFiles 'consumer-rules.pro'
+        externalNativeBuild {
+            cmake { arguments '-DANDROID_STL=c++_shared'; targets 'billiards_jni' }
+        }
+        // Embedded Cocos x86_64 build remains a delivery task.
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
+    sourceSets.main.res.srcDir(loadingResourceDir)
+    sourceSets.main.resources.srcDir(ndkNoticeResourceDir)
+}
+
+tasks.register('stageBilliardsLoadingResources', Copy) {
+    from('../../game/assets/resources/ready/billiards-crest.png')
+    into(loadingResourceDir.map { it.dir('drawable-nodpi') })
+    rename { 'billiards_loading_crest.png' }
+}
+tasks.named('preBuild').configure {
+    dependsOn('stageBilliardsLoadingResources', stageNdkNotice)
+}
+
+dependencies { api project(':runtime'); api project(':platform-client') }

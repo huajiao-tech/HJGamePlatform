@@ -1,0 +1,17 @@
+node_modules/
+library/
+temp/
+build/
+profiles/
+artifacts/
+dist/
+.hjgame/
+.DS_Store
+native/engine/common/localCfg.cmake
+native/engine/android/*AutoLoad*.cmake
+settings/v2/packages/device.json
+settings/v2/packages/program.json
+settings/v2/packages/information.json
+settings/v2/packages/cocos-service.json
+
+/work/

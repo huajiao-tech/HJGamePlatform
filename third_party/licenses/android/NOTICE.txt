@@ -1,0 +1,52 @@
+Android Core AAR third-party notices
+====================================
+
+These components ship with Android Core. The Apache License, Version 2.0 is included at LICENSES/Apache-2.0.txt in the companion license directory. The renamed Java packages and JNI symbols retain their upstream notices.
+
+Android Game SDK
+----------------
+Cocos-bundled game-sdk.jar and the GameActivity.cpp and gametextinput.cpp adaptation inputs.
+Copyright (C) 2010 The Android Open Source Project (GameActivity.cpp).
+Copyright 2019 The Android Open Source Project (Cocos-supplied Game SDK notice).
+Copyright (C) 2021 The Android Open Source Project (gametextinput.cpp).
+Apache-2.0. The full Cocos-supplied Game SDK notice is in android-gamesdk-APACHE-2.0.txt.
+https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/licenses/LICENSE_android_game_sdk.txt
+https://github.com/cocos/cocos-engine-external/blob/c16ca649a9ab3c40543e989609c34d7bcecf8b7e/sources/android-gamesdk/GameActivity/game-activity/include/game-activity/GameActivity.cpp
+https://github.com/cocos/cocos-engine-external/blob/c16ca649a9ab3c40543e989609c34d7bcecf8b7e/sources/android-gamesdk/GameActivity/game-activity/include/game-text-input/gametextinput.cpp
+
+Google Play APK Expansion Zip Library
+------------------------------------
+Cocos-bundled com.android.vending.expansion.zipfile.jar contains APKExpansionSupport, APEZProvider and ZipResourceFile. The corresponding class sources in Google's APK Expansion package carry the following notice.
+Copyright (C) 2012 The Android Open Source Project.
+Apache-2.0.
+https://dl.google.com/android/repository/market_apk_expansion-r03.zip
+https://developer.android.com/google/play/expansion-files
+
+OkHttp
+------
+Cocos-bundled okhttp-3.12.14.jar. Its embedded Maven POM identifies parent 3.12.14-SNAPSHOT. The source copyrights below are from the Square OkHttp 3.12 release source. The exact Cocos-bundled artifact is pinned by SHA-256 in toolchain.lock.json. Its vendor source revision has not been identified.
+Copyright (C) 2012-2018 and 2020 Square, Inc.
+Copyright (C) 2010-2012 The Android Open Source Project.
+Copyright 2013 Twitter, Inc. (Huffman implementation).
+Apache-2.0.
+https://github.com/square/okhttp/blob/05e4ceef3f2aa117b42fa2db3fc79d58c53b7704/LICENSE.txt
+https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/3.12.13/okhttp-3.12.13-sources.jar
+https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/platform/android/java/libs
+
+Public Suffix List data
+-----------------------
+The bundled publicsuffixes.gz is byte-identical to the resource in Square's OkHttp 3.12.13 release. The list data is available under MPL-2.0, included at LICENSES/MPL-2.0.txt. The OkHttp resource and the preferred source list project are identified below; the historical raw list revision used to generate the resource is not recorded in the Cocos JAR.
+https://github.com/square/okhttp/blob/fa3a1e9b65531130763ab7f27b52e890ceb90ecf/okhttp/src/main/resources/okhttp3/internal/publicsuffix/publicsuffixes.gz
+https://publicsuffix.org/list/
+https://github.com/publicsuffix/list
+
+Okio
+----
+Cocos-bundled okio-1.15.0.jar, identified as 1.15.0 by the embedded Maven POM.
+Copyright (C) 2014-2017 Square, Inc.
+Apache-2.0.
+https://github.com/square/okio/blob/okio-parent-1.15.0/LICENSE.txt
+https://repo.maven.apache.org/maven2/com/squareup/okio/okio/1.15.0/okio-1.15.0-sources.jar
+
+The SDK POM also declares OkHttp 4.11.0 as a Maven dependency.
+https://github.com/square/okhttp/blob/parent-4.11.0/LICENSE.txt

@@ -1,0 +1,6 @@
+{
+  "gameId": "watermelon",
+  "version": "0.1.7",
+  "entryScene": "assets/scenes/main.scene",
+  "minSdkVersion": "0.4.1"
+}

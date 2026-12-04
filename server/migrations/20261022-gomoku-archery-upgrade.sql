@@ -1,0 +1,102 @@
+-- Existing eight-table schema only; stop Gomoku writes and record a recovery point first.
+-- Execute only through a reviewed Archery workflow. Never rerun after a partial failure.
+-- Preserve every business column value and the existing gomoku_daily_range CHECK.
+ALTER TABLE gomoku_rooms
+ MODIFY COLUMN room_id VARBINARY(128) NOT NULL DEFAULT '' COMMENT '房间标识',
+ MODIFY COLUMN revision BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '房间状态版本',
+ MODIFY COLUMN due_ms BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '下次处理时间毫秒，0表示无需调度',
+ MODIFY COLUMN document LONGBLOB NOT NULL COMMENT '权威房间状态文档',
+ ADD COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+ DROP PRIMARY KEY,
+ ADD PRIMARY KEY(id),
+ ADD UNIQUE KEY uniq_gomoku_rooms(room_id),
+ ENGINE=InnoDB,
+ DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+ COMMENT='五子棋房间权威快照';
+ALTER TABLE gomoku_operations
+ MODIFY COLUMN room_id VARBINARY(128) NOT NULL DEFAULT '' COMMENT '房间标识',
+ MODIFY COLUMN operation_id VARBINARY(128) NOT NULL DEFAULT '' COMMENT '操作幂等标识',
+ MODIFY COLUMN match_id VARBINARY(128) NOT NULL DEFAULT '' COMMENT '对局标识',
+ MODIFY COLUMN user_id VARBINARY(128) NOT NULL DEFAULT '' COMMENT '玩家标识',
+ MODIFY COLUMN request_hash BINARY(32) NOT NULL DEFAULT '' COMMENT '请求内容SHA256',
+ MODIFY COLUMN request_body BLOB NOT NULL COMMENT '请求内容快照',
+ MODIFY COLUMN receipt BLOB NOT NULL COMMENT '操作回执',
+ MODIFY COLUMN created_ms BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间毫秒，由服务显式写入',
+ ADD COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+ DROP PRIMARY KEY,
+ ADD PRIMARY KEY(id),
+ ADD UNIQUE KEY uniq_gomoku_operations(room_id,operation_id),
+ ENGINE=InnoDB,
+ DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+ COMMENT='五子棋操作幂等流水';
+ALTER TABLE gomoku_results
+ MODIFY COLUMN match_id VARBINARY(128) NOT NULL DEFAULT '' COMMENT '对局标识',
+ MODIFY COLUMN room_id VARBINARY(128) NOT NULL DEFAULT '' COMMENT '房间标识',
+ MODIFY COLUMN document BLOB NOT NULL COMMENT '不可变对局结果文档',
+ MODIFY COLUMN created_ms BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间毫秒，由服务显式写入',
+ ADD COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+ DROP PRIMARY KEY,
+ ADD PRIMARY KEY(id),
+ ADD UNIQUE KEY uniq_gomoku_results(match_id),
+ ENGINE=InnoDB,
+ DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+ COMMENT='五子棋对局结果';
+ALTER TABLE gomoku_growth_rules
+ MODIFY COLUMN version INT UNSIGNED NOT NULL DEFAULT 1 COMMENT '成长规则版本',
+ MODIFY COLUMN document BLOB NOT NULL COMMENT '指定版本的成长规则文档',
+ ADD COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+ DROP PRIMARY KEY,
+ ADD PRIMARY KEY(id),
+ ADD UNIQUE KEY uniq_gomoku_growth_rules(version),
+ ENGINE=InnoDB,
+ DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+ COMMENT='五子棋成长规则版本';
+ALTER TABLE gomoku_growth_accounts
+ MODIFY COLUMN account_key VARBINARY(256) NOT NULL DEFAULT '' COMMENT '玩家成长账户标识',
+ MODIFY COLUMN lifetime_trophies BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '累计奖杯数',
+ MODIFY COLUMN growth_version BIGINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '成长账户版本',
+ ADD COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+ DROP PRIMARY KEY,
+ ADD PRIMARY KEY(id),
+ ADD UNIQUE KEY uniq_gomoku_growth_accounts(account_key),
+ ENGINE=InnoDB,
+ DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+ COMMENT='五子棋玩家成长账户';
+ALTER TABLE gomoku_daily_trophies
+ MODIFY COLUMN account_key VARBINARY(256) NOT NULL DEFAULT '' COMMENT '玩家成长账户标识',
+ MODIFY COLUMN business_date DATE NOT NULL DEFAULT '1970-01-01' COMMENT '北京时间业务日期，由服务显式写入',
+ MODIFY COLUMN earned INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '当日已获得奖杯数',
+ MODIFY COLUMN bucket_version BIGINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '每日奖杯记录版本',
+ ADD COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+ DROP PRIMARY KEY,
+ ADD PRIMARY KEY(id),
+ ADD UNIQUE KEY uniq_gomoku_daily_trophies(account_key,business_date),
+ ENGINE=InnoDB,
+ DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+ COMMENT='五子棋每日奖杯';
+ALTER TABLE gomoku_settlement_jobs
+ MODIFY COLUMN match_id VARBINARY(128) NOT NULL DEFAULT '' COMMENT '对局标识',
+ MODIFY COLUMN account_key VARBINARY(256) NOT NULL DEFAULT '' COMMENT '玩家成长账户标识',
+ MODIFY COLUMN seat INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '玩家座位编号',
+ MODIFY COLUMN status VARCHAR(16) NOT NULL DEFAULT 'pending' COMMENT '结算任务状态',
+ MODIFY COLUMN retry_at_ms BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '允许重试时间毫秒，0表示可立即执行',
+ MODIFY COLUMN displayed_ms BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '展示确认时间毫秒，0表示未确认',
+ ADD COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+ DROP PRIMARY KEY,
+ ADD PRIMARY KEY(id),
+ ADD UNIQUE KEY uniq_gomoku_settlement_jobs(match_id,account_key),
+ ENGINE=InnoDB,
+ DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+ COMMENT='五子棋结算任务';
+ALTER TABLE gomoku_settlements
+ MODIFY COLUMN match_id VARBINARY(128) NOT NULL DEFAULT '' COMMENT '对局标识',
+ MODIFY COLUMN account_key VARBINARY(256) NOT NULL DEFAULT '' COMMENT '玩家成长账户标识',
+ MODIFY COLUMN document BLOB NOT NULL COMMENT '玩家结算回执文档',
+ MODIFY COLUMN created_ms BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间毫秒，由服务显式写入',
+ ADD COLUMN id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+ DROP PRIMARY KEY,
+ ADD PRIMARY KEY(id),
+ ADD UNIQUE KEY uniq_gomoku_settlements(match_id,account_key),
+ ENGINE=InnoDB,
+ DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+ COMMENT='五子棋玩家结算回执';

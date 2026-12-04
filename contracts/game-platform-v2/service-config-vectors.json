@@ -1,0 +1,75 @@
+{
+  "validServices": [
+    {
+      "baseUrl": "https://platform.example",
+      "origin": "https://platform.example",
+      "endpoint": "wss://platform.example/v2/ws"
+    },
+    {
+      "baseUrl": "https://platform.example/",
+      "origin": "https://platform.example",
+      "endpoint": "wss://platform.example/v2/ws"
+    },
+    {
+      "baseUrl": "https://platform.example:8443/",
+      "origin": "https://platform.example:8443",
+      "endpoint": "wss://platform.example:8443/v2/ws"
+    },
+    {
+      "baseUrl": "https://platform.test.example",
+      "origin": "https://platform.test.example",
+      "endpoint": "wss://platform.test.example/v2/ws"
+    },
+    {
+      "baseUrl": "https://games.example",
+      "origin": "https://games.example",
+      "endpoint": "wss://games.example/v2/ws"
+    },
+    {
+      "baseUrl": "https://PLATFORM.EXAMPLE/",
+      "origin": "https://platform.example",
+      "endpoint": "wss://platform.example/v2/ws"
+    },
+    {
+      "baseUrl": "https://platform.example:443/",
+      "origin": "https://platform.example",
+      "endpoint": "wss://platform.example/v2/ws"
+    }
+  ],
+  "invalidServices": [
+    "",
+    "test",
+    "http://platform.example",
+    "wss://platform.example",
+    "https://",
+    "https://platform.example/path",
+    "https://platform.example/?a=1",
+    "https://platform.example/#x",
+    "https://u:p@platform.example",
+    "https://platform.example:0",
+    "https://platform.example:65536",
+    "https://platform.example:-1",
+    "https://platform.example:abc",
+    "https://platform.example/\n"
+  ],
+  "validEnvironments": [
+    "test",
+    "prod",
+    "custom-stage",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "中中中中中中中中中中"
+  ],
+  "invalidEnvironments": [
+    null,
+    true,
+    1,
+    [],
+    {},
+    "",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "中中中中中中中中中中中",
+    "test\n",
+    "test\u0000",
+    "test"
+  ]
+}

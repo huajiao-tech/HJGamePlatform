@@ -1,0 +1,273 @@
+{
+  "schema": 1,
+  "cocosCreator": "3.8.8",
+  "cocosCreatorMacUrl": "https://download.cocos.com/CocosCreator/v3.8.8/CocosCreator-v3.8.8-mac-121518.zip",
+  "cocosEngineTag": "v3.8.8",
+  "cppStandard": 17,
+  "go": "1.26.2",
+  "jdkMajor": 17,
+  "androidCommandLineTools": "19.0",
+  "androidCommandLineToolsMacUrl": "https://dl.google.com/android/repository/commandlinetools-mac-13114758_latest.zip",
+  "androidCommandLineToolsMacSha1": "c3e06a1959762e89167d1cbaa988605f6f7c1d24",
+  "androidMinSdk": 29,
+  "androidCompileSdk": 35,
+  "androidBuildTools": "35.0.0",
+  "androidNdk": "28.0.13004108",
+  "harmonyNativeSdk": "26.0.0",
+  "harmonyTargetApi": 26,
+  "harmonyAbi": "arm64-v8a",
+  "harmonyWireProtocol": 2,
+  "harmonyWireContractRevision": "dfb6ed845478d743ffa89df7282e72657e2d0270",
+  "iosMinVersion": "15.0",
+  "iosBuild": "embedded-sdk-development-enabled-2026-09-21",
+  "cmake": "3.31.1",
+  "ninja": "1.12.1",
+  "androidGradlePlugin": "8.10.1",
+  "androidKotlin": "2.0.21",
+  "androidUnitTestRunner": "Robolectric 4.12.2",
+  "gradle": "8.11.1",
+  "gradleSha256": "f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6",
+  "jdkDistribution": "Amazon Corretto 17.0.20.10.1",
+  "jdkMacArm64Url": "https://corretto.aws/downloads/resources/17.0.20.10.1/amazon-corretto-17.0.20.10.1-macosx-aarch64.tar.gz",
+  "cocosEngineRevision": "411f98df047c25902f93440d4b22925c2fb65461",
+  "jdkArchiveObservedSha256": "44e16fd802661560640fc04209f72a61816bae3b02aae9fa7668ee23228b22f6",
+  "cocosCreatorArchiveObservedSha256": "cc65c3665539e996c076fa8202dee8531b8770e7e956f0c68f610537735d640c",
+  "gradleWrapperJarSha256": "2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046",
+  "androidEmulatorSystemImage": "system-images;android-35;default;arm64-v8a",
+  "androidEmulatorImageRevision": "2",
+  "androidEmulatorVersion": "37.1.11",
+  "practiceWasm": {
+    "compiler": "Homebrew LLVM clang 22.1.8",
+    "target": "wasm32-unknown-unknown",
+    "linker": "Android NDK 28 LLD 19.0.0, -flavor wasm",
+    "runtimeImports": [],
+    "abi": 2,
+    "physicsVersions": [
+      1,
+      2
+    ],
+    "defaultPhysics": 2,
+    "replaySchema": 2,
+    "networkGeometryExports": [
+      "practice_restore_buffer",
+      "practice_restore_settled",
+      "practice_can_place"
+    ]
+  },
+  "androidEmbeddedAdapter": {
+    "engine": "3.8.8",
+    "JniHelperSha256": "2a8847c9f1d6636fe6c320aba210b5689d1472c3c0d190d8a2a3f0916022ea92",
+    "jniPatch": "reuse one process pthread key across engine instances",
+    "previewAbis": [
+      "arm64-v8a"
+    ],
+    "resources": "assets/billiards-sdk/",
+    "javaSourceSha256": {
+      "CocosHelper.java": "10df61c3f415e6f1fa6a19c5ef6bcacd908f1f736cf72cf9f292ca593e216243",
+      "CocosLocalStorage.java": "6a745c8bc3f7a6fafd0fbf132533cd48387620bae51f9f37fb212c4d3fcf12fc",
+      "websocket/CocosWebSocket.java": "baf90bbdde12cb188f06ad3fc79e156973706637f15374d1da1f67a093a89262"
+    },
+    "GLES3GPUContextSha256": "c3529570c7933651209188cc3bf2acf742714ff8896714a19964ded82c222100",
+    "GLES3SwapchainSha256": "93c3851f9e1982b278f45c5b99475794e99ca8521e9fe4b92605359eb2fef45c",
+    "GFXSwapchainSha256": "ff4d4e0fb928fbefcd0f966f381b8ce972ce15085181cc13cc72702bf7cd7f79",
+    "eglPatch": "gate queued presentation after SDK surface invalidation; tolerate BAD_SURFACE/BAD_NATIVE_WINDOW only during invalidation",
+    "RootSha256": "35aa1e2b899ef4202e687f9fb4e54178055e86bdeedf3064e84746dbf7097a39",
+    "rootPatch": "destroy render windows and their framebuffers before deleting swapchains and owned textures",
+    "dependencyIsolation": {
+      "asmFromPinnedGradle": "9.7",
+      "packages": {
+        "com/google/androidgamesdk": "dev/billiards/internal/google/androidgamesdk",
+        "com/android/vending/expansion/zipfile": "dev/billiards/internal/expansion/zipfile",
+        "org/cocos2dx/okhttp3": "dev/gameplatform/internal/engine/okhttp3",
+        "org/cocos2dx/okio": "dev/gameplatform/internal/engine/okio"
+      },
+      "jarSha256": {
+        "com.android.vending.expansion.zipfile.jar": "841078e42ba6ab87d5decec28a59b8737d4bdaf1518c3a36c8fd7668390c2ca5",
+        "game-sdk.jar": "278d3be907a5866e24efebb4a9c3810ad4bc26e3c05a08a8f6a00c343a20f849",
+        "okhttp-3.12.14.jar": "87a6e2517e61a9aa72078263280af85f7acf1f6393447e2d43f9c63fd7b91f86",
+        "okio-1.15.0.jar": "9a6d895f48b7c6c29e77a1674cfff19af486ccaf23f541c340dbc15135ff624d"
+      },
+      "nativeSourceSha256": {
+        "external/sources/android-gamesdk/GameActivity/game-activity/include/game-activity/GameActivity.cpp": "3c5d86583749a1fe6ed1632330aca6b5bea605bb9df60b5930ddcc53c12a10d7",
+        "external/sources/android-gamesdk/GameActivity/game-activity/include/game-text-input/gametextinput.cpp": "7fcbaa551fdd224e371cc558f63878cccac36894de9288695994dc1f0a4c1ef6"
+      }
+    }
+  },
+  "worker": {
+    "grpcCpp": "1.83.1",
+    "protobufCpp": "36.1.0",
+    "protoc": "36.1",
+    "grpcGo": "1.76.0",
+    "protobufGo": "1.36.10",
+    "protocGenGo": "1.36.10",
+    "protocGenGoGrpc": "1.5.1",
+    "abseil": "20260817.0",
+    "cAres": "1.34.8",
+    "re2": "2025-11-05_2",
+    "macosDependencyPrefix": "/opt/homebrew",
+    "sanitizerProtobufAbi": "PROTOBUF_MESSAGE_GLOBALS_TEMPORARY_OPTOUT preserves unsanitized dependency layout; ASan/UBSan remain enabled for Worker/core/gencode",
+    "grpcSourceRevision": "aae267021b1ac256f8b9038d0ef528c3798cc137",
+    "goModuleChecksums": "server/go.sum",
+    "protocolSha256": "ec3a18b4f4ef6f43f453b92380ed80a3eab146967b976cd47e9e122cdbcaae6e"
+  },
+  "roomStore": {
+    "mysqlDriver": "1.10.0",
+    "edwards25519": "1.2.0",
+    "mysqlObservedVersion": "8.0.42",
+    "documentSchema": 1
+  },
+  "websocket": {
+    "gorilla": "1.5.3",
+    "protocol": 1,
+    "authentication": "room-scoped HMAC-SHA256 v1, max 300 seconds",
+    "goModuleChecksums": "server/go.sum",
+    "clientProtocol": 1,
+    "nativeGeometryCommands": [
+      32,
+      33
+    ]
+  },
+  "iosDemo": {
+    "creator": "3.8.8",
+    "minimumOS": "15.0",
+    "renderer": "Metal",
+    "simulatorArchitecture": "arm64",
+    "observedXcode": "26.6 (17F113)",
+    "observedSimulatorSDK": "26.5",
+    "simulatorLibraries": "Creator bundled native/external/ios-m1-simulator",
+    "nativeAdapter": "ios/demo/demo.cmake",
+    "xcode26Compatibility": "Vec3.cpp only: -Wno-invalid-specialization for bundled Enoki half traits",
+    "signing": "No credentials stored; scripts produce unsigned builds",
+    "nativeNetworking": false,
+    "networkingReason": "Offline demo; bundled simulator SSL archives contain iOS device objects",
+    "observedCMake": "3.24.3 (Creator bundled)"
+  },
+  "iosSDK": {
+    "minimumOS": "15.0",
+    "architectures": {
+      "device": "arm64",
+      "simulator": "arm64"
+    },
+    "engineAdapter": "ios/sdk/engine-inputs.json",
+    "transport": "URLSessionWebSocketTask + shared NetworkSession",
+    "audio": "AVAudioPlayer effects; host owns AVAudioSession",
+    "simulatorMinimumOSGate": "Rebuild bundled TBB 2020.2 from pinned upstream source for 15.0; reject linker warnings; iOS 15 device runtime acceptance remains required",
+    "cocoapods": "1.16.2",
+    "simulatorTbb": {
+      "version": "2020.2",
+      "url": "https://github.com/uxlfoundation/oneTBB.git",
+      "tag": "v2020.2",
+      "commit": "60b7d0a78f8910976678ba63a19fdaee22c0ef65",
+      "license": "Apache-2.0",
+      "replacedArchiveSha256": "bb127b8d073e960c756a63822d9592ad8135c4d24db66ae8eb7d00ce9bdccfeb"
+    },
+    "deviceWebp": {
+      "version": "0.2.1",
+      "url": "https://chromium.googlesource.com/webm/libwebp.git",
+      "tag": "v0.2.1",
+      "commit": "74fefc8ce8d83946b763345575d6d2c608ba212a",
+      "license": "BSD-3-Clause",
+      "replacedArchiveSha256": "4ce3737d9a485d8baffb58b203e906ab37aa840ae21ed8074b52aa1c8502c9d0"
+    }
+  },
+  "ballIconBake": {
+    "generator": "scripts/bake-ball-surface.mjs",
+    "generatorSha256": "043a2d32d57a93c2d74fa39b5ed1aeafda8c829bc328bb8e48b60e6a6e587270",
+    "sourceEffect": "game/assets/resources/ball-surface.effect",
+    "sourceEffectSha256": "404cb7c48f878b083798c07c5e81e460af19820cb5aaee296ffa75fb173de6a6",
+    "chrome": "153.0.8010.53",
+    "renderer": "WebGL2 ANGLE SwiftShader",
+    "pngPixels": 240,
+    "atlasPixels": 1024
+  },
+  "nativeGameGeometry": {
+    "defaultPhysics": 4,
+    "defaultTable": 3,
+    "supportedPairs": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "radius": 0.0381,
+    "ballDiameterClothRatio": 0.06,
+    "resourceGeometryRevision": 3,
+    "webPackageUpdated": false
+  },
+  "physicsParameterReference": {
+    "physics": 4,
+    "table": 3,
+    "project": "pooltool",
+    "tag": "v0.6.0",
+    "source": "https://github.com/ekiefl/pooltool/blob/v0.6.0/pooltool/objects/ball/params.py",
+    "preset": "POOL_GENERIC",
+    "scope": "physics 4 retuned in place; server deployment only; existing SDK binaries retained",
+    "gravity": 9.81,
+    "slidingFriction": 0.2,
+    "rollingFriction": 0.01,
+    "spinFrictionRadiusRatio": "10 * 2 / 5 / 9",
+    "ballRestitution": 0.95,
+    "ballFriction": 0.05,
+    "cushionRestitution": 0.85,
+    "cushionFriction": 0.2,
+    "historicalPhysics4Recalculation": false
+  },
+  "pngOptimization": {
+    "pngquant": {
+      "version": "3.0.3",
+      "macArm64Url": "https://pngquant.org/pngquant.tar.bz2",
+      "archiveSha256": "68c32e4988d3f99f79f0642a94900756b7a2a463166067c5862826ced1e0ce1e",
+      "binarySha256": "00d3e980ab3c3c39a9df1069b406f4e5013b97394988f66d8356d4d7d05f011c"
+    },
+    "oxipng": {
+      "version": "10.2.1",
+      "macArm64Url": "https://github.com/oxipng/oxipng/releases/download/v10.2.1/oxipng-10.2.1-aarch64-apple-darwin.tar.gz",
+      "archiveSha256": "7039fcfc78e8aa1ed2b57d848057a0296f082e92b3e1807ac65402d10d926764",
+      "binarySha256": "275a2049091caf576be74b838df4675fbb179c9f2d118cec44ea1521e54fc45e"
+    },
+    "pillow": {
+      "version": "12.3.0"
+    },
+    "quality": "75-75",
+    "minimumCompositePsnrDb": null,
+    "oxipngArguments": [
+      "-o",
+      "4",
+      "--strip",
+      "safe"
+    ]
+  },
+  "harmonyRuntimePatch": {
+    "creator": "3.8.8",
+    "source": "harmony/har/creator-3.8.8-harmony.patch",
+    "sha256": "97d00ee9dfac4a81ab637ac7ee45dff39f1742dc8851419b6cc937ff9a13ea99",
+    "upstream": "https://github.com/cocos/cocos-engine/tree/v3.8.8",
+    "nativeSocket": "Cocos libwebsockets, system trust and hostname verification, no custom host CA",
+    "viewport": "host local vp playable region, width/height delivered by XComponent"
+  },
+  "harmonySDK": {
+    "version": "26.0.0",
+    "api": 26,
+    "minimumAPI": 14,
+    "architecture": "arm64-v8a",
+    "transport": "API14 Cocos native WSS with system TLS; RCP HTTPS",
+    "soundCapability": true
+  },
+  "harmonyMinimumApi": 14
+}

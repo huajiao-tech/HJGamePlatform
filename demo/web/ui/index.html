@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>游戏平台 · Demo</title><link rel="stylesheet" href="/demo/ui/style.css"></head>
+<body><header><strong>游戏平台 Demo</strong><span class="badge">TEST</span><span id="user">正在创建用户…</span></header>
+<main><section id="lobby"><div class="welcome"><div><h1>一起打一局</h1><p>创建房间，或从下方列表直接加入。</p></div><div class="join"><label id="game-picker" hidden>游戏 <select id="game-select"></select></label><button id="create" disabled>创建房间</button></div></div>
+<details class="manual-join"><summary>通过房号或邀请链接加入</summary><div class="join"><input id="room-input" aria-label="房号或邀请链接" placeholder="粘贴完整房号或邀请链接"><button id="join" disabled>加入房间</button></div></details>
+<section aria-label="房间列表" class="directory"><div class="directory-heading"><h2>房间列表</h2><button id="refresh" disabled>刷新列表</button></div><p class="directory-hint">每 5 秒自动刷新 · 可直接加入或关闭本 Demo 的房间</p><div id="list-status" role="status">正在读取房间…</div><div id="room-list"></div></section></section>
+<section id="room" class="room-toolbar" aria-label="房间操作" hidden>
+  <span class="room-id">房号 <strong id="room-id"></strong></span>
+  <button id="copy-id">复制房号</button>
+  <button id="copy-link" aria-label="复制邀请链接">复制邀请</button>
+  <button id="leave" aria-label="退出房间">退出</button>
+  <button id="close" class="danger" aria-label="关闭整间房">关房</button>
+</section>
+<dialog id="close-confirm" aria-labelledby="close-title"><h2 id="close-title">关闭房间</h2><p>将结束此房间所有参与者的玩法，确定继续吗？</p><p id="close-target" class="room-code"></p><div class="card-actions"><button id="close-cancel">取消</button><button id="close-accept" class="danger">确认关闭</button></div></dialog><div id="status" role="status">准备中</div><div id="error" role="alert"></div><div id="copy-status" role="status"></div><section id="copy-fallback" hidden aria-label="手动复制"><label for="copy-value">房号或邀请链接，可选中后手动复制</label><div class="join"><input id="copy-value" readonly aria-label="待复制内容"><button id="copy-dismiss">关闭复制框</button></div></section><div id="game" hidden></div></main><script type="module" src="/demo/ui/app.js"></script></body></html>

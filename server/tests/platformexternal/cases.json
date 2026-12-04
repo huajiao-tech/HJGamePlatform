@@ -1,0 +1,378 @@
+{
+  "schema": 1,
+  "package": "billiards.local/server/tests/platformexternal",
+  "coverageStatus": "implemented-subset",
+  "documentedPlanGroupCount": 55,
+  "allPlannedVariantsImplemented": false,
+  "note": "This manifest freezes only existing Go test paths. A pass is not certification of every variant in the 55 planned groups. New or renamed tests require an explicit manifest update.",
+  "goTests": [
+    "TestExternalAuthRaces",
+    "TestExternalAuthRaces/AUTH-08_ApplicationRevisionWinsRefresh",
+    "TestExternalAuthRaces/AUTH-08_ConcurrentRefresh",
+    "TestExternalAuthRaces/AUTH-08_DestroyWinsRefresh",
+    "TestExternalAuthRaces/AUTH-08_LateCredentialFailurePreservesNewSession",
+    "TestExternalAuthRaces/AUTH-08_MaintenanceEpochWinsLoad",
+    "TestExternalBoundaries",
+    "TestExternalBoundaries/AUTH-02_UserInfoFallback",
+    "TestExternalBoundaries/AUTH-04_UpdateTokenForcesProfile",
+    "TestExternalBoundaries/AUTH-05_RejectRenewedOtherIdentity",
+    "TestExternalBoundaries/AUTH-06_ReauthenticateSameScope",
+    "TestExternalBoundaries/AUTH-07_RecoveryWindow",
+    "TestExternalBoundaries/AUTH-09_PrivateRoomPolicy",
+    "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout",
+    "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/bad_json",
+    "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/block_body",
+    "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/block_headers",
+    "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/oversize",
+    "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/redirect",
+    "TestExternalBoundaries/SCOPE-01_PlatformAndDirectory",
+    "TestExternalBoundaries/SCOPE-06_Revocation",
+    "TestExternalBoundaries/SCOPE-07_OpaqueInputBounds",
+    "TestExternalBoundaries/UPG-04_MigrationSemanticValidation",
+    "TestExternalCallbacks",
+    "TestExternalCore",
+    "TestExternalCore/AUTH-01_ScopeAndFullGame",
+    "TestExternalCore/AUTH-03_RejectWithoutSessions",
+    "TestExternalCore/AUTH-04_RefreshWithoutGetCode",
+    "TestExternalCore/NET-01_RetryStableIdentity",
+    "TestExternalCore/SCOPE-04_NoAddressOverride",
+    "TestExternalCore/SCOPE-05_OldVersionNoMutation",
+    "TestExternalCore/SIG-02_DirectorySignatureIsolation",
+    "TestExternalRestart",
+    "TestExternalRestart/MockReceiptsAndEffects",
+    "TestExternalRestart/PlatformSameRelease",
+    "TestExternalRoomControls",
+    "TestExternalRoomControls/AbsentAndIdempotency",
+    "TestExternalRoomControls/CancelAndPreserveResults",
+    "TestExternalRoomControls/CloseWinsLoad",
+    "TestExternalRoomControls/CloseWinsRefresh",
+    "TestExternalRoomControls/ConcurrentAndNoSubscriptions",
+    "TestExternalRoomControls/DisabledAndMaintenance",
+    "TestExternalRoomControls/Protocol",
+    "TestExternalRoomControls/RollbackAndRecovery",
+    "TestExternalRoomControlsBoundaries",
+    "TestExternalRoomControlsBoundaries/CloseWinsRoomAuthorization",
+    "TestExternalRoomControlsBoundaries/IncrementalMigration",
+    "TestExternalRoomControlsBoundaries/PreviousTicketAndReauthentication",
+    "TestExternalRoomControlsProcesses",
+    "TestExternalRoomControlsProcesses/CrossProcessInvalidation",
+    "TestExternalRoomControlsProcesses/WorkerCannotCommitAfterClose",
+    "TestExternalUpgrade",
+    "TestExternalV2Cue"
+  ],
+  "cases": [
+    {
+      "goTest": "TestExternalBoundaries/AUTH-02_UserInfoFallback",
+      "planGroups": [
+        "AUTH-02"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/AUTH-04_UpdateTokenForcesProfile",
+      "planGroups": [
+        "AUTH-04"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/AUTH-05_RejectRenewedOtherIdentity",
+      "planGroups": [
+        "AUTH-05"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/AUTH-06_ReauthenticateSameScope",
+      "planGroups": [
+        "AUTH-06"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/AUTH-07_RecoveryWindow",
+      "planGroups": [
+        "AUTH-07"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/AUTH-09_PrivateRoomPolicy",
+      "planGroups": [
+        "AUTH-09"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/bad_json",
+      "planGroups": [
+        "NET-02"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/block_body",
+      "planGroups": [
+        "NET-02"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/block_headers",
+      "planGroups": [
+        "NET-02"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/oversize",
+      "planGroups": [
+        "NET-02"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/NET-02_03_07_StrictResponseAndTimeout/redirect",
+      "planGroups": [
+        "NET-02"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/SCOPE-01_PlatformAndDirectory",
+      "planGroups": [
+        "SCOPE-01"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/SCOPE-06_Revocation",
+      "planGroups": [
+        "SCOPE-06"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/SCOPE-07_OpaqueInputBounds",
+      "planGroups": [
+        "SCOPE-07"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalBoundaries/UPG-04_MigrationSemanticValidation",
+      "planGroups": [
+        "UPG-04"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalCore/AUTH-01_ScopeAndFullGame",
+      "planGroups": [
+        "AUTH-01"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalCore/AUTH-03_RejectWithoutSessions",
+      "planGroups": [
+        "AUTH-03"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalCore/AUTH-04_RefreshWithoutGetCode",
+      "planGroups": [
+        "AUTH-04"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalCore/NET-01_RetryStableIdentity",
+      "planGroups": [
+        "NET-01"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalCore/SCOPE-04_NoAddressOverride",
+      "planGroups": [
+        "SCOPE-04"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalCore/SCOPE-05_OldVersionNoMutation",
+      "planGroups": [
+        "SCOPE-05"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalCore/SIG-02_DirectorySignatureIsolation",
+      "planGroups": [
+        "SIG-02"
+      ],
+      "coverage": "implemented scenario only; see the test assertions for exact boundaries"
+    },
+    {
+      "goTest": "TestExternalCallbacks",
+      "planGroups": [
+        "EVT-02"
+      ],
+      "coverage": "lost response after commit, durable report retry"
+    },
+    {
+      "goTest": "TestExternalUpgrade",
+      "planGroups": [
+        "UPG-01"
+      ],
+      "coverage": "maintenance, epoch invalidation and empty room after resume"
+    },
+    {
+      "goTest": "TestExternalRestart/PlatformSameRelease",
+      "planGroups": [
+        "AUTH-07",
+        "SCOPE-06",
+        "EVT-03",
+        "SIG-06"
+      ],
+      "coverage": "Same release process crash/restart only; persisted session/current ticket recovery, application registration, nonce, operation receipt and pending outbox."
+    },
+    {
+      "goTest": "TestExternalRestart/MockReceiptsAndEffects",
+      "planGroups": [
+        "AUTH-04",
+        "EVT-04",
+        "SIG-06"
+      ],
+      "coverage": "Mock crash/restart only; code/token/nonce, exchange receipt and committed callback effect survive."
+    },
+    {
+      "goTest": "TestExternalAuthRaces/AUTH-08_ConcurrentRefresh",
+      "planGroups": [
+        "AUTH-08"
+      ],
+      "coverage": "Two refreshes pause after reading the same old ticket/version; exactly one commits, the loser conflicts, old-ticket recovery returns the winner without another callback/rotation."
+    },
+    {
+      "goTest": "TestExternalAuthRaces/AUTH-08_DestroyWinsRefresh",
+      "planGroups": [
+        "AUTH-08"
+      ],
+      "coverage": "Destroy commits while refresh profile callback is paused; late refresh conflicts and cannot change or recover the revoked session."
+    },
+    {
+      "goTest": "TestExternalAuthRaces/AUTH-08_MaintenanceEpochWinsLoad",
+      "planGroups": [
+        "AUTH-08"
+      ],
+      "coverage": "Load callback pauses before maintain/resume; the old captured epoch is rejected without a session or authoritative room, while a fresh load succeeds."
+    },
+    {
+      "goTest": "TestExternalAuthRaces/AUTH-08_ApplicationRevisionWinsRefresh",
+      "planGroups": [
+        "AUTH-08"
+      ],
+      "coverage": "Disable/re-enable commits while refresh profile callback is paused; the old app revision is rejected and the revoked row is unchanged, while a fresh load succeeds."
+    },
+    {
+      "goTest": "TestExternalAuthRaces/AUTH-08_LateCredentialFailurePreservesNewSession",
+      "planGroups": [
+        "AUTH-08"
+      ],
+      "coverage": "Wrong-UID reauthentication pauses; a correct reauthentication commits first; the late credential failure cannot mark the newer session needs_auth."
+    },
+    {
+      "goTest": "TestExternalRoomControls/AbsentAndIdempotency",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "application room close/info, lifecycle fencing, stable receipts and fault recovery; see assertions"
+    },
+    {
+      "goTest": "TestExternalRoomControls/Protocol",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "application room close/info, lifecycle fencing, stable receipts and fault recovery; see assertions"
+    },
+    {
+      "goTest": "TestExternalRoomControls/CancelAndPreserveResults",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "application room close/info, lifecycle fencing, stable receipts and fault recovery; see assertions"
+    },
+    {
+      "goTest": "TestExternalRoomControls/CloseWinsLoad",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "application room close/info, lifecycle fencing, stable receipts and fault recovery; see assertions"
+    },
+    {
+      "goTest": "TestExternalRoomControls/CloseWinsRefresh",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "application room close/info, lifecycle fencing, stable receipts and fault recovery; see assertions"
+    },
+    {
+      "goTest": "TestExternalRoomControls/RollbackAndRecovery",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "application room close/info, lifecycle fencing, stable receipts and fault recovery; see assertions"
+    },
+    {
+      "goTest": "TestExternalRoomControls/DisabledAndMaintenance",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "application room close/info, lifecycle fencing, stable receipts and fault recovery; see assertions"
+    },
+    {
+      "goTest": "TestExternalRoomControls/ConcurrentAndNoSubscriptions",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "application room close/info, lifecycle fencing, stable receipts and fault recovery; see assertions"
+    },
+    {
+      "goTest": "TestExternalRoomControlsProcesses/CrossProcessInvalidation",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "two real platform processes sharing MySQL; deterministic in-flight C++ Worker barrier"
+    },
+    {
+      "goTest": "TestExternalRoomControlsProcesses/WorkerCannotCommitAfterClose",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "two real platform processes sharing MySQL; deterministic in-flight C++ Worker barrier"
+    },
+    {
+      "goTest": "TestExternalRoomControlsBoundaries/CloseWinsRoomAuthorization",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "room-authorization barrier, ended-instance policy, old ticket and incremental migration boundaries"
+    },
+    {
+      "goTest": "TestExternalRoomControlsBoundaries/PreviousTicketAndReauthentication",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "room-authorization barrier, ended-instance policy, old ticket and incremental migration boundaries"
+    },
+    {
+      "goTest": "TestExternalRoomControlsBoundaries/IncrementalMigration",
+      "planGroups": [
+        "ROOM-CONTROL"
+      ],
+      "coverage": "room-authorization barrier, ended-instance policy, old ticket and incremental migration boundaries"
+    }
+  ]
+}

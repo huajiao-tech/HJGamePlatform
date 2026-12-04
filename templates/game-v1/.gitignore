@@ -1,0 +1,8 @@
+.hjgame/
+library/
+temp/
+build/
+dist/
+profiles/
+node_modules/
+__pycache__/

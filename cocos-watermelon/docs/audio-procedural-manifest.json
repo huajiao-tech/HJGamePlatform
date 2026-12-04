@@ -1,0 +1,70 @@
+{
+  "generator": "scripts/generate-audio.py",
+  "source": "original synthesis from notes and envelopes without samples",
+  "assets": [
+    {
+      "file": "bgm.wav",
+      "sha256": "1830c3a3256c892a183e1238db74629f9c3b837dee1ddbbe34cf5532bd07b45c",
+      "sampleRate": 22050,
+      "duration": 34.285714285714285,
+      "peak": 0.38,
+      "rms": 0.05048914468660563
+    },
+    {
+      "file": "button.wav",
+      "sha256": "31f3d9efdacdc9f34ff72a9c4bc601b0323e9d4d2e0303fdca1ff6e95b1eff91",
+      "sampleRate": 22050,
+      "duration": 0.07501133786848073,
+      "peak": 0.55,
+      "rms": 0.13705260406566458
+    },
+    {
+      "file": "drop.wav",
+      "sha256": "063f829b1d026cf82c349472ed43e296d013e28ff6932639c281dc4335c63cc2",
+      "sampleRate": 22050,
+      "duration": 0.12,
+      "peak": 0.55,
+      "rms": 0.140366016332952
+    },
+    {
+      "file": "merge.wav",
+      "sha256": "c4468363a635112e8e357e353d99de2a11fb50920107b57221036e8f29e7dcef",
+      "sampleRate": 22050,
+      "duration": 0.18,
+      "peak": 0.55,
+      "rms": 0.13761391656793784
+    },
+    {
+      "file": "hammer.wav",
+      "sha256": "52572de8d37a52d4d925cfc5f86541dbe744a4bb08db9a5708cf6aed71428306",
+      "sampleRate": 22050,
+      "duration": 0.24,
+      "peak": 0.55,
+      "rms": 0.09249857671218506
+    },
+    {
+      "file": "shake.wav",
+      "sha256": "dd9e520225f7084f31ca1b12454cb11c26b97feeae97d3cc9f1188d40ddcb5d7",
+      "sampleRate": 22050,
+      "duration": 0.4,
+      "peak": 0.55,
+      "rms": 0.1028779394263769
+    },
+    {
+      "file": "win.wav",
+      "sha256": "1b34795fc53cd0b7b0f69d6f019d327aedbd7b745055075b1cc49b136368d20d",
+      "sampleRate": 22050,
+      "duration": 0.9,
+      "peak": 0.55,
+      "rms": 0.14244664377617441
+    },
+    {
+      "file": "finish.wav",
+      "sha256": "ac26532fd53d7867e2efc0365c9db3c99a43af673a3b9811538c3966051ad5c4",
+      "sampleRate": 22050,
+      "duration": 0.8499773242630385,
+      "peak": 0.55,
+      "rms": 0.14030831915102324
+    }
+  ]
+}

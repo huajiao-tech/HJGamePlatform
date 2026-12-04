@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "dev.billiards.sdkhost",
+    "vendor": "local",
+    "versionCode": 2000000,
+    "versionName": "2.0.0",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

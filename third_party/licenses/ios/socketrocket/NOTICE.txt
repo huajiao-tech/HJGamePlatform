@@ -1,0 +1,16 @@
+SocketRocket in iOS Core
+========================
+
+Copyright 2012 Square Inc.
+Portions Copyright (c) 2016-present, Facebook, Inc.
+All rights reserved.
+
+LICENSE reproduces the BSD terms supplied by Cocos for the SocketRocket
+sources pinned in ios/sdk/Dynamic/engine-inputs.json.
+LICENSES/LicenseRef-SocketRocket-Patent-Grant.txt reproduces the original
+upstream PATENTS text referenced by the source headers. The patent grant
+defines the software it covers.
+
+https://github.com/cocos/cocos-engine-external/blob/c16ca649a9ab3c40543e989609c34d7bcecf8b7e/sources/SocketRocket/SRWebSocket.m
+https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/licenses/LICENSE_SocketRocket.txt
+https://github.com/facebookincubator/SocketRocket/blob/6fdc5fd0db5c49b1ed050d4033ee6a6ee2ec4d39/PATENTS

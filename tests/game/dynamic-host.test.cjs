@@ -1,0 +1,64 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const root = path.resolve(__dirname, '../..');
+const ts = require(path.join(root, 'work/tools/CocosCreator.app/Contents/Resources/resources/3d/engine/node_modules/typescript'));
+const code = ts.transpileModule(fs.readFileSync(path.join(root, 'game/assets/scripts/DynamicGameHost.ts'), 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+const calls = [], events = [], exportsValue = {};
+let handler, ready = 0, released = 0, detached = 0;
+const options = { endpoint: 'wss://example.invalid/ws', token: 'fixture-only', soundEnabled: true };
+const sys = { os: 'Android' };
+const context = { exports: exportsValue, require() { return { sys, native: { reflection: {
+    callStaticMethod(owner, method, signature, ...args) { calls.push({ owner, method, signature, args }); return method === 'soundAllowed' ? true : 1; },
+} } }; } };
+vm.runInNewContext(code, context);
+assert.equal(exportsValue.hasDynamicGameHost(), false);
+assert.throws(() => exportsValue.bindDynamicGame(() => {}), /Invalid/);
+context.cocosGameRuntime = { context: () => ({ platform: options }),
+    attach(value) { handler = value; return () => detached++; }, ready() { ready++; }, released() { released++; }, event(value) { events.push(JSON.parse(JSON.stringify(value))); } };
+const seen = [];
+const finish = exportsValue.bindDynamicGame(event => seen.push(event.type));
+assert.equal(calls.length, 0, 'dynamic binding requires no game Native bridge');
+assert.throws(() => exportsValue.bindDynamicGame(() => {}), /Invalid/);
+assert.equal(exportsValue.callDynamicHost('networkConfiguration', ''), JSON.stringify(options));
+options.network={hostContract:2,token:'initial-before-download'};
+assert.equal(exportsValue.callDynamicHost('networkConfiguration',''),'','V2 waits for the ready coordinator load and current ticket');
+delete options.network;
+assert.equal(exportsValue.callDynamicHost('soundAllowed', ''), undefined, 'audio belongs to the game Cocos AudioSource');
+exportsValue.callDynamicHost('sceneReady', ''); assert.equal(ready, 1);
+handler({ type: 'pause' });
+handler({ type: 'resume' });
+handler({ type: 'platform', event: 'set-audio', payload: { enabled: false } });
+handler({ type: 'setAudio', enabled: true });
+assert.equal(calls.length, 0, 'lifecycle and audio policy must not call game Native sound APIs');
+exportsValue.callDynamicHost('networkChanged', '', '{"state":"connected"}');
+assert.deepEqual(events.pop(), { type: 'network', payload: { state: 'connected' } });
+exportsValue.callDynamicHost('left', '', '{"requestId":"leave-1","acknowledged":false,"code":"not_ready"}');
+assert.deepEqual(events.pop(), { type: 'left', payload: { requestId: 'leave-1', acknowledged: false, code: 'not_ready' } });
+for (const invalid of ['null', '[]', 'invalid']) exportsValue.callDynamicHost('networkChanged', '', invalid);
+assert.equal(events.length, 0);
+// Project player state in the Bundle, including a participant removed from seats.
+options.network = { expectedUserId: 'spectator' };
+exportsValue.callDynamicHost('networkChanged', '', JSON.stringify({ type: 'state', room: { seats: ['first'], ready: [true], departed: [false], phase: 'playing', matchId: 'round' } }));
+assert(events.some(x => x.type === 'player-state' && x.payload.uid === 'first' && x.payload.state === 'mg_common_player_in' && x.payload.value.isIn));
+events.length = 0;
+exportsValue.callDynamicHost('networkChanged', '', JSON.stringify({ type: 'state', room: { seats: [], ready: [], departed: [], phase: 'waiting' } }));
+assert(events.some(x => x.type === 'player-state' && x.payload.uid === 'first' && x.payload.state === 'mg_common_player_in' && !x.payload.value.isIn));
+events.length = 0;
+handler({ type: 'destroy' }); assert.equal(calls.length, 0); assert.equal(released, 0, 'destroy request is not cleanup acknowledgement');
+finish(); finish(); assert.equal(detached, 1); assert.equal(released, 1); assert.equal(calls.length, 0);
+exportsValue.callDynamicHost('sceneReady', ''); assert.equal(ready, 1);
+const lastCount = seen.length; handler({ type: 'resume' }); assert.equal(seen.length, lastCount, 'late callbacks cannot reactivate audio');
+sys.os = 'iOS';
+context.billiardsHost = (method, ...args) => { calls.push({ method, args }); return true; };
+const iosEvents = [];
+const finishIOS = exportsValue.bindDynamicGame(event => iosEvents.push(event));
+handler({ type: 'platform', event: 'exit' });
+assert.equal(iosEvents[0].event, 'exit');
+assert.equal(calls.length, 0, 'host exit is handled by the game Cocos session');
+finishIOS(); assert.equal(calls.length, 0);
+const legacySocket = () => {};
+assert.equal(exportsValue.gameSocketFactory(legacySocket), undefined);
+delete context.cocosGameRuntime;
+assert.equal(exportsValue.gameSocketFactory(legacySocket), legacySocket);
+console.log('PASS dynamic host lifecycle, explicit scene cleanup, audio fencing, platform events and immutable options');

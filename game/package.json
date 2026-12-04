@@ -1,0 +1,18 @@
+{
+  "name": "billiards-sdk-game",
+  "uuid": "bf26af78-6e47-48cb-a251-7cfe3fe749d5",
+  "version": "0.1.0",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "doctor": "./hjgame doctor",
+    "dev:host": "./hjgame dev --app demo",
+    "build:packages": "./hjgame build",
+    "release:test": "./hjgame release --env test"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

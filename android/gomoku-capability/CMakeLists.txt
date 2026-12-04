@@ -1,0 +1,6 @@
+add_library(hjgame_cap_gomoku SHARED src/main/cpp/Bindings.cpp)
+target_include_directories(hjgame_cap_gomoku PRIVATE ${HJ_ROOT}/android/cocos-core/src/main/cpp $<TARGET_PROPERTY:cocos_engine,INCLUDE_DIRECTORIES>)
+target_compile_definitions(hjgame_cap_gomoku PRIVATE $<TARGET_PROPERTY:cocos_engine,COMPILE_DEFINITIONS>)
+target_compile_options(hjgame_cap_gomoku PRIVATE -fvisibility=hidden)
+target_link_options(hjgame_cap_gomoku PRIVATE -Wl,--no-undefined)
+target_link_libraries(hjgame_cap_gomoku PRIVATE hjgame_core)

@@ -1,0 +1,15 @@
+{
+  "__version__": "1.0.12",
+  "modules": {
+    "configs": {
+      "publicWeb": {
+        "name": "Web without Spine",
+        "cache": {
+          "spine": { "_value": false, "_option": "spine-3.8" },
+          "spine-3.8": { "_value": false },
+          "spine-4.2": { "_value": false }
+        }
+      }
+    }
+  }
+}

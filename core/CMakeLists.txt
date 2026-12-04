@@ -1,0 +1,12 @@
+include("${CMAKE_CURRENT_LIST_DIR}/cmake/VerifySimulation.cmake")
+find_package(Threads REQUIRED)
+add_library(billiards_core STATIC src/table.cpp src/c_api.cpp src/practice.cpp src/pose_physics.cpp src/eight_ball.cpp src/match.cpp src/prediction.cpp)
+target_link_libraries(billiards_core PUBLIC Threads::Threads)
+target_include_directories(billiards_core PUBLIC include)
+set_target_properties(billiards_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_compile_options(billiards_core PRIVATE
+  $<$<CXX_COMPILER_ID:Clang,AppleClang,GNU>:-Wall;-Wextra;-Wpedantic;-Werror;-fno-fast-math;-ffp-contract=off>)
+add_executable(billiards_layout tools/layout.cpp)
+target_link_libraries(billiards_layout PRIVATE billiards_core)
+add_executable(billiards_replay tools/replay.cpp)
+target_link_libraries(billiards_replay PRIVATE billiards_core)

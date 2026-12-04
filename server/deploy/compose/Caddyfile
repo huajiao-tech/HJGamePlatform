@@ -1,0 +1,11 @@
+{$GAME_DOMAIN} {
+	@health path /healthz /readyz /poolz /v2/healthz /v2/readyz /v2/poolz
+	@watermelon path /watermelon/v2/ws
+
+	route {
+		respond @health 404
+		rewrite @watermelon /v2/ws
+		reverse_proxy /v2/* {$PLATFORM_UPSTREAM:platform:8788}
+		respond 404
+	}
+}

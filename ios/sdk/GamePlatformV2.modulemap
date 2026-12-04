@@ -1,0 +1,4 @@
+framework module GamePlatformV2 {
+  header "GamePlatformV2.h"
+  export *
+}

@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""Repository-local HJGame CLI. Uses only Python's standard library and existing tools."""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'scripts'))
+# Error definitions/checks require no Creator, external packages or runtime tooling.
+if len(sys.argv) > 1 and sys.argv[1] == 'errors':
+    from hjgame.errors import main
+    arguments = sys.argv[2:]
+else:
+    from hjgame.cli import main
+    arguments = None
+
+if __name__ == '__main__':
+    raise SystemExit(main(arguments))

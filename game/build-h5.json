@@ -1,0 +1,10 @@
+{
+  "name": "BilliardsH5Preview",
+  "platform": "web-mobile",
+  "debug": false,
+  "buildPath": "project://build",
+  "outputName": "h5-preview",
+  "startScene": "df64c90a-6f72-4c21-b138-2bc5da86e930",
+  "scenes": [{ "url": "db://assets/scenes/EmbeddingProbe.scene", "uuid": "df64c90a-6f72-4c21-b138-2bc5da86e930" }],
+  "packages": { "web-mobile": { "orientation": "portrait" } }
+}

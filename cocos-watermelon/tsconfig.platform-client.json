@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.core.json",
+  "compilerOptions": { "outDir": "temp/platform-client" },
+  "include": ["assets/scripts/network/NetworkSession.ts", "assets/scripts/platform/PlatformHost.ts"]
+}

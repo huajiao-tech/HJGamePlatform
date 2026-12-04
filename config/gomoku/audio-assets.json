@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "key": "SFX001",
+      "path": "sound/SFX001",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "interface",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.1350113378684807,
+      "sha256": "acff93d7c745bb15f8704bc502777b6cd95922869b823e187184d358a48c27a6"
+    },
+    {
+      "key": "SFX002",
+      "path": "sound/SFX002",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "stone commit",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.16,
+      "sha256": "002663d05779ccb4a9377b7a28b5ef5777424db370c93ed70ffcaac7e41b2d86"
+    },
+    {
+      "key": "SFX003",
+      "path": "sound/SFX003",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "intro",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.71,
+      "sha256": "ec24f2f98f6ccc15bfd3e6beabdf92840c72d48c1b0b9fbfc26de45bda36a412"
+    },
+    {
+      "key": "SFX004",
+      "path": "sound/SFX004",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "last countdown seconds",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.08299319727891157,
+      "sha256": "36965aacbd6b39dc17727085d9608c377bc667ba2b18868337529637a1084702"
+    },
+    {
+      "key": "SFX005",
+      "path": "sound/SFX005",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "five connected",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.69,
+      "sha256": "535bc7cf1c12db01373702b6589fa6240cfb2a7c7a7be6bb25b7a80ce47ee343"
+    },
+    {
+      "key": "SFX006",
+      "path": "sound/SFX006",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "MVP phase",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 2.12,
+      "sha256": "cd0e7856065588edbcdbe379add1153b0a4e5c6811f866ae9ff8bea8cd8b1cb2"
+    },
+    {
+      "key": "SFX007",
+      "path": "sound/SFX007",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "local defeat result",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 1.09,
+      "sha256": "12ba6735feb058335e1297c686d366a449e34e7a446ff6a9e5d66f47249c9411"
+    },
+    {
+      "key": "SFX008",
+      "path": "sound/SFX008",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "local victory result",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 1.01,
+      "sha256": "5470e5296a4ffa200244191625894edc7079201b797c3ebc7d9871dc651b3f3d"
+    },
+    {
+      "key": "SFX009",
+      "path": "sound/SFX009",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "draw result",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 1.07,
+      "sha256": "de6bc18a9a014cc68f150061416f6dc2623d83931a9a8c94ed00ad14de577cfe"
+    },
+    {
+      "key": "SFX010",
+      "path": "sound/SFX010",
+      "source": "scripts/generate-gomoku-assets.py",
+      "origin": "original-synthesis",
+      "trigger": "selection",
+      "sampleRate": 44100,
+      "channels": 1,
+      "durationSeconds": 0.06,
+      "sha256": "715a54a7ca1fd7c7dfd028d494ea9d920e986eff3787b40ec39b648958a52a49"
+    }
+  ]
+}

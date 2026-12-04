@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "go": "1.26.2",
+  "node": "20.20.2",
+  "typescript": "5.9.3",
+  "coreSource": "../cocos-watermelon/assets/scripts/core/",
+  "platform": "linux/amd64",
+  "mysqlLocalObserved": "8.0.46",
+  "assetExporter": "@napi-rs/canvas 0.1.80 (development only)"
+}

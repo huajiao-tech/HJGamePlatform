@@ -1,0 +1,10 @@
+{
+  "mg_id": "20000002",
+  "name": "五子棋",
+  "game_key": "gomoku",
+  "module": "gomoku",
+  "content_game_id": "gomoku",
+  "platforms": ["android"],
+  "capabilities": [],
+  "enabled": true
+}
