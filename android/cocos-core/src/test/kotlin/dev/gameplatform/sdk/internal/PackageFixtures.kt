@@ -23,7 +23,7 @@ internal object PackageFixtures {
     fun sha(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
     fun manifest(files: Map<String, ByteArray> = bundle): String {
         val rows = files.map { (name, bytes) -> """{"path":${quote(name)},"size":${bytes.size},"sha256":"${sha(bytes)}"}""" }.joinToString(",")
-        return """{"schemaVersion":3,"gameId":"billiards","version":"1.0.5","platform":"android","engineBuildId":"engine-1","runtimeApiVersion":1,"bundleName":"billiards","entryScene":"Table","requiredCapabilities":[{"id":"cocos.lifecycle","apiVersion":1}],"files":[$rows]}"""
+        return """{"schemaVersion":4,"gameId":"billiards","version":"1.0.5","platform":"android","runtimeApiVersion":1,"bundleName":"billiards","entryScene":"Table","files":[$rows]}"""
     }
     private fun quote(value: String): String = "\"" + value.flatMap { c -> when (c) {
         '\\' -> "\\\\"; '"' -> "\\\""; else -> if (c < ' ') "\\u%04x".format(c.code) else c.toString()

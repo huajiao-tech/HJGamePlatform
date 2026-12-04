@@ -281,7 +281,7 @@ def main():
             package.setdefault('copyrightText','NOASSERTION')
     (output/'sbom.spdx.json').write_text(json.dumps(sbom,indent=2)+'\n')
     manifest={'sourceCommit':commit,'trackedSourceDirty':False,'engineBuildId':identity,'platform':args.platform,'variant':args.variant,
-              'sdkVersion':read_public(ROOT),'supportedPackageSchemas':[3,4],
+              'sdkVersion':read_public(ROOT),'supportedPackageSchemas':[4],
               'platformConfiguration':None,
               'runtimeCompatibility':packages.runtime.proof(ROOT,commit,project,args.platform),
               'nativeContracts':{'game.billiards.core':native,

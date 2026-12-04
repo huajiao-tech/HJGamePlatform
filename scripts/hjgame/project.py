@@ -64,7 +64,7 @@ def load(filename):
         if not isinstance(definition['version'], str) or not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', definition['version']):
             raise ValueError('Game version must be an explicit SemVer')
         if parse_sdk_version(definition['minSdkVersion']) < (0, 4, 1):
-            raise ValueError('Independent Bundle requires minSdkVersion >= 0.4.1; use a pinned legacy profile for 0.3.5')
+            raise ValueError('Independent Bundle requires minSdkVersion >= 0.4.1')
         scene = relative_file(filename.parent, definition['entryScene'])
         if not definition['entryScene'].startswith('assets/') or scene.suffix != '.scene' or (not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}', scene.stem) or scene.stem in ('.','..')):
             raise ValueError('Entry scene must be a named .scene inside assets/')
@@ -89,8 +89,8 @@ def load(filename):
     if not isinstance(definition['runtimeSourceCommit'], str) or not re.fullmatch('[a-f0-9]{40}', definition['runtimeSourceCommit']):
         raise ValueError('Pin an exact published Runtime source commit')
     if 'minSdkVersion' in definition: parse_sdk_version(definition['minSdkVersion'])
-    if definition.get('packageFormat', 'legacy') not in ('legacy', 'sdk-versioned'):
-        raise ValueError('Unknown resource package format')
+    if definition.get('packageFormat', 'sdk-versioned') != 'sdk-versioned':
+        raise ValueError('Game resources require sdk-versioned packaging (schema 4)')
     targets = definition.get('targets', {})
     if not isinstance(targets, dict) or set(targets) - {'android', 'ios', 'harmony'}:
         raise ValueError('Unknown resource target')
@@ -133,13 +133,13 @@ def for_platform(definition, platform):
 
 def initialize(directory, identity, runtime_commit=None, minimum=None):
     game_id(identity)
-    independent = minimum is not None and parse_sdk_version(minimum) >= (0, 4, 1)
-    if minimum is not None and not independent and minimum != '0.3.5':
-        raise ValueError('Choose the supported historical floor 0.3.5 or a new SDK >= 0.4.1')
+    independent = minimum is not None
+    if independent and parse_sdk_version(minimum) < (0, 4, 1):
+        raise ValueError('The --min-sdk-version option requires a version >= 0.4.1')
     if independent and runtime_commit is not None:
         raise ValueError('Independent Bundle initialization does not take --runtime')
     if not independent and (not isinstance(runtime_commit, str) or not re.fullmatch('[a-f0-9]{40}', runtime_commit)):
-        raise ValueError('The 0.3.5 legacy profile requires an exact published Runtime commit; choose --min-sdk-version explicitly')
+        raise ValueError('Provide an exact published Runtime commit with --runtime, or choose --min-sdk-version >= 0.4.1')
     directory = Path(directory)
     if directory.exists(): raise ValueError('Refusing to overwrite an existing game project')
     directory.parent.mkdir(parents=True, exist_ok=True)
@@ -147,13 +147,12 @@ def initialize(directory, identity, runtime_commit=None, minimum=None):
     template = ROOT / 'templates/game-v1'
     shutil.copytree(template, directory, dirs_exist_ok=True)
     (directory / 'hjgame').chmod(0o755)
-    definition = dict(schemaVersion=1, templateVersion=1, gameId=identity, version='0.1.0',
-                      entryScene='assets/scenes/Main.scene', minSdkVersion='0.4.1', packageFormat='legacy',
-                      runtimeSourceCommit=runtime_commit)
     if independent:
         definition = dict(gameId=identity, version='0.1.0', entryScene='assets/scenes/Main.scene', minSdkVersion=minimum)
-    elif minimum == '0.3.5':
-        definition.pop('minSdkVersion')
+    else:
+        definition = dict(schemaVersion=1, templateVersion=1, gameId=identity, version='0.1.0',
+                          entryScene='assets/scenes/Main.scene', minSdkVersion='0.4.1', packageFormat='sdk-versioned',
+                          runtimeSourceCommit=runtime_commit)
     config = directory / 'game.config.json'
     config.write_text(json.dumps(definition, ensure_ascii=False, indent=2) + '\n')
     package = dict(name=identity, version='0.1.0', private=True, uuid=str(uuid.uuid4()), creator={'version': '3.8.8'},

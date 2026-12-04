@@ -99,23 +99,16 @@ export class PlatformContent {
     if (await this.digestFile(archive, resource.size) !== resource.sha256) throw new GPFailure(2013, 'resource_hash_mismatch');
     const entries = inspectContentZip(this.read(archive, MAX_ARCHIVE));
     const manifest = JSON.parse(decode(this.read(folder + '/manifest.json', 512 * 1024))) as GPContentManifest;
-    if (!manifest || (manifest.schemaVersion !== 3 && manifest.schemaVersion !== 4) || ((manifest.schemaVersion === 3 || Object.keys(manifest).indexOf('platform') >= 0) && manifest.platform !== 'harmony') || manifest.gameId !== gameId ||
+    if (!manifest || manifest.schemaVersion !== 4 || (Object.keys(manifest).indexOf('platform') >= 0 && manifest.platform !== 'harmony') || manifest.gameId !== gameId ||
       manifest.bundleName !== gameId || !Number.isSafeInteger(manifest.runtimeApiVersion) || manifest.runtimeApiVersion < 1 ||
-      (manifest.schemaVersion === 3 && (typeof manifest.engineBuildId !== 'string' || manifest.engineBuildId.length === 0 || manifest.engineBuildId.length > 256)) ||
       typeof manifest.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(manifest.version) ||
       typeof manifest.entryScene !== 'string' || !/^[A-Za-z0-9_.-]{1,128}$/.test(manifest.entryScene) ||
       !Array.isArray(manifest.files) || manifest.files.length + 1 !== entries.length) throw new GPFailure(2013, 'resource_manifest_mismatch');
-    if (manifest.schemaVersion === 4) {
-      const fields = ['schemaVersion', 'gameId', 'version', 'platform', 'runtimeApiVersion', 'bundleName', 'entryScene', 'files', 'minSdkVersion'];
-      if (Object.keys(manifest).some((key: string): boolean => fields.indexOf(key) < 0))
-        throw new GPFailure(2013, 'resource_manifest_fields_invalid');
-    }
-    // Absence is a legacy compatibility case; an explicitly invalid field is not.
+    const fields = ['schemaVersion', 'gameId', 'version', 'platform', 'runtimeApiVersion', 'bundleName', 'entryScene', 'files', 'minSdkVersion'];
+    if (Object.keys(manifest).some((key: string): boolean => fields.indexOf(key) < 0))
+      throw new GPFailure(2013, 'resource_manifest_fields_invalid');
     if (Object.keys(manifest).indexOf('minSdkVersion') >= 0 && !validSdkVersion(manifest.minSdkVersion!))
       throw new GPFailure(2013, 'resource_min_sdk_invalid');
-    if (manifest.requiredCapabilities !== undefined && (!Array.isArray(manifest.requiredCapabilities) || manifest.requiredCapabilities.some((cap): boolean =>
-      !cap || typeof cap.id !== 'string' || !Number.isSafeInteger(cap.apiVersion) || cap.apiVersion < 1)))
-      throw new GPFailure(2013, 'resource_capabilities_invalid');
     const names = new Set<string>();
     for (const item of manifest.files) {
       this.check();

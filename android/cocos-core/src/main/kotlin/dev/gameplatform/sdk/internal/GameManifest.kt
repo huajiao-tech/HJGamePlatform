@@ -7,13 +7,12 @@ internal data class GameManifest(
     val gameId: String,
     val version: String,
     val platform: String?,
-    val engineBuildId: String,
     val runtimeApiVersion: Int,
     val bundle: String,
     val scene: String,
     val files: Map<String, FileSpec>,
     val minSdkVersion: String? = null,
-    val schemaVersion: Int = 3,
+    val schemaVersion: Int = 4,
 ) {
     data class FileSpec(val path: String, val size: Long, val sha256: String)
 
@@ -43,10 +42,9 @@ internal data class GameManifest(
 
         fun parse(bytes: ByteArray): GameManifest {
             val root = ContentJson.read(bytes, SdkError.Code.PACKAGE_FORMAT, MAX_FILE_BYTES.toInt())
-            val schema = root.integer("schemaVersion", 3, 4).toInt()
+            val schema = root.integer("schemaVersion", 4, 4).toInt()
             val common = setOf("schemaVersion", "gameId", "version", "runtimeApiVersion", "bundleName", "entryScene", "files")
-            root.exact(if (schema == 3) common + setOf("platform", "engineBuildId") else common,
-                if (schema == 3) setOf("requiredCapabilities", "minSdkVersion") else setOf("platform", "minSdkVersion"))
+            root.exact(common, setOf("platform", "minSdkVersion"))
             val minimum = if ("minSdkVersion" in root.names) root.string("minSdkVersion").also {
                 root.check(SdkVersion.valid(it), "Invalid minSdkVersion")
             } else null
@@ -56,9 +54,6 @@ internal data class GameManifest(
             val platform = if ("platform" in root.names) root.string("platform").also {
                 root.check(it in setOf("android", "ios", "harmony"), "Invalid package platform")
             } else null
-            val engine = if (schema == 3) root.string("engineBuildId").also {
-                root.check(it.isNotBlank() && it.length <= 256, "Invalid engineBuildId")
-            } else ""
             val runtime = root.integer("runtimeApiVersion", maximum = Int.MAX_VALUE.toLong()).toInt()
             val bundle = CatalogModels.identifier(root, "bundleName")
             val scene = CatalogModels.identifier(root, "entryScene")
@@ -88,7 +83,7 @@ internal data class GameManifest(
                     parent = parent.substringBeforeLast('/', "")
                 }
             }
-            return GameManifest(game, version, platform, engine, runtime, bundle, scene, Collections.unmodifiableMap(files), minimum, schema)
+            return GameManifest(game, version, platform, runtime, bundle, scene, Collections.unmodifiableMap(files), minimum, schema)
         }
     }
 }

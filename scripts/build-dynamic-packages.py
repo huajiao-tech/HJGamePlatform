@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Package a platform ZIP from a clean Cocos export and its matching SDK manifest."""
 import argparse
-import catalog_signing
 import base64
 import hashlib
 import importlib.util
+import io
 import json
 import re
 import stat
@@ -13,6 +13,9 @@ import tempfile
 import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
+
+import catalog_signing
+from hjgame.bundle import package_mode, require_schema4_sdk
 
 ROOT = Path(__file__).resolve().parent.parent
 export_spec = importlib.util.spec_from_file_location('dynamic_export', ROOT / 'scripts/export-dynamic-cocos.py')
@@ -47,13 +50,15 @@ def package(project, version, output, include_smoke=False, sdk_manifest=None):
     platform, variant = source['platform'], source['variant']
     exporter.validate_export(project, platform, include_smoke)
     target = runtime.verify_target(ROOT, sdk_manifest, commit, project, platform, variant)
+    minimum = '0.4.1'
+    require_schema4_sdk(target, minimum)
     engine = target['engineBuildId']
     records = []
     output.mkdir(parents=True, exist_ok=True)
     for game, scene in [('billiards', 'EmbeddingProbe')] + ([('core-smoke', 'Smoke')] if include_smoke else []):
         bundle = project / 'build' / platform / 'data/assets' / game
         config = json.loads((bundle / 'cc.config.json').read_text())
-        if config.get('name') != game or config.get('deps'):
+        if config.get('name') != game or config.get('deps') or not (bundle / 'index.js').is_file():
             raise ValueError('Game Bundle must be independently loadable')
         entries = []
         for path in sorted(bundle.rglob('*')):
@@ -65,13 +70,9 @@ def package(project, version, output, include_smoke=False, sdk_manifest=None):
                 raise ValueError(f'Native/Wasm content is forbidden: {relative}')
             if len(data) > MAX_FILE: raise ValueError('Oversized Bundle file')
             entries.append(('bundle/' + relative.as_posix(), data))
-        capabilities = [{'id': 'cocos.lifecycle', 'apiVersion': 1}, {'id': 'cocos.audio', 'apiVersion': 1}]
-        if game == 'billiards': capabilities.append({'id': 'game.billiards.core', 'apiVersion': 1})
-        if platform == 'android': capabilities = []
-        manifest = dict(schemaVersion=3, gameId=game, version=version, platform=platform, engineBuildId=engine,
-                        runtimeApiVersion=1, bundleName=game, entryScene=scene, requiredCapabilities=capabilities,
+        manifest = dict(schemaVersion=4, gameId=game, version=version, minSdkVersion=minimum,
+                        runtimeApiVersion=1, bundleName=game, entryScene=scene,
                         files=[dict(path=name, size=len(data), sha256=digest(data)) for name, data in entries])
-        if platform == 'android': manifest.pop('requiredCapabilities')
         manifest_bytes = encoded(manifest)
         if len(manifest_bytes) > 512 * 1024 or len(entries) + 1 > 1024 or sum(len(data) for _, data in entries) + len(manifest_bytes) > MAX_ARCHIVE:
             raise ValueError('Package exceeds the client safety limits')
@@ -89,7 +90,8 @@ def package(project, version, output, include_smoke=False, sdk_manifest=None):
             if destination.exists() and destination.read_bytes() != raw: raise ValueError('Immutable package collision')
             if not destination.exists(): temporary.rename(destination)
         records.append(dict(gameId=game, version=version, entryBundle=game, entryScene=scene,
-                            requiredCapabilities=capabilities, sourceCommit=commit, gameSourceCommit=commit,
+                            requiredCapabilities=[], packageFormat='sdk-versioned', minSdkVersion=minimum,
+                            sourceCommit=commit, gameSourceCommit=commit,
                             runtimeSourceCommit=target['sourceCommit'], runtimeCompatibilitySha256=runtime.sha256(runtime.encoded(target['runtimeCompatibility'])),
                             platform=platform, variant=variant,
                             engineBuildId=engine, archiveSize=len(raw), archiveSha256=sha, package=str(destination)))
@@ -123,10 +125,16 @@ def catalog(records_path, revision, key_id, private_key, output, channel=None):
             raise ValueError('Immutable HTTPS URL without credentials is required')
         raw = Path(item['package']).read_bytes()
         if len(raw) != item['archiveSize'] or digest(raw) != item['archiveSha256']: raise ValueError('Package changed after registration')
-        with zipfile.ZipFile(Path(item['package'])) as archive:
+        package_mode(item)
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             manifest = json.loads(archive.read('manifest.json'))
-            for key in ['gameId', 'version', 'platform', 'engineBuildId', 'entryScene', 'requiredCapabilities']:
-                if manifest.get(key, []) != item[key]: raise ValueError('Package record differs from manifest')
+            fields = {'schemaVersion', 'gameId', 'version', 'runtimeApiVersion', 'bundleName', 'entryScene', 'minSdkVersion', 'files'}
+            if (not isinstance(manifest, dict) or type(manifest.get('schemaVersion')) is not int or manifest['schemaVersion'] != 4 or
+                    set(manifest) - {'platform'} != fields or manifest.get('platform', item['platform']) != item['platform']):
+                raise ValueError('Catalog packages require a schema 4 manifest')
+            for field in ('gameId', 'version', 'entryScene', 'minSdkVersion'):
+                if manifest[field] != item[field]: raise ValueError('Package record differs from manifest')
+            if manifest['bundleName'] != item['entryBundle']: raise ValueError('Package record differs from manifest')
         game = games.setdefault(item['gameId'], dict(gameId=item['gameId'], version=item['version'], status='active',
             displayName='桌球' if item['gameId']=='billiards' else '独立资源游戏验证', description='Internal SDK verification only',
             entryBundle=item['entryBundle'], entryScene=item['entryScene'], requiredCapabilities=item['requiredCapabilities'], artifacts={}))

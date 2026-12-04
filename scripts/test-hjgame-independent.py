@@ -64,16 +64,29 @@ class IndependentProfiles(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             cli.parser().parse_args(['usb', 'list', '--device', 'harmony:qa', '--app', 'private-host'])
 
-    def test_035_init_omits_floor_and_full_old_profiles_keep_legacy(self):
-        path = project.initialize(self.root / 'old-game', 'old-game', 'a'*40, minimum='0.3.5')
-        old = project.load(path)
-        self.assertNotIn('minSdkVersion', old)
-        self.assertEqual(bundle.package_mode(old), 'legacy')
-        # Old CLI initialization remains supported, including its original fields.
-        old_cli = project.load(project.initialize(self.root / 'old-cli', 'old-cli', 'a'*40))
-        self.assertEqual(old_cli['minSdkVersion'], '0.4.1')
-        self.assertEqual(bundle.package_mode(old_cli), 'legacy')
-        self.assertFalse(project.is_independent(old_cli))
+    def test_explicit_035_is_retired_but_pinned_initialization_remains(self):
+        retired = self.root / 'retired'
+        error = io.StringIO()
+        with contextlib.redirect_stderr(error):
+            self.assertEqual(cli.main(['init', '--directory', str(retired), '--game-id', 'retired',
+                                       '--runtime', 'a' * 40, '--min-sdk-version', '0.3.5']), 2)
+        self.assertIn('version >= 0.4.1', error.getvalue())
+        self.assertFalse(retired.exists())
+        pinned = project.load(project.initialize(self.root / 'pinned', 'pinned', 'a' * 40))
+        self.assertEqual(pinned['runtimeSourceCommit'], 'a' * 40)
+        self.assertEqual(pinned['minSdkVersion'], '0.4.1')
+        self.assertEqual(bundle.package_mode(pinned), 'sdk-versioned')
+        self.assertFalse(project.is_independent(pinned))
+
+    def test_development_check_reports_both_config_profiles(self):
+        pinned = project.initialize(self.root / 'pinned', 'pinned', 'a' * 40)
+        checker = Path(__file__).with_name('check-game-development.py')
+        result = subprocess.check_output([sys.executable, checker, self.config, pinned], text=True)
+        template, independent_game, pinned_game = json.loads(result)['projects']
+        self.assertEqual(template['minSdkVersion'], '0.4.1')
+        self.assertEqual(independent_game['minSdkVersion'], '0.4.1')
+        self.assertNotIn('runtimeSourceCommit', independent_game)
+        self.assertEqual(pinned_game['runtimeSourceCommit'], 'a' * 40)
 
     def test_invalid_or_ambiguous_configs_never_fall_back(self):
         cases = [dict(self.definition, minSdkVersion=v) for v in ('', None, 0.4, '0.4', '0.4.01', '0.3.5', '0.4.0')]
@@ -85,7 +98,7 @@ class IndependentProfiles(unittest.TestCase):
             with self.subTest(config=value):
                 self.save(value)
                 with self.assertRaises(ValueError): project.load(self.config)
-        with self.assertRaisesRegex(ValueError, 'cannot use legacy'):
+        with self.assertRaisesRegex(ValueError, 'require sdk-versioned'):
             bundle.package_mode(dict(self.definition, packageFormat='legacy'))
 
     def test_dispatch_bypasses_all_sdk_lookups_and_rejects_legacy_overrides(self):
@@ -98,7 +111,7 @@ class IndependentProfiles(unittest.TestCase):
             for p in ('android', 'ios', 'harmony'):
                 self.assertEqual(runtime.build(self.config, p), {'profile':'independent'})
             self.assertEqual(export.call_count, 3)
-            with self.assertRaisesRegex(ValueError, 'cannot use legacy'):
+            with self.assertRaisesRegex(ValueError, 'require sdk-versioned'):
                 runtime.build(self.config, 'android', package_format='legacy')
             with self.assertRaisesRegex(ValueError, 'does not consume --sdk-root'):
                 runtime.build(self.config, 'android', sdk_root=self.root / 'missing-cache')
@@ -199,11 +212,14 @@ class IndependentProfiles(unittest.TestCase):
 
     def test_sdk_independent_capsule_and_game_entry_keep_integrity_without_runtime_sha(self):
         archive = self.root / 'tools.tar.gz'
+        args = ['kit', '--output', str(archive)]
+        self.assertEqual(cli.parser().parse_args(args).profile, 'independent')
+        self.assertEqual(cli.parser().parse_args([*args, '--profile', 'legacy']).profile, 'legacy')
         with patch.object(runtime,'source_identity',return_value={'sourceCommit':'b'*40,'sourceDirty':False}), \
              patch.object(kit.subprocess,'check_output',return_value='hjgame\n'), \
              patch.object(runtime,'git_blob',return_value=b'#!/usr/bin/env python3\n'), \
              patch.object(runtime,'sdk_manifest',side_effect=AssertionError('Independent tools must not inspect SDKs')):
-            record = kit.build(archive,profile='independent')
+            record = kit.build(archive)
         with tarfile.open(archive) as capsule:
             meta = json.loads(capsule.extractfile('.hjgame-toolkit.json').read())
             self.assertEqual(set(meta['files']), {'hjgame'})
@@ -221,7 +237,7 @@ class IndependentProfiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'do not take --runtime'):
             kit.build(self.root/'bad-kit.tar.gz','a'*40,profile='independent')
         with self.assertRaisesRegex(ValueError,'Legacy toolkits require'):
-            kit.build(self.root/'bad-legacy.tar.gz')
+            kit.build(self.root/'bad-legacy.tar.gz', profile='legacy')
 
     def test_records_and_remembered_device_need_no_runtime_sha(self):
         row = dict(self.package(), profile='independent', producerCommit='actual-tools', gameSourceCommit=None, localDevelopment=True)

@@ -21,8 +21,8 @@ final class ContentModelTests: XCTestCase {
     }
     private func file(_ path: String, size: Int64 = 0) -> [String: Any] { ["path": path, "size": size, "sha256": fileHash] }
     private func manifest(_ changes: [String: Any] = [:]) throws -> GameManifest {
-        var object: [String: Any] = ["schemaVersion": 3, "gameId": "probe", "version": "1.0.0", "platform": "ios", "engineBuildId": "test-engine", "runtimeApiVersion": 1,
-                                     "bundleName": "probe", "entryScene": "Main", "requiredCapabilities": [["id": "cocos.lifecycle", "apiVersion": 1]],
+        var object: [String: Any] = ["schemaVersion": 4, "gameId": "probe", "version": "1.0.0", "platform": "ios", "runtimeApiVersion": 1,
+                                     "bundleName": "probe", "entryScene": "Main",
                                      "files": [file("bundle/cc.config.json"), file("bundle/index.js")]]
         object.merge(changes) { _, new in new }
         return try GameManifest(JSONSerialization.data(withJSONObject: object))
@@ -70,7 +70,7 @@ final class ContentModelTests: XCTestCase {
     }
     func testEveryManifestIdentityFieldMustMatch() throws {
         let selection = try selected()
-        try manifest(["engineBuildId": "different-historical-engine", "requiredCapabilities": []]).requireIdentity(selection, runtimeAPI: 1)
+        XCTAssertThrowsError(try manifest(["engineBuildId": "different-historical-engine"]).requireIdentity(selection, runtimeAPI: 1))
         for change: [String: Any] in [["gameId": "other"], ["version": "1.0.1"], ["platform": "android"],
                                       ["bundleName": "other"], ["entryScene": "Other"]] {
             fails(.packageIntegrity) { try manifest(change).requireIdentity(selection, runtimeAPI: 1) }

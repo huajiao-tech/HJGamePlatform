@@ -12,8 +12,8 @@ final class PackageStoreTests: XCTestCase {
     private func fixture(_ revision: Int = 20, version: String = "1.0.0", channel: String? = nil, repository: CatalogRepository? = nil) throws -> (CatalogPolicy.Selection, Data) {
         let files = [PackageZIPTests.Spec(name: "bundle/cc.config.json", data: Data("{}".utf8)),
                      PackageZIPTests.Spec(name: "bundle/index.js", data: Data("export const game = 1;".utf8))]
-        let manifest: [String: Any] = ["schemaVersion": 3, "gameId": "probe", "version": version, "platform": "ios", "engineBuildId": "test-engine", "runtimeApiVersion": 1,
-                                      "bundleName": "probe", "entryScene": "Main", "requiredCapabilities": [],
+        let manifest: [String: Any] = ["schemaVersion": 4, "gameId": "probe", "version": version, "platform": "ios", "runtimeApiVersion": 1,
+                                      "bundleName": "probe", "entryScene": "Main",
                                       "files": files.map { ["path": $0.name, "size": $0.data.count, "sha256": ContentDisk.sha($0.data)] }]
         let zip = try PackageZIPTests.makeArchive([.init(name: "manifest.json", data: JSONSerialization.data(withJSONObject: manifest, options: [.sortedKeys]))] + files)
         var artifact: [String: Any] = ["platform": "ios", "engineBuildId": "test-engine", "packageUrl": "https://example.test/\(version).zip", "archiveSize": zip.count, "archiveSha256": ContentDisk.sha(zip)]

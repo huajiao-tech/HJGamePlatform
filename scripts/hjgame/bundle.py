@@ -7,7 +7,7 @@ import tempfile
 import unicodedata
 import zipfile
 from .project import strict_json, is_independent
-from sdk_versions import parse as parse_sdk_version
+from sdk_versions import parse as parse_sdk_version, require as require_sdk_version
 
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_FILE = 16 * 1024 * 1024
@@ -32,19 +32,18 @@ def validate_names(names):
 
 
 def package_mode(definition):
-    independent = is_independent(definition)
-    mode = definition.get('packageFormat', 'sdk-versioned' if independent else 'legacy')
-    if independent and mode != 'sdk-versioned':
-        raise ValueError('Independent Bundle cannot use legacy packaging without a pinned 0.3.5 export baseline')
-    if mode not in ('legacy', 'sdk-versioned'): raise ValueError('Unknown resource package format')
-    if 'minSdkVersion' in definition: parse_sdk_version(definition['minSdkVersion'])
-    if mode == 'sdk-versioned':
-        if 'minSdkVersion' not in definition: raise ValueError('SDK-versioned builds require minSdkVersion')
-        # Platform-neutral schema 4 requires the 0.4.1 reader on every adapter.
-        minimum = (0, 4, 1)
-        if parse_sdk_version(definition['minSdkVersion']) < minimum:
-            raise ValueError('This resource profile requires minSdkVersion at least ' + '.'.join(map(str, minimum)))
-    return mode
+    if definition.get('packageFormat', 'sdk-versioned') != 'sdk-versioned':
+        raise ValueError('Game resources require sdk-versioned packaging (schema 4)')
+    if 'minSdkVersion' not in definition or parse_sdk_version(definition['minSdkVersion']) < (0, 4, 1):
+        raise ValueError('Schema 4 builds require minSdkVersion >= 0.4.1')
+    return 'sdk-versioned'
+
+
+def require_schema4_sdk(sdk, minimum):
+    supported = sdk.get('supportedPackageSchemas', [])
+    if not isinstance(supported, list) or any(type(value) is not int for value in supported) or 4 not in supported:
+        raise ValueError('The exact target SDK has no schema 4 reader declaration')
+    require_sdk_version(sdk.get('sdkVersion'), minimum)
 
 
 def write_package(folder, definition, platform, engine, output):
@@ -58,7 +57,7 @@ def write_package(folder, definition, platform, engine, output):
     entry = 'db://assets/' + identity + '/' + definition['entryScene'].removeprefix('assets/')
     if config.get('name') != identity or config.get('deps') or entry not in config.get('scenes', {}) or not config.get('hasPreloadScript') or not (folder / 'index.js').is_file():
         raise ValueError('Missing entry/scripts or external Bundle dependency')
-    if package_format == 'legacy' and definition.get('adapter') == 'gomoku-v1' and platform != 'harmony':
+    if definition.get('adapter') == 'gomoku-v1' and platform != 'harmony':
         for number in range(1, 11):
             sound = folder / 'sound' / f'SFX{number:03}.wav'
             if sound.is_symlink() or not sound.is_file():
@@ -75,19 +74,9 @@ def write_package(folder, definition, platform, engine, output):
         if raw[:4] in MAGIC: raise ValueError('Native/Wasm content is forbidden')
         entries.append(('bundle/' + file.relative_to(folder).as_posix(), raw))
     validate_names([name for name, _ in entries])
-    # V2 uses the authenticated session for game admission on all three platforms.
-    # Retain the iOS/Harmony wire field without making it another authorization list.
-    capabilities = []
-    manifest = dict(schemaVersion=3, gameId=identity, version=definition['version'], platform=platform, engineBuildId=engine,
-                    runtimeApiVersion=1, bundleName=identity, entryScene=scene, requiredCapabilities=capabilities,
+    manifest = dict(schemaVersion=4, gameId=identity, version=definition['version'], runtimeApiVersion=1,
+                    bundleName=identity, entryScene=scene, minSdkVersion=definition['minSdkVersion'],
                     files=[dict(path=name, size=len(data), sha256=digest(data)) for name, data in entries])
-    if platform == 'android': manifest.pop('requiredCapabilities')
-    if package_format == 'sdk-versioned':
-        manifest['schemaVersion'] = 4
-        manifest['minSdkVersion'] = definition['minSdkVersion']
-        manifest.pop('platform')
-        manifest.pop('engineBuildId')
-        manifest.pop('requiredCapabilities', None)
     raw_manifest = encoded(manifest)
     if len(entries) + 1 > 1024 or len(raw_manifest) > 512 * 1024 or sum(len(raw) for _, raw in entries) + len(raw_manifest) > MAX_ARCHIVE:
         raise ValueError('Resource package exceeds SDK limits')
@@ -102,17 +91,14 @@ def write_package(folder, definition, platform, engine, output):
         raw = candidate.read_bytes()
         if len(raw) > MAX_ARCHIVE: raise ValueError('Compressed package exceeds SDK limits')
         sha = digest(raw)
-        package_target = 'common' if package_format == 'sdk-versioned' else platform
-        destination = output / f'{identity}-{definition["version"]}-{package_target}-{sha}.zip'
+        destination = output / f'{identity}-{definition["version"]}-common-{sha}.zip'
         if destination.exists():
             if destination.is_symlink() or destination.read_bytes() != raw: raise ValueError('Immutable package collision')
         else: candidate.rename(destination)
-    record = dict(gameId=identity, version=definition['version'], platform=platform, engineBuildId=engine,
-                entryBundle=identity, entryScene=scene, requiredCapabilities=capabilities,
-                archiveSize=len(raw), archiveSha256=sha, package=str(destination.resolve()))
-    if package_format == 'sdk-versioned':
-        record.update(packageFormat=package_format, minSdkVersion=definition['minSdkVersion'])
-        if is_independent(definition):
-            record.pop('engineBuildId')
-            record.pop('requiredCapabilities')
+    record = dict(gameId=identity, version=definition['version'], platform=platform,
+                  entryBundle=identity, entryScene=scene, packageFormat=package_format,
+                  minSdkVersion=definition['minSdkVersion'], archiveSize=len(raw), archiveSha256=sha,
+                  package=str(destination.resolve()))
+    if not is_independent(definition):
+        record.update(engineBuildId=engine, requiredCapabilities=[])
     return record

@@ -19,7 +19,7 @@ def default_demo_host(platform):
 
 
 def parser():
-    root = argparse.ArgumentParser(prog='hjgame', description='HJGame legacy 0.3.5 / independent Cocos Bundle builds and USB-only local development')
+    root = argparse.ArgumentParser(prog='hjgame', description='HJGame schema 4 Cocos Bundle builds and USB-only local development')
     root.add_argument('--project', type=Path, help=argparse.SUPPRESS)
     commands = root.add_subparsers(dest='operation', required=True)
     usb = commands.add_parser('usb', help='V2 fixed-path, multi-game USB resources; no server writes')
@@ -36,10 +36,10 @@ def parser():
     configure_parser(errors)
     init = commands.add_parser('init', help='Create a new project without overwriting an existing directory')
     init.add_argument('--directory', type=Path, required=True); init.add_argument('--game-id', required=True)
-    init.add_argument('--runtime', help='Exact published Runtime source commit for the legacy 0.3.5 export chain')
-    init.add_argument('--min-sdk-version', help='Explicit minimum: 0.3.5 generates a pinned legacy profile; >=0.4.1 generates an independent Bundle profile')
+    init.add_argument('--runtime', help='Exact published Runtime source commit for a pinned export')
+    init.add_argument('--min-sdk-version', help='Minimum SDK >= 0.4.1 for an independent Bundle profile')
     kit = commands.add_parser('kit', help='Produce a verified offline tool/SDK distribution from clean source')
-    kit.add_argument('--profile', choices=('legacy','independent'), default='legacy')
+    kit.add_argument('--profile', choices=('legacy','independent'), default='independent')
     kit.add_argument('--runtime', help='Required only for legacy tool/SDK capsules')
     kit.add_argument('--sdk-root', type=Path)
     kit.add_argument('--output', type=Path, required=True)
@@ -51,7 +51,7 @@ def parser():
         if operation in ('doctor', 'build'):
             command.add_argument('--platform', choices=('android', 'ios', 'harmony', 'all', 'all-native'), default='all')
         if operation == 'build':
-            command.add_argument('--package-format', choices=('legacy', 'sdk-versioned'), help='Legacy profiles keep their format; four-field independent profiles select sdk-versioned')
+            command.add_argument('--package-format', choices=('sdk-versioned',), help='Resource ZIP format (schema 4)')
         if operation in ('doctor', 'build', 'dev'):
             command.add_argument('--variant', choices=('debug', 'release'), default='debug',
                                  help='Legacy: match the target SDK; independent: Creator Bundle compiler variant')
@@ -101,6 +101,7 @@ def main(argv=None):
             result = build(args.output, args.runtime, args.sdk_root, platforms, profile=args.profile)
         elif args.operation == 'doctor':
             definition = project.load(args.config)
+            runtime.require_package_format(definition)
             platforms = ('android', 'ios', 'harmony') if args.platform == 'all-native' else ('android', 'ios') if args.platform == 'all' else (args.platform,)
             targets = {}
             if project.is_independent(definition):
