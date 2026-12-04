@@ -45,7 +45,7 @@
 1. 先有应用与游戏登记，再明确建立app×mg×platform关系，配置enabled、最低SDK M.F.B及有效HTTPS ZIP的大小和SHA256。当前平台枚举只接受android/ios，不把Descriptor的Harmony/Web声明当作可用关系。
 2. 此表是业务游戏授权唯一来源。应用document.games只是历史字段，目录、首次加载和后续提交检查不由宿主固定清单授予权限。
 3. 首次加载读取资源并固定到会话；refresh/reauthenticate不重选包。资源更新在下一次加载生效，不热换运行中的Bundle；目标下载失败不使用其他SHA的旧资源。
-4. `PutApplicationGame` 在游戏行锁下创建/更新关系，新关系继承同游戏同平台当前资源。`PublishGameResource` 批量原子更新该游戏该平台所有应用关系；指定应用TEST工具是维护者明确选择的单记录操作，边界见资源skill，不能把两条路径混为一谈。
+4. `PutApplicationGame` 在游戏行锁下创建/更新关系，新关系继承同游戏同平台当前资源。`PublishGameResource` 批量原子更新该游戏该平台所有应用关系。测试环境的单应用资源更新范围见[应用游戏关系与会话直接资源选择](adrs/0009-application-game-direct-resource.md)。
 5. 结构、CAS和锁定规则见[application_games.go](../../server/internal/platform/application_games.go)及DDL；当前公开CLI没有grant/publish-resource子命令，登记与迁移按[初始化说明](../delivery/game-platform-database-initialization.md)执行。
 
 ### gp_rooms

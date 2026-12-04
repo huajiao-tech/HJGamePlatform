@@ -25,7 +25,7 @@
 
 `-archive-grace` 控制归档宽限期，值为零时关闭。归档仅处理已离开当前局且超过宽限期的热行。每批锁定房间并复核，逐行复制及比对后在同一事务删除热行；核验失败回滚。
 
-四表均为 InnoDB、utf8mb4/utf8mb4_general_ci；room/operation/user/match 标识使用 VARBINARY(128)，比较及唯一约束区分大小写。`request_hash` 是显式写入的 32 字节 SHA-256；所有载荷 BLOB/LONGBLOB 因公司 DDL 审核规则允许 NULL，但读取 NULL、空值或损坏内容一律报错，不生成空 ACK 或空结果。无外键后，房间、热收据和结果仍在原事务内提交，错误整体回滚。
+四表均为 InnoDB、utf8mb4/utf8mb4_general_ci。room/operation/user/match 标识使用 VARBINARY(128)，比较及唯一约束区分大小写。`request_hash` 是显式写入的 32 字节 SHA-256。所有载荷 BLOB/LONGBLOB 列允许 NULL。读取 NULL、空值或损坏内容时返回错误，不生成空 ACK 或空结果。四表无外键，房间、热收据和结果仍在同一事务内提交，出错时整体回滚。
 
 热表索引为 uniq_room_operation(room_id,operation_id)、idx_operation_match(match_id,created_ms,operation_id)、idx_operation_archive_match(match_id,room_id,created_ms,operation_id)；归档按 idx_archive_match 查询，结果表 uniq_match_id 和非唯一 idx_result_room。归档候选 JSON matchId 以二进制比较，仍保留房间锁、宽限期与每批 100 行，复制/比较显式业务列，跳过自增 id。
 
