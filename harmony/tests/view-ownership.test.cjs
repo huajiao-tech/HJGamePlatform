@@ -13,6 +13,14 @@ const compile = source => ts.transpileModule(source, { compilerOptions: {
 const source = fs.readFileSync(path.join(root, 'harmony/har/BilliardsCocosView.ets'), 'utf8');
 const viewCode = compile(source.slice(0, source.indexOf('  @Builder\n'))
   .replace('export struct GamePlatformView', 'export class GamePlatformView') + '\n}');
+function hostModels(file, decorator, globals) {
+  const input = fs.readFileSync(path.join(root, 'harmony/har', file), 'utf8');
+  const module = { exports: {} };
+  vm.runInNewContext(compile(input.slice(0, input.indexOf(decorator))), {
+    module, exports: module.exports, Observed: value => value, ...globals,
+  });
+  return module.exports;
+}
 
 function workerPort() {
   const cache = new Map();
@@ -32,6 +40,7 @@ function workerPort() {
 function session(epoch) {
   return {
     bindingEpoch: epoch, owner: '', closing: false, begins: 0, finishes: 0, starts: 0, detaches: 0, viewports: [], events: [],
+    layout: { usesProtocol: false, inputChanged: undefined },
     attachView(_ability, owner) { if (this.closing || this.owner && this.owner !== owner) return false; this.owner = owner; return true; },
     authorizeView() { return Promise.resolve(true); },
     ownsView(owner) { return !this.closing && this.owner === owner; },
@@ -52,6 +61,38 @@ function fixture() {
   let nextId = 0, bind = () => true;
   const native = { getContext: () => ({ registerFunction() {}, onPageShow() {}, onPageHide() {} }),
     bindXComponent(component, epoch, mountToken) { bindings.push({ component, epoch, mountToken }); return bind(component, epoch, mountToken); } };
+  const mediaCalls = [];
+  class WebviewController {
+    loadUrl(address) { mediaCalls.push(['loadUrl', address]); }
+    loadData(...args) { mediaCalls.push(['loadData', ...args]); }
+    runJavaScript(script) { mediaCalls.push(['script', script]); return Promise.resolve(); }
+    accessForward() { return true; }
+    accessBackward() { return true; }
+  }
+  class VideoController {
+    start() { mediaCalls.push(['startVideo']); }
+    stop() { mediaCalls.push(['stopVideo']); }
+    pause() { mediaCalls.push(['pauseVideo']); }
+    setCurrentTime(value) { mediaCalls.push(['seek', value]); }
+    requestFullscreen(value) { mediaCalls.push(['fullscreen', value]); }
+    exitFullscreen() { mediaCalls.push(['fullscreen', false]); }
+  }
+  const rect = { left: 0, top: 0, width: 0, height: 0 };
+  const window = {
+    AvoidAreaType: { TYPE_SYSTEM: 0, TYPE_CUTOUT: 1, TYPE_NAVIGATION_INDICATOR: 2 },
+    async getLastWindow() {
+      return { on() {}, off() {}, getWindowProperties: () => ({ windowRect: rect }),
+        getWindowAvoidArea: () => ({ leftRect: rect, rightRect: rect, topRect: rect, bottomRect: rect }) };
+    },
+  };
+  const text = hostModels('HostTextInput.ets', '@CustomDialog', {
+    EnterKeyType: { Done: 0, Send: 1, Search: 2, Go: 3, Next: 4 },
+    InputType: { Normal: 0, Password: 1, Email: 2, Number: 3, NUMBER_DECIMAL: 4, PhoneNumber: 5 },
+    TextAlign: { Start: 0, Center: 1, End: 2 },
+  });
+  const media = hostModels('HostMediaOverlays.ets', '@Component', {
+    require: () => ({ default: { WebviewController } }), VideoController, SeekMode: { Accurate: 0 },
+  });
   const module = { exports: {} }, decorator = () => {};
   vm.runInNewContext(viewCode, {
     module, exports: module.exports, console, Map, Number, getContext: () => ({}),
@@ -59,17 +100,20 @@ function fixture() {
     Watch: () => decorator, Prop: decorator,
     PanDirection: { Up: 1, Down: 2 }, PanGestureOptions: class {}, SourceType: { Mouse: 1, TouchScreen: 2 },
     CustomDialogController: class { constructor(options) { this.options = options; } open() {} close() {} },
-    DialogAlignment: { Bottom: 0 },
+    DialogAlignment: { Bottom: 0 }, px2vp: value => value / 2, $rawfile: path => path,
     require(name) {
       if (name === 'libcocos.so') return { default: native };
       if (name === '@kit.ArkTS') return { util: { generateRandomUUID: () => 'view-' + ++nextId } };
       if (name === '../common/WorkerPort') return { WorkerPort: { getInstance: () => port } };
-      if (name === '../components/EditBoxDialog') return { EditboxShowInfo: class {}, EditBoxDialog() {} };
+      if (name === '../HostTextInput') return { ...text, HostTextInput: options => options };
+      if (name === '../HostMediaOverlays') return media;
+      if (name === '@ohos.window') return { default: window };
       if (name === '../common/Constants') return { ContextType: {} };
       return {};
     },
   });
-  return { port, posts, bindings, listeners, setBind(value) { bind = value; },
+  return { port, posts, bindings, listeners, mediaCalls, setBind(value) { bind = value; },
+    emit(name, ...args) { return listeners.findLast(item => item.name === name).callback(...args); },
     view(runtime, model = { session: runtime, visible: true }) {
       const view = new module.exports.GamePlatformView(); view.model = model; view.aboutToAppear(); return view;
     },
@@ -93,11 +137,73 @@ test('Surface creation identity captures the Builder Session epoch and the actua
 
 test('cleared model makes queued View load, area, viewport and dialog callbacks inert', () => {
   const f = fixture(), runtime = session(1), view = f.view(runtime);
+  f.emit('showEditBox', 'room');
+  const dialog = view.textDialog.options;
   view.model.session = undefined;
   view.onSurfaceLoad(runtime, {}); view.onSurfaceAreaChanged(runtime, { width: 100, height: 200 }); view.applyViewport();
-  view.dialogController.options.cancel();
+  dialog.cancel();
   assert.equal(f.bindings.length, 0); assert.equal(f.posts.length, 0); assert.equal(runtime.begins, 0);
   assert.equal(runtime.viewports.length, 0); assert.equal(view.surfaceWidth, 0);
+});
+
+test('text input keeps the Worker payload, submits once and ignores a closed dialog', () => {
+  const f = fixture(), view = f.view(session(1));
+  f.emit('showEditBox', 'initial', 'done', 'number', 6);
+  const dialog = view.textDialog.options;
+  assert.equal(dialog.builder.request.limit, 6);
+  dialog.builder.onInput('123456');
+  dialog.builder.onFinish(true);
+  dialog.cancel();
+  dialog.builder.onInput('stale');
+  assert.deepEqual(f.posts.map(message => [message.data.name, message.data.param]), [
+    ['onTextInput', '123456'], ['onConfirm', '123456'], ['onComplete', '123456'],
+  ]);
+});
+
+test('web commands use the original tag after a different overlay is removed', () => {
+  const f = fixture(), view = f.view(session(1));
+  f.emit('createWebView', 1);
+  f.emit('createWebView', 2);
+  assert.equal(f.emit('canGoBack', 2), false);
+  f.emit('removeWebView', 1);
+  f.emit('loadUrl', 2, 'https://example.test/');
+  f.emit('loadHTMLString', 2, '<p>Game</p>', 'https://example.test/');
+  f.emit('evaluateJS', 2, 'document.title');
+  f.emit('setWebViewRect', 2, 20, 30, 100, 120);
+  const item = view.web(2);
+  item.connect();
+  assert.equal(item.frame.width, 50);
+  assert.equal(f.emit('canGoBack', 2), true);
+  view.reportWeb(item, 'onPageEnd', 'https://example.test/');
+  f.emit('removeWebView', 2);
+  view.reportWeb(item, 'onPageEnd', 'https://example.test/stale');
+  assert.deepEqual(f.mediaCalls, [
+    ['loadData', '<p>Game</p>', 'text/html', 'UTF-8', 'https://example.test/'],
+    ['script', 'document.title'],
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.posts.map(message => message.data.param))),
+    [{ viewTag: 2, url: 'https://example.test/' }]);
+});
+
+test('video preserves the rawfile path, deferred playback and numeric Worker replies', () => {
+  const f = fixture(), view = f.view(session(1));
+  f.emit('createVideo', 7);
+  f.emit('setVideoUrl', 7, 1, 'movies/intro.mp4');
+  f.emit('startVideo', 7);
+  const item = view.video(7);
+  assert.equal(item.source, 'Resources/movies/intro.mp4');
+  assert.deepEqual(f.mediaCalls, []);
+  item.prepare(18);
+  item.time = 3;
+  assert.equal(f.emit('getVideoDuration', 7), 18);
+  assert.equal(f.emit('currentTime', 7), 3);
+  view.reportVideo(item, 6, 18);
+  f.emit('seekVideoTo', 7, 8);
+  view.aboutToDisappear();
+  view.reportVideo(item, 7, 8);
+  assert.deepEqual(f.mediaCalls, [['startVideo'], ['seek', 8]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.posts.map(message => message.data.param))),
+    [{ videoTag: 7, videoEvent: 6, args: 18 }]);
 });
 
 test('replacement model cannot receive old Surface load/area callbacks even after this View is rebound', () => {

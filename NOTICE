@@ -15,7 +15,7 @@ The three games record asset origins and hashes in their respective manifests.
 See LICENSE-SCOPE.md for their licensing status and for the source record of
 the recovered billiards implementation.
 
-Cocos Creator Harmony page (harmony/har/BilliardsCocosView.ets)
+Historical Cocos Creator notice for the former Harmony host page implementation
 
 /****************************************************************************
  Copyright (c) 2022-2023 Xiamen Yaji Software Co., Ltd.
