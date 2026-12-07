@@ -1,35 +1,37 @@
-import nativerender,{context} from 'libcocos.so';
+import nativerender, { context } from 'libcocos.so';
 import window from '@ohos.window';
+import webview from '@ohos.web.webview';
 import { GPLayoutRect, GPLayoutInsets } from '../GameViewLayout';
 
-import { WorkerManager } from '../cocos/WorkerManager';
 import { util } from '@kit.ArkTS';
-import { GPGameViewModel } from '../BilliardsSession';
-import { BilliardsSession } from '../BilliardsSession';
+import { BilliardsPlayableRegion, BilliardsSession, GPGameViewModel } from '../BilliardsSession';
 import { BilliardsLoadingOverlay } from '../BilliardsLoadingOverlay';
-import { BilliardsPlayableRegion } from '../BilliardsSession';
 import { ContextType } from '../common/Constants';
-import { EditBoxDialog, EditboxShowInfo } from '../components/EditBoxDialog';
-import { CocosWebView, LoadType, WebViewInfo } from '../components/CocosWebView';
-import { CocosVideoPlayer, VideoInfo } from '../components/CocosVideoPlayer';
-import { MessageEvent } from '@ohos.worker';
+import { HostTextInput, HostTextInputRequest } from '../HostTextInput';
+import { HostedVideo, HostedVideoEvent, HostedVideoView, HostedWeb, HostedWebView, OverlayFrame } from '../HostMediaOverlays';
 import { WorkerPort } from '../common/WorkerPort';
 import { common, Want } from '@kit.AbilityKit';
-import { BusinessError } from '@kit.BasicServicesKit';
 
-const nativePageLifecycle :context = nativerender.getContext(ContextType.JSPAGE_LIFECYCLE);
-const nativeAppLifecycle :context = nativerender.getContext(ContextType.APP_LIFECYCLE);
-const engineUtils :context = nativerender.getContext(ContextType.ENGINE_UTILS);
+const page: context = nativerender.getContext(ContextType.JSPAGE_LIFECYCLE);
+const engineUtils: context = nativerender.getContext(ContextType.ENGINE_UTILS);
 
-function executeMethodAsync(nativeFunc: Function, funcData: string, funCb: Function): void {
-  nativeFunc && nativeFunc(funcData, funCb);
+engineUtils.registerFunction('executeMethodAsync', (method: Function, data: string, reply: Function): void => {
+  method?.(data, reply);
+});
+engineUtils.registerFunction('executeMethodSync', (method: Function, data: string): string | boolean | number | undefined => {
+  return method?.(data);
+});
+
+interface WebNotification {
+  viewTag: number;
+  url: string;
 }
-function executeMethodSync(nativeFunc: Function, funcData: string): string|boolean|number {
-  return nativeFunc && nativeFunc(funcData);
-}
-engineUtils.registerFunction("executeMethodAsync", executeMethodAsync);
-engineUtils.registerFunction("executeMethodSync", executeMethodSync);
 
+interface VideoNotification {
+  videoTag: number;
+  videoEvent: HostedVideoEvent;
+  args?: number;
+}
 
 @Component
 export struct GamePlatformView {
@@ -63,11 +65,10 @@ export struct GamePlatformView {
   }
   @State private layoutRegions: Rectangle[] = [{ x: 0, y: 0, width: '100%', height: '100%' }];
   @State private resourceReady: boolean = false;
-  @State showInfo: EditboxShowInfo = new EditboxShowInfo;
-  @State webViewArray: WebViewInfo[] = [];
-  @State videoArray: VideoInfo[] = [];
-  private webViewIndexMap: Map<number, number> = new Map<number, number>();
-  private videoIndexMap: Map<number, number> = new Map<number, number>();
+  @State private webViews: HostedWeb[] = [];
+  @State private videos: HostedVideo[] = [];
+  private textRequest?: HostTextInputRequest;
+  private textDialog?: CustomDialogController;
   private workPort: WorkerPort = WorkerPort.getInstance();
   private attachRuntime(): void { this.aboutToAppear(); }
 
@@ -127,18 +128,158 @@ export struct GamePlatformView {
     } finally { session.finishViewBinding(); }
   }
   private panOption: PanGestureOptions = new PanGestureOptions({ direction: PanDirection.Up | PanDirection.Down});
-  dialogController: CustomDialogController = new CustomDialogController({
-    builder: EditBoxDialog({
-      showInfo: this.showInfo,
-      workPort: this.workPort,
-    }),
-    cancel: (): void => {
-      if (this.currentSession()) this.workPort.postMessage('onComplete', this.showInfo.defaultMessage);
-    },
-    autoCancel: true,
-    alignment: DialogAlignment.Bottom,
-    customStyle: true,
-  })
+  private showTextInput(request: HostTextInputRequest): void {
+    this.closeTextInput();
+    this.textRequest = request;
+    this.textDialog = new CustomDialogController({
+      builder: HostTextInput({
+        request,
+        onInput: (value: string): void => {
+          if (request !== this.textRequest || !this.currentSession()) return;
+          request.value = value;
+          this.workPort.postMessage('onTextInput', value);
+        },
+        onFinish: (confirmed: boolean): void => this.finishTextInput(request, confirmed),
+      }),
+      alignment: DialogAlignment.Bottom,
+      cancel: (): void => this.finishTextInput(request, false),
+    });
+    this.textDialog.open();
+  }
+
+  private finishTextInput(request: HostTextInputRequest, confirmed: boolean): void {
+    if (request !== this.textRequest || !this.currentSession()) return;
+    this.closeTextInput();
+    if (confirmed) this.workPort.postMessage('onConfirm', request.value);
+    this.workPort.postMessage('onComplete', request.value);
+  }
+
+  private closeTextInput(): void {
+    const dialog = this.textDialog;
+    this.textRequest = undefined;
+    this.textDialog = undefined;
+    dialog?.close();
+  }
+
+  private web(tag: number): HostedWeb | undefined {
+    return this.webViews.find((item: HostedWeb) => item.tag === tag);
+  }
+
+  private video(tag: number): HostedVideo | undefined {
+    return this.videos.find((item: HostedVideo) => item.tag === tag);
+  }
+
+  private frame(x: number, y: number, width: number, height: number): OverlayFrame {
+    return new OverlayFrame(px2vp(x), px2vp(y), px2vp(width), px2vp(height));
+  }
+
+  private reportWeb(item: HostedWeb, name: string, address: string): void {
+    if (!this.currentSession() || this.web(item.tag) !== item) return;
+    const message: WebNotification = { viewTag: item.tag, url: address };
+    this.workPort.postMessage(name, message);
+  }
+
+  private reportVideo(item: HostedVideo, event: HostedVideoEvent, value?: number): void {
+    if (!this.currentSession() || this.video(item.tag) !== item) return;
+    const message: VideoNotification = { videoTag: item.tag, videoEvent: event };
+    if (value !== undefined) message.args = value;
+    this.workPort.postMessage('onVideoEvent', message);
+  }
+
+  private async openRuntimeLink(ability: common.UIAbilityContext, address: string): Promise<void> {
+    const target = address.trim();
+    const separator = target.indexOf(':');
+    const scheme = separator > 0 ? target.substring(0, separator) : '';
+    const request: Want = {
+      uri: /^[a-z][a-z0-9+.-]*$/i.test(scheme) ? target : 'https://' + target,
+      action: 'ohos.want.action.viewData',
+      entities: ['entity.system.browsable'],
+      parameters: { 'ohos.ability.params.showDefaultPicker': true },
+    };
+    try {
+      await ability.startAbility(request);
+    } catch (_) {
+      console.warn('Game link could not be opened');
+    }
+  }
+
+  private registerTextInput(): void {
+    // The engine uses positional arguments, including slots for options not rendered by this host.
+    this.onRuntimeEvent('showEditBox', (value?: string, action?: string, keyboard?: string, limit?: number,
+      _x?: number, _y?: number, _width?: number, _height?: number, _hold?: boolean, _multiline?: boolean,
+      _fontSize?: number, _fontColor?: number, background?: number, _background?: number, _bold?: boolean,
+      _italic?: boolean, underline?: boolean, _underlineColor?: number, alignment?: number): void => {
+      this.showTextInput(new HostTextInputRequest(value, action, keyboard, limit, background, underline, alignment));
+    });
+    this.onRuntimeEvent('hideEditBox', () => this.closeTextInput());
+  }
+
+  private registerWebViews(): void {
+    this.onRuntimeEvent('createWebView', (tag: number): void => {
+      if (!this.web(tag)) this.webViews = [...this.webViews, new HostedWeb(tag)];
+    });
+    this.onRuntimeEvent('removeWebView', (tag: number): void => {
+      this.webViews = this.webViews.filter((item: HostedWeb) => item.tag !== tag);
+    });
+    this.onRuntimeEvent('loadUrl', (tag: number, address: string) => this.web(tag)?.open(address));
+    this.onRuntimeEvent('loadHTMLString', (tag: number, content: string, base: string) =>
+      this.web(tag)?.load(content, 'text/html', 'UTF-8', base));
+    this.onRuntimeEvent('loadData', (tag: number, content: string, mime: string, encoding: string, base: string) =>
+      this.web(tag)?.load(content, mime, encoding, base));
+    this.onRuntimeEvent('evaluateJS', (tag: number, script: string) => this.web(tag)?.evaluate(script));
+    this.onRuntimeEvent('reload', (tag: number) => this.webController(tag)?.refresh());
+    this.onRuntimeEvent('stopLoading', (tag: number) => this.webController(tag)?.stop());
+    this.onRuntimeEvent('canGoForward', (tag: number) => this.webController(tag)?.accessForward() ?? false);
+    this.onRuntimeEvent('canGoBack', (tag: number) => this.webController(tag)?.accessBackward() ?? false);
+    this.onRuntimeEvent('goForward', (tag: number) => this.webController(tag)?.forward());
+    this.onRuntimeEvent('goBack', (tag: number) => this.webController(tag)?.backward());
+    this.onRuntimeEvent('setWebViewRect', (tag: number, x: number, y: number, width: number, height: number): void => {
+      const item = this.web(tag);
+      if (item) item.frame = this.frame(x, y, width, height);
+    });
+    this.onRuntimeEvent('setVisible', (tag: number, visible: boolean): void => {
+      const item = this.web(tag);
+      if (item) item.visible = visible;
+    });
+  }
+
+  private webController(tag: number): webview.WebviewController | undefined {
+    const item = this.web(tag);
+    return item?.attached ? item.controller : undefined;
+  }
+
+  private registerVideos(): void {
+    this.onRuntimeEvent('createVideo', (tag: number): void => {
+      if (!this.video(tag)) this.videos = [...this.videos, new HostedVideo(tag)];
+    });
+    this.onRuntimeEvent('removeVideo', (tag: number): void => {
+      this.videos = this.videos.filter((item: HostedVideo) => item.tag !== tag);
+    });
+    this.onRuntimeEvent('setVideoUrl', (tag: number, kind: number, location: string): void => {
+      const item = this.video(tag);
+      if (item) item.replaceSource(kind === 1 ? $rawfile('Resources/' + location) : location);
+    });
+    this.onRuntimeEvent('setVideoRect', (tag: number, x: number, y: number, width: number, height: number): void => {
+      const item = this.video(tag);
+      if (item) item.frame = this.frame(x, y, width, height);
+    });
+    this.onRuntimeEvent('startVideo', (tag: number) => this.video(tag)?.play());
+    this.onRuntimeEvent('resumeVideo', (tag: number) => this.video(tag)?.play());
+    this.onRuntimeEvent('pauseVideo', (tag: number) => this.video(tag)?.pause());
+    this.onRuntimeEvent('stopVideo', (tag: number) => this.video(tag)?.stop());
+    this.onRuntimeEvent('getVideoDuration', (tag: number) => this.video(tag)?.duration ?? 0);
+    this.onRuntimeEvent('seekVideoTo', (tag: number, seconds: number) => this.video(tag)?.seek(seconds));
+    this.onRuntimeEvent('setVideoVisible', (tag: number, visible: boolean): void => {
+      const item = this.video(tag);
+      if (item) item.visible = visible;
+    });
+    this.onRuntimeEvent('setFullScreenEnabled', (tag: number, enabled: boolean): void => {
+      const controller = this.video(tag)?.controller;
+      if (enabled) controller?.requestFullscreen(true);
+      else controller?.exitFullscreen();
+    });
+    this.onRuntimeEvent('currentTime', (tag: number) => this.video(tag)?.time ?? 0);
+  }
 
   aboutToAppear(): void {
     const session = this.model.session;
@@ -161,300 +302,11 @@ export struct GamePlatformView {
       if (this.currentSession(session, mountToken)) this.resourceReady = accepted;
     });
 
-    this.onRuntimeEvent("showEditBox", (defaultValue?: string,
-      confirmType?: string,
-      inputType?: string,
-      maxLength?: number,
-      x?:number,
-      y?:number,
-      width?:number,
-      height?:number,
-      confirmHold?: boolean,
-      isMultiline?: boolean,
-      fontSize?: number,
-      fontColor?: number,
-      backColor?: number,
-      backgroundColor?: number,
-      isBold?: boolean,
-      isItalic?: boolean,
-      isUnderline?: boolean,
-      underlineColor?: number,
-      textAlignment?: number) => {
-      //let param = msg.param as editboxShowInfo;
-      this.showInfo.defaultMessage = defaultValue!;
-      this.showInfo.backgroundColor = backColor!;
-      if(confirmType == 'done') {
-        this.showInfo.enterKeyType = EnterKeyType.Done;
-      } else if(confirmType == 'send') {
-        this.showInfo.enterKeyType = EnterKeyType.Send;
-      } else if(confirmType == 'search') {
-        this.showInfo.enterKeyType = EnterKeyType.Search;
-      } else if(confirmType == 'go') {
-        this.showInfo.enterKeyType = EnterKeyType.Go;
-      } else if(confirmType == 'next') {
-        this.showInfo.enterKeyType = EnterKeyType.Next;
-      } else {
-        this.showInfo.enterKeyType = EnterKeyType.Done;
-      }
-      if(inputType == 'password') {
-        this.showInfo.type = InputType.Password;
-      } else if(inputType === 'email') {
-        this.showInfo.type = InputType.Email;
-      } else if(inputType === 'number') {
-        this.showInfo.type = InputType.Number;
-      } else if(inputType === 'digit') {
-        this.showInfo.type = InputType.NUMBER_DECIMAL;
-      } else if(inputType === 'tel') {
-        this.showInfo.type = InputType.PhoneNumber;
-      } else if(inputType === 'url') {
-        // No url support
-      } else {
-        this.showInfo.type = InputType.Normal;
-      }
-      if(maxLength != undefined && maxLength > 0) {
-        this.showInfo.maxLength = maxLength;
-      } else {
-        this.showInfo.maxLength =  65536;
-      }
-
-      if(isUnderline != undefined) {
-        this.showInfo.showUnderline = isUnderline;
-        this.showInfo.underLineColor = underlineColor as number;
-      } else {
-        this.showInfo.showUnderline = false;
-      }
-
-      if(textAlignment == 0) {
-        this.showInfo.textAlign = TextAlign.Start;
-      } else if(textAlignment == 1) {
-        this.showInfo.textAlign = TextAlign.Center;
-      } else if(textAlignment == 2) {
-        this.showInfo.textAlign = TextAlign.End;
-      } else {
-        this.showInfo.textAlign = TextAlign.Start;
-      }
-      this.dialogController?.open();
-    });
-
-    this.onRuntimeEvent("hideEditBox",() => {
-      this.showInfo.defaultMessage = '';
-      this.dialogController?.close();
-    });
-
-    this.onRuntimeEvent("createWebView",(tag: number) => {
-      this.webViewArray.push(new WebViewInfo(0, 0, 0, 0, tag));
-      this.webViewIndexMap.set(tag, this.webViewArray.length - 1);
-    });
-    this.onRuntimeEvent("removeWebView",(tag: number) => {
-      if (this.webViewArray.length > 0) {
-        this.webViewArray.splice(this.webViewIndexMap.get(tag) as number, 1);
-      }
-    });
-    this.onRuntimeEvent("loadUrl",(tag: number, url: string) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      if(this.webViewArray[index].isInited) {
-        this.webViewArray[index].controller.loadUrl(url);
-      } else {
-        this.webViewArray[index].url = url;
-        this.webViewArray[index].loadType = LoadType.URL;
-      }
-    });
-    this.onRuntimeEvent("loadHTMLString",(tag: number, contents: string, baseUrl: string) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      if(this.webViewArray[index].isInited) {
-        this.webViewArray[index].controller.loadData(
-          contents,
-          "text/html",
-          "UTF-8",
-          baseUrl
-        );
-      } else {
-        this.webViewArray[index].contents = contents;
-        this.webViewArray[index].baseUrl = baseUrl;
-        this.webViewArray[index].loadType = LoadType.HTML_STRING;
-      }
-    });
-    this.onRuntimeEvent("loadData",(tag: number,
-                                  contents: string,
-                                  mimeType: string,
-                                  encoding: string,
-                                  baseUrl: string) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      if(this.webViewArray[index].isInited) {
-        this.webViewArray[index].controller.loadData(
-          contents as string,
-          mimeType as string,
-          encoding as string,
-          baseUrl as string
-        );
-      } else {
-        this.webViewArray[index].contents = contents;
-        this.webViewArray[index].mimeType = mimeType;
-        this.webViewArray[index].encoding = encoding;
-        this.webViewArray[index].baseUrl = baseUrl;
-        this.webViewArray[index].loadType = LoadType.DATA;
-      }
-
-    });
-    this.onRuntimeEvent("evaluateJS",(tag: number, jsContents: string) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      if(this.webViewArray[index].isInited) {
-        this.webViewArray[index].controller.runJavaScript(jsContents);
-      } else {
-        this.webViewArray[index].jsContents = jsContents;
-      }
-
-    });
-
-    this.onRuntimeEvent("reload",(tag: number) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      if(this.webViewArray[index].isInited) {
-        this.webViewArray[index].controller.refresh();
-      } else {
-        console.warn('The webview is not initialized.');
-      }
-    });
-
-    this.onRuntimeEvent("stopLoading",(tag: number) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      if(this.webViewArray[index].isInited) {
-        this.webViewArray[index].controller.stop();
-      } else {
-        console.warn('The webview is not initialized.');
-      }
-    });
-    this.onRuntimeEvent("canGoForward",(tag: number) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      this.webViewArray[index].controller.accessForward();
-    });
-    this.onRuntimeEvent("canGoBack",(tag: number) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      this.webViewArray[index].controller.accessBackward();
-    });
-    this.onRuntimeEvent("goForward",(tag: number) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      if(this.webViewArray[index].isInited) {
-        this.webViewArray[index].controller.forward();
-      } else {
-        console.warn('The webview is not initialized.');
-      }
-    });
-    this.onRuntimeEvent("goBack",(tag: number) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      if(this.webViewArray[index].isInited) {
-        this.webViewArray[index].controller.backward();
-      } else {
-        console.warn('The webview is not initialized.');
-      }
-    });
-    this.onRuntimeEvent("setWebViewRect",(tag: number, x: number,y: number,w: number,h: number) => {
-      let index = this.webViewIndexMap.get(tag as number) as number;
-      this.webViewArray[index].x = px2vp(x as number) as number;
-      this.webViewArray[index].y = px2vp(y as number) as number;
-      this.webViewArray[index].w = px2vp(w as number) as number;
-      this.webViewArray[index].h = px2vp(h as number) as number;
-    });
-    this.onRuntimeEvent("setVisible",(tag: number, visible: boolean) => {
-      let index = this.webViewIndexMap.get(tag) as number;
-      this.webViewArray[index].visible = visible as boolean;
-    });
-
-    this.onRuntimeEvent("createVideo",(tag: number) => {
-      this.videoArray.push(new VideoInfo(0, 0, 0, 0, tag));
-      this.videoIndexMap.set(tag, this.videoArray.length - 1);
-    });
-    this.onRuntimeEvent("removeVideo",(tag: number) => {
-      if (this.videoArray.length > 0) {
-        this.videoArray.splice(this.videoIndexMap.get(tag) as number, 1);
-      }
-    });
-    this.onRuntimeEvent("setVideoUrl",(tag: number, resourceType:number, url: string) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      if (resourceType == 1) {
-        url = 'Resources/' + url;
-        this.videoArray[index].url = $rawfile(url);
-      } else {
-        this.videoArray[index].url = url;
-      }
-    });
-
-    this.onRuntimeEvent("setVideoRect",(tag: number, x: number,y: number,w: number,h: number) => {
-      let index = this.videoIndexMap.get(tag as number) as number;
-      this.videoArray[index].x = px2vp(x as number) as number;
-      this.videoArray[index].y = px2vp(y as number) as number;
-      this.videoArray[index].w = px2vp(w as number) as number;
-      this.videoArray[index].h = px2vp(h as number) as number;
-    });
-    this.onRuntimeEvent("startVideo",(tag: number) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      if(this.videoArray[index].duration){
-        this.videoArray[index].controller.start();
-      }else{
-        this.videoArray[index].isPreparedStart = true;
-      }
-    });
-    this.onRuntimeEvent("pauseVideo",(tag: number) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      this.videoArray[index].controller.pause();
-    });
-    this.onRuntimeEvent("stopVideo",(tag: number) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      this.videoArray[index].controller.stop();
-    });
-    this.onRuntimeEvent("resumeVideo",(tag: number) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      this.videoArray[index].controller.start();
-    });
-    this.onRuntimeEvent("getVideoDuration",(tag: number) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      return this.videoArray[index].duration;
-    });
-    this.onRuntimeEvent("seekVideoTo",(tag: number, time: number) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      this.videoArray[index].controller.setCurrentTime(time, SeekMode.Accurate);
-    });
-
-    this.onRuntimeEvent("setVideoVisible",(tag: number, visible: boolean) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      this.videoArray[index].visible = visible as boolean;
-    });
-
-    this.onRuntimeEvent("setFullScreenEnabled",(tag: number, fullScreen: boolean) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      this.videoArray[index].isFullScreen = fullScreen;
-    });
-
-    this.onRuntimeEvent("currentTime",(tag: number) => {
-      let index = this.videoIndexMap.get(tag) as number;
-      return this.videoArray[index].currentTime;
-    });
-
-    this.onRuntimeEvent("exitGame",() => {
-      this.currentSession()?.onNativeEvent('sdkError', 'game_exit_requested');
-    });
-
-    this.onRuntimeEvent("openUrl", (url: string) => {
-      let context = getContext() as common.UIAbilityContext;
-
-      let trimmedUrl = url.trim();
-      const schemeRegex  = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-      if (!schemeRegex.test(trimmedUrl)) {
-        trimmedUrl = "https://" + trimmedUrl;
-      }
-      let wantInfo: Want = {
-        'action': 'ohos.want.action.viewData',
-        'entities': ['entity.system.browsable'],
-        'uri': trimmedUrl,
-        'parameters': {
-          'ohos.ability.params.showDefaultPicker': true
-        }
-      }
-      context.startAbility(wantInfo).then(()=>{
-        console.log('openUrl success');
-      }).catch((err: BusinessError)=>{
-        console.warn('openUrl err:', err.code, err.message);
-      })
-    })
+    this.registerTextInput();
+    this.registerWebViews();
+    this.registerVideos();
+    this.onRuntimeEvent('exitGame', () => this.currentSession()?.onNativeEvent('sdkError', 'game_exit_requested'));
+    this.onRuntimeEvent('openUrl', (address: string): void => { void this.openRuntimeLink(ability, address); });
   }
 
   aboutToDisappear(): void {
@@ -465,28 +317,23 @@ export struct GamePlatformView {
     this.boundSession = undefined;
     this.ownerId = '';
     this.resourceReady = false;
+    this.closeTextInput();
+    this.webViews = [];
+    this.videos = [];
     this.surfaceWidth = 0; this.surfaceHeight = 0;
     session?.detachView(mountToken);
   }
 
-  onPageShow(): void  {
-    if (!this.currentSession()) return;
-    console.log('[LIFECYCLE-Page] cocos onPageShow');
-    nativePageLifecycle.onPageShow();
+  onPageShow(): void {
+    if (this.currentSession()) page.onPageShow();
   }
 
-  onPageHide(): void  {
-    if (!this.currentSession()) return;
-    console.log('[LIFECYCLE-Page] cocos onPageHide');
-    nativePageLifecycle.onPageHide();
+  onPageHide(): void {
+    if (this.currentSession()) page.onPageHide();
   }
 
-  onBackPress() {
-    if (!this.currentSession()) return;
-    console.log("[LIFECYCLE-Page] cocos onBackPress");
-    this.workPort.postMessage("backPress");
-    // If disable system exit needed, remove comment "return true"
-    // return true;
+  onBackPress(): void {
+    if (this.currentSession()) this.workPort.postMessage('backPress');
   }
 
   onMouseWheel(session: BilliardsSession, eventType: string, event: PanGestureEvent, mountToken: string = this.ownerId) {
@@ -521,31 +368,19 @@ export struct GamePlatformView {
     .onLoad((context) => {
       this.onSurfaceLoad(session, context, mountToken);
     })
-    .onDestroy(() => {
-      console.log('cocos onDestroy')
-    })
   }
 
   build() {
-    Stack() {
-      Flex({
-        direction: FlexDirection.Column,
-        alignItems: ItemAlign.Center,
-        justifyContent: FlexAlign.Center
-      } as FlexOptions) {
-        if (this.resourceReady && this.model.visible && this.boundSession) {
-          this.CocosSurface(this.boundSession, this.ownerId)
-        }
-        ForEach(this.webViewArray, (item: WebViewInfo) => {
-          CocosWebView({ viewInfo: item, workPort: this.workPort })
-        }, (item: WebViewInfo): string => item.viewTag.toString())
-
-        ForEach(this.videoArray, (item: VideoInfo) => {
-          CocosVideoPlayer({ videoInfo: item, workPort: this.workPort })
-        }, (item: VideoInfo): string => item.viewTag.toString())
+    Stack({ alignContent: Alignment.Center }) {
+      if (this.resourceReady && this.model.visible && this.boundSession) {
+        this.CocosSurface(this.boundSession, this.ownerId)
       }
-      .width('100%')
-      .height('100%')
+      ForEach(this.webViews, (item: HostedWeb) => {
+        HostedWebView({ item: item, notify: (name: string, url: string) => this.reportWeb(item, name, url) })
+      }, (item: HostedWeb) => String(item.tag))
+      ForEach(this.videos, (item: HostedVideo) => {
+        HostedVideoView({ item: item, notify: (event: HostedVideoEvent, value?: number) => this.reportVideo(item, event, value) })
+      }, (item: HostedVideo) => String(item.tag))
       if (this.model.session) {
         BilliardsLoadingOverlay({ loadingAnimation: this.model.session!.loadingAnimation, safeInsets: this.layoutSafe })
       }

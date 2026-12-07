@@ -183,6 +183,7 @@ def main():
     with tarfile.open(source,'r:gz') as package:
         names=set(package.getnames())
         required={'package/src/main/ets/GameViewLayout.ets','package/src/main/ets/ErrorCatalogGenerated.ets','package/Index.ets','package/src/main/ets/GamePlatformV2.ets',
+          'package/src/main/ets/pages/index.ets','package/src/main/ets/HostTextInput.ets','package/src/main/ets/HostMediaOverlays.ets',
           'package/src/main/ets/PlatformHTTP.ets','package/src/main/ets/PlatformConfiguration.ets',
           'package/src/main/ets/BilliardsSession.ets','package/src/main/ets/PlatformContent.ets',
           'package/src/main/ets/PlatformZip.ets','package/src/main/ets/LocalGameDelivery.ets',
@@ -194,6 +195,8 @@ def main():
         if package_fields:
             required.add('package/oh-package.json5')
         if any('BilliardsSocketBridge' in name or name.endswith('/socket.js') for name in names): raise RuntimeError('Legacy game-specific transport in HAR')
+        template_components = {'EditBoxDialog.ets', 'CocosWebView.ets', 'CocosVideoPlayer.ets'}
+        if any(Path(name).name in template_components for name in names): raise RuntimeError('Creator UI template components in HAR')
         if required-names: raise RuntimeError(f'HAR missing required entries: {sorted(required-names)}')
         for name, content in package_documents.items():
             if package.extractfile(f'package/{name}').read() != content:
