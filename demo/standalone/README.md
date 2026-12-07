@@ -53,7 +53,7 @@ bash demo/standalone/compose/build-images.sh
 
 在仓库根目录设置上述镜像变量后，执行 `bash demo/standalone/compose/build-images.sh`。输出为 `dist/demo-images-linux-amd64.tar` 或按目标架构命名的归档。Web Bundle 必须含同一次构建的三个 ZIP、清单及展开文件。
 
-保留每个 Web ZIP 内的 `licenses/` 以及归档镜像中 `/usr/share/licenses/game-platform/` 的项目声明。构建前将源码 ZIP 路径替换为实际下载的文件。随镜像归档交付时，同时核对 MySQL 和基础镜像自身的许可及对应源码。
+保留每个 Web ZIP 内的 `licenses/` 以及归档镜像中 `/usr/share/licenses/game-platform/` 的项目声明。桌球 Web ZIP、携带该 ZIP 的大厅镜像和桌球 Worker 镜像均附 GPLv3 声明。随这些制品提供同一候选的完整对应源码和构建脚本。随镜像归档交付时，同时核对 MySQL 和基础镜像自身的许可及对应源码。[桌球制品分发范围](../../LICENSE-SCOPE.md#桌球制品分发)
 
 <a id="准备环境"></a>
 

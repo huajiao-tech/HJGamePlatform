@@ -166,4 +166,4 @@ docker compose exec -T platform wget -q -O /dev/null http://127.0.0.1:8788/v2/re
 
 ## 许可证
 
-[REUSE.toml](REUSE.toml) 列出的自研文件采用 GNU LGPL 2.1，仅适用该版本（`LGPL-2.1-only`）。第三方组件沿用各自的条款。Cocos Creator 专用片段和桌球 C++ 物理内核的再分发授权待确认。[许可证正文](LICENSE) · [授权范围](LICENSE-SCOPE.md) · [署名与来源](NOTICE)
+[REUSE.toml](REUSE.toml) 标记各文件的许可。桌球 C++ 物理内核及其受覆盖的组合按 GPLv3 分发，其余文件适用各自的标注与声明。Cocos Creator 专用片段的公开再分发授权待确认。[LGPL 正文](LICENSE) · [GPLv3 正文](LICENSES/GPL-3.0-only.txt) · [授权范围](LICENSE-SCOPE.md) · [署名与来源](NOTICE)

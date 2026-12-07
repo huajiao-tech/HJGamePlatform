@@ -1,8 +1,8 @@
 # 游戏平台授权范围
 
-**公开再分发授权待确认。** Cocos Creator 专用模板、专用引擎片段及桌球 C++ 物理内核的授权均待确认。确认范围包含拟公开的源码及包含相关代码的制品，并需核对桌球与上游对应片段的来源、署名和许可义务。
+**Cocos Creator 专用模板和专用引擎片段的公开再分发授权待确认。** 桌球 C++ 物理内核及其受覆盖的组合按 GNU GPL 第 3 版分发，范围见[桌球物理内核](#桌球物理内核)。
 
-[REUSE.toml](REUSE.toml) 以 `LGPL-2.1-only` 标记已核实的自研文件，包括平台和游戏服务端、各端 SDK 的自研代码、独立大厅、部署示例、三个游戏的自研模块、项目文档及来源明确的原创素材。项目文件使用 `2026 Game Platform contributors` 署名。文件的具体授权见其 SPDX 声明及 REUSE 标注。[许可证正文](LICENSE) · [SPDX 标识及说明](https://spdx.org/licenses/LGPL-2.1-only.html)
+[REUSE.toml](REUSE.toml) 标记各文件适用的许可证。平台、独立大厅、部署示例、游戏项目及原创素材中标记 `LGPL-2.1-only` 的文件沿用该许可。桌球 C++ 内核、专用原生能力和 C++ Worker 的适用源码按 `GPL-3.0-only` 标记，内核保留适用的 MIT 署名和许可。项目文件使用 `2026 Game Platform contributors` 署名。[LGPL 正文](LICENSE) · [GPLv3 正文](LICENSES/GPL-3.0-only.txt)
 
 Gradle Wrapper 沿用 `Apache-2.0`。Cocos 的 MIT 模板保留原署名，大西瓜的 `Game.cpp` 和 `Game.h` 保留文件头中的 Creator 专用条款。原始第三方许可和 NOTICE 文本随源码保留。SDK、Web Bundle 和容器按实际包含的组件核对许可、署名和对应源码。[第三方依赖与许可](third_party/README.md) · [Creator 模板条款](LICENSES/LicenseRef-Cocos-Creator-Native-Template.txt) · [署名](NOTICE)
 
@@ -12,7 +12,27 @@ Gradle Wrapper 沿用 `Apache-2.0`。Cocos 的 MIT 模板保留原署名，大�
 
 ## 桌球物理内核
 
-桌球的原生、WebAssembly 和 Worker 使用共享 C++ 内核。`pose_physics.cpp` 的碰库反弹与 `tailuge/billiards` 的代码存在对应，上游固定提交使用 GPL v3。对应片段的来源、署名和再分发授权继续待确认。[上游碰库反弹实现](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/model/physics/physics.ts#L141) · [桌球物理架构](docs/games/billiards/architecture.md#客户端预测与物理同步约束)
+桌球的原生、WebAssembly 和 Worker 使用共享 C++ 内核。项目按 `tailuge/billiards` 的 GPLv3 改编处理 [pose_physics.cpp](core/src/pose_physics.cpp) 中的对应代码。上游固定提交是 `c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2`，署名为 tailuge 和 billiards 贡献者。首个公开提交 `eb33072`（2026-12-04）已包含 TypeScript 到 C++ 的改编、参数和球桌适配，以及 200 Hz 仿真和事件接口。本次许可调整保留该实现。对应来源见下表及 [NOTICE](NOTICE)。[上游许可证](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/LICENSE)
+
+| 本项目位置 | 固定版本上游来源 |
+| --- | --- |
+| 摩擦与自旋衰减、击球自旋、碰库冲量、旋转坐标系及混合反弹 | [physics.ts](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/model/physics/physics.ts)、[constants.ts](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/model/physics/constants.ts) |
+| 滑动、滚动与停稳转换，数值截断 | [ball.ts](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/model/ball.ts)、[utils.ts](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/utils/utils.ts) |
+| 球球碰撞响应、直库与袋角反射、入袋初始状态、碰撞调度 | [collision.ts](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/model/physics/collision.ts)、[cushion.ts](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/model/physics/cushion.ts)、[knuckle.ts](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/model/physics/knuckle.ts)、[pocket.ts](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/model/physics/pocket.ts)、[table.ts](https://github.com/tailuge/billiards/blob/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2/src/model/table.ts) |
+| `applyQuat` 的向量四元数旋转实现 | [three.js r158 Vector3.js](https://github.com/mrdoob/three.js/blob/r158/src/math/Vector3.js#L250-L269)，保留 [three.js 作者署名和 MIT 原文](third_party/licenses/three-r158-MIT.txt) |
+
+REUSE 中标记 GPLv3 的桌球自研代码采用 GNU LGPL 2.1 第 3 条允许的转换。与这些代码构成同一受覆盖作品的组合按 GPLv3 分发，独立作品继续适用各自的许可。GPLv3 分发范围按实际构建和链接结果确认，兼容的第三方组件仍须保留各自的署名和许可正文。五子棋与合成大西瓜作为独立游戏代码与资源沿用各自的许可。[LGPL 2.1 第 3 条](LICENSE) · [GPLv3 第 5、6 条](LICENSES/GPL-3.0-only.txt)
+
+### 桌球制品分发
+
+| 制品 | 随制品核对的范围 |
+| --- | --- |
+| 桌球 Web Bundle、独立大厅镜像 | 包含直接分发或嵌入资源的 `billiards-core.wasm`。独立大厅镜像携带桌球 Web Bundle。 |
+| C++ Worker 镜像 | `billiards_worker` 直接编译桌球内核，须提供对应的 Worker、RPC 定义和生成输入、依赖及镜像构建脚本。 |
+| Android AAR、iOS XCFramework | `billiards-capability` 和 `HJBilliardsCapability` 编入桌球内核。独立或随 SDK 组合分发时，按实际链接和交付范围附上适用声明及对应源码。 |
+| Harmony HAR | `libcocos.so` 同时编入桌球内核和 Creator 专用输入。分发前需确认这些输入的授权与 GPLv3 兼容，或在将它们移出受覆盖组合后重新核对。 |
+
+随上述制品提供可取得的完整对应源码，包含实际使用的改编、配套源代码和控制编译及安装的脚本。发布下载件时，在同一发布位置无额外费用提供对应源码，并用同一候选的源提交与制品 SHA-256 建立对应。随后以精确源提交验证可重建，保留 `licenses/`、构建清单和适用的运行时声明。向下游以其产品或应用的一部分交付时，按 GPLv3 第 6 条同时核对适用的安装信息。现有 SDK 和镜像脚本生成许可材料，用于候选核对；Creator 专用片段及实际制品的分发仍以授权和源码交付核对为准。[SDK 构建](docs/development/sdk-build.md#本地公开候选) · [Web 和镜像构建](demo/standalone/README.md#构建本地镜像归档)
 
 ## Cocos 的 MIT 片段
 

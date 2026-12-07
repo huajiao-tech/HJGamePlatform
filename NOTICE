@@ -1,9 +1,9 @@
 HJGamePlatform
 
-The first-party files identified in REUSE.toml are attributed to the Game
-Platform contributors and licensed under LGPL-2.1-only. See LICENSE for the
-Free Software Foundation's license text and LICENSE-SCOPE.md for the exact
-scope of this grant.
+Project-authored files are attributed to the Game Platform contributors.
+REUSE.toml identifies the files covered by LGPL-2.1-only and GPL-3.0-only.
+See LICENSE, LICENSES/GPL-3.0-only.txt, and LICENSE-SCOPE.md for the terms
+and their scope.
 
 Third-party notices are preserved in third_party/licenses/ and where they
 accompany the relevant files or build outputs. See third_party/README.md
@@ -12,8 +12,23 @@ is in android/sdk/licenses/LICENSE-Android-NDK-Toolchain.txt and is packaged in
 the SDK AAR's classes.jar as META-INF/NDK-toolchain-NOTICE.txt.
 
 The three games record asset origins and hashes in their respective manifests.
-See LICENSE-SCOPE.md for their licensing status and for the source record of
-the recovered billiards implementation.
+See LICENSE-SCOPE.md for their licensing status.
+
+Billiards C++ core
+
+core/src/pose_physics.cpp includes adaptations of tailuge/billiards at
+c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2 (tailuge and billiards contributors),
+licensed under GNU GPL version 3.
+Upstream: https://github.com/tailuge/billiards
+The adaptation is present in the first public commit, eb33072 (2026-12-04).
+It translates TypeScript physics to C++, adapts the table and parameters,
+and integrates the 200 Hz simulation and event interface.
+The adapted work is distributed under GPL-3.0-only. See
+LICENSES/GPL-3.0-only.txt and LICENSE-SCOPE.md.
+
+The applyQuat implementation corresponds to three.js r158, src/math/Vector3.js.
+Copyright © 2010-2023 three.js authors. The MIT text is preserved in
+third_party/licenses/three-r158-MIT.txt.
 
 Historical Cocos Creator notice for the former Harmony host page implementation
 

@@ -11,10 +11,17 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT_LICENSE = "LGPL-2.1-only"
-SCOPE = "See LICENSE-SCOPE.md for the project grant, third-party terms, and pending files."
+BILLIARDS_LICENSE = "GPL-3.0-only"
+SCOPE = "The projectLicense applies to the LGPL-marked files. See LICENSE-SCOPE.md for the file and artifact scope, third-party terms, and pending permissions."
 MANIFEST_PATH = "licenses/manifest.json"
 PRIVATE_INPUT = "server/internal/auth/company_environment.go"
 PROJECT_LICENSE_FILE = f"LICENSES/{PROJECT_LICENSE}.txt"
+BILLIARDS_LICENSE_FILE = f"LICENSES/{BILLIARDS_LICENSE}.txt"
+BILLIARDS_FILES = (BILLIARDS_LICENSE_FILE, "third_party/licenses/three-r158-MIT.txt")
+BILLIARDS_ARTIFACTS = {
+    "android-sdk", "ios-sdk", "harmony-sdk", "web-billiards",
+    "standalone-app-image", "worker-image",
+}
 CREATOR_NATIVE_TERMS = "LICENSES/LicenseRef-Cocos-Creator-Native-Template.txt"
 PROJECT_FILES = ("LICENSE", "NOTICE", "LICENSE-SCOPE.md", "REUSE.toml", PROJECT_LICENSE_FILE)
 COCOS_FILES = (
@@ -67,6 +74,8 @@ def load(artifact, root=ROOT):
     if (root / PRIVATE_INPUT).exists():
         raise ValueError("Build public license metadata from the exported public source tree")
     paths = (*PROJECT_FILES, "third_party/README.md", *DEPENDENCY_FILES[artifact])
+    if artifact in BILLIARDS_ARTIFACTS:
+        paths += BILLIARDS_FILES
     files = {path: (root / path).read_bytes() for path in paths}
     if not all(files.values()) or files["LICENSE"] != files[PROJECT_LICENSE_FILE]:
         raise ValueError("License metadata has empty files or mismatched LGPL license texts")
@@ -88,6 +97,14 @@ def stage(destination, artifact, files):
         "artifact": artifact,
         "files": {name: digest(data) for name, data in sorted(files.items())},
     }
+    if artifact in BILLIARDS_ARTIFACTS:
+        document["components"] = {
+            "billiards": {
+                "license": BILLIARDS_LICENSE,
+                "licenseFile": BILLIARDS_LICENSE_FILE,
+                "noticeFile": "NOTICE",
+            },
+        }
     if source_commit is not None:
         document["sourceArchiveCommit"] = source_commit
 

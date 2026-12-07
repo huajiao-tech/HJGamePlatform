@@ -49,6 +49,8 @@ shutil.copytree(r / 'third_party', dest / 'third_party')
 shutil.copytree(r / 'assets/audio', dest / 'audio')
 shutil.copy2(r / 'docs/h5-preview.md', dest / 'README.md')
 shutil.copy2(r / 'docs/h5-network-preview.md', dest / 'NETWORK.md')
+subprocess.run(['python3', str(r / 'scripts/public_license_metadata.py'),
+                '--if-public', 'web-billiards', str(dest)], check=True)
 manifest={'version':'0.3.0-preview','scope':'Local billiards Web preview',
  'sourceCommit':subprocess.check_output(['git','-C',str(r),'rev-parse','HEAD'],text=True).strip(),
  'trackedSourceDirty':bool(subprocess.check_output(['git','-C',str(r),'status','--porcelain','--untracked-files=no'],text=True).strip()),

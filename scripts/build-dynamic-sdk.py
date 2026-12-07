@@ -270,11 +270,18 @@ def main():
         license_metadata = public_license_metadata.stage(output, profile, license_files)
         sbom['name'] = 'Game Platform SDK distribution'
         sbom['packages'].append({
-            'name':'Game Platform project-owned files listed in LICENSE-SCOPE.md',
+            'name':'Game Platform LGPL-2.1-only files listed in REUSE.toml',
             'SPDXID':'SPDXRef-GamePlatformCoveredProject', 'versionInfo':commit,
             'downloadLocation':'NOASSERTION', 'filesAnalyzed':False,
             'licenseDeclared':public_license_metadata.PROJECT_LICENSE, 'licenseConcluded':'NOASSERTION',
             'sourceInfo':f'{public_license_metadata.SCOPE} See {public_license_metadata.MANIFEST_PATH}.',
+        })
+        sbom['packages'].append({
+            'name':'Billiards C++ core', 'SPDXID':'SPDXRef-BilliardsCore', 'versionInfo':commit,
+            'downloadLocation':'NOASSERTION', 'filesAnalyzed':False,
+            'licenseDeclared':public_license_metadata.BILLIARDS_LICENSE,
+            'licenseConcluded':public_license_metadata.BILLIARDS_LICENSE,
+            'sourceInfo':'Adaptations of tailuge/billiards and the three.js MIT notice are documented in licenses/NOTICE and licenses/LICENSE-SCOPE.md.',
         })
         for package in sbom['packages']:
             package.setdefault('licenseDeclared','NOASSERTION')
