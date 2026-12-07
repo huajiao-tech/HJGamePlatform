@@ -48,7 +48,9 @@ def public_source_link(source_url: str | None) -> tuple[str, str | None]:
 
 def stage_public_package(module: Path, license_files: dict[str, bytes], source_link: str,
                          source_commit: str | None, repository: str | None) -> tuple[dict, dict[str, bytes]]:
-    fields = {'author': {'name': 'Game Platform contributors'}, 'license': public_license_metadata.PROJECT_LICENSE}
+    project_license = public_license_metadata.PROJECT_LICENSE
+    billiards_license = public_license_metadata.BILLIARDS_LICENSE
+    fields = {'author': {'name': 'Game Platform contributors'}, 'license': f'{billiards_license} AND {project_license}'}
     if repository:
         fields['repository'] = repository
     package_path = module/'oh-package.json5'
@@ -58,14 +60,18 @@ def stage_public_package(module: Path, license_files: dict[str, bytes], source_l
     commit_line = f'源码提交 `{source_commit}`。\n' if source_commit else ''
     readme = (
         '# 游戏平台 Harmony SDK\n\n'
-        '作者 Game Platform contributors。项目自有代码采用 `LGPL-2.1-only`，许可证正文见 [LICENSE](LICENSE)。\n\n'
+        f'作者 Game Platform contributors。桌球 C++ 内核采用 `{billiards_license}`，'
+        f'项目中标记 `{project_license}` 的源码沿用该许可。正文与署名见 [LICENSE](LICENSE)。\n\n'
         f'[对应源码与构建说明](<{source_link}>)。{commit_line}\n'
-        '本地候选的源码 ZIP 与 HAR 随同交付。源码中的 `LICENSE-SCOPE.md` 记录适用许可及待确认的 Creator 条款。\n'
+        '随 HAR 提供同一候选的完整对应源码和构建脚本。libcocos.so 编入桌球内核和 Creator 专用片段，'
+        '分发前需确认这些片段的授权与 GPLv3 兼容。源码中的 `LICENSE-SCOPE.md` 记录适用范围。\n'
         '版本变更见 [CHANGELOG.md](CHANGELOG.md)。第三方组件沿用各自条款。运行时声明见 '
         '[THIRD_PARTY_NOTICES.txt](src/main/resources/rawfile/Resources/THIRD_PARTY_NOTICES.txt)。\n'
     )
     documents = {
-        'LICENSE': license_files['LICENSE'],
+        'LICENSE': b'\n\n'.join(
+            license_files[name] for name in ('NOTICE', *public_license_metadata.BILLIARDS_FILES, 'LICENSE')
+        ),
         'README.md': readme.encode('utf-8'),
         'CHANGELOG.md': (ROOT/'harmony/har/CHANGELOG.md').read_bytes(),
     }

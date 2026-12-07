@@ -2,6 +2,8 @@
 
 | Component | Version/source | Use/license |
 |---|---|---|
+| tailuge/billiards | [`c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2`](https://github.com/tailuge/billiards/tree/c1b1cf7ddf73c872cb9acf0a8a7af3fa43306cb2) | Adapted physics in `core/src/pose_physics.cpp`. [GPLv3](../LICENSES/GPL-3.0-only.txt), [attribution](../NOTICE), and [distribution scope](../LICENSE-SCOPE.md#桌球物理内核). |
+| three.js | [r158](https://github.com/mrdoob/three.js/blob/r158/src/math/Vector3.js#L250-L269) | Vector quaternion rotation in the same core. [Original MIT notice](licenses/three-r158-MIT.txt). |
 | Cocos Creator | 3.8.8 official archive; URL + observed SHA-256 in toolchain lock | Local authoring/build tool; not committed/distributed |
 | Cocos engine | bundled revision `411f98df047c25902f93440d4b22925c2fb65461` | Scene template + embedded native runtime; [MIT notice](licenses/cocos-engine-MIT.txt) and [Tremolo BSD-3-Clause notice](licenses/cocos-external/sources/tremolo/NOTICE) |
 | SocketRocket | Creator 3.8.8 external sources, individual hashes in `ios/sdk/Dynamic/engine-inputs.json` | iOS Core WebSocket backend. [BSD license](licenses/ios/socketrocket/LICENSE), [Square and Facebook attribution](licenses/ios/socketrocket/NOTICE.txt), and [upstream PATENTS](../LICENSES/LicenseRef-SocketRocket-Patent-Grant.txt). |

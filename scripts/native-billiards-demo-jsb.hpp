@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Game Platform contributors
-// SPDX-License-Identifier: LGPL-2.1-only
+// SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 
 #include "bindings/jswrapper/SeApi.h"

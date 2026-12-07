@@ -67,7 +67,6 @@ path = [
   "demo/standalone/compose/*.dockerignore",
   "demo/standalone/compose/build-images.sh",
   "demo/standalone/compose/worker-build-args.sh",
-  "scripts/native-billiards-demo-jsb.hpp",
   "scripts/build-worker-dependencies.sh",
   "demo/standalone/compose/compose.yaml",
   "demo/standalone/compose/compose.harmony.yaml",
@@ -163,7 +162,6 @@ path = [
   "android/cocos-core/src/main/kotlin/dev/gameplatform/sdk/internal/ResolvedContent.kt",
   "android/cocos-core/src/main/kotlin/dev/gameplatform/sdk/internal/RuntimeInfoView.kt",
   "android/cocos-core/src/main/kotlin/dev/gameplatform/sdk/internal/RuntimePlatform.kt",
-  "android/billiards-capability/src/main/kotlin/dev/gameplatform/billiards/*.kt",
   "android/gomoku-capability/src/main/kotlin/dev/gameplatform/gomoku/*.kt",
   "android/platform-client/src/main/java/dev/billiards/sdk/GameViewLayout.kt",
   "ios/sdk/Core/Sources/**/*.swift",
@@ -351,14 +349,9 @@ path = [
   "server/tests/platformexternal/room_control_process_test.go",
   "server/tests/platformexternal/room_controls_test.go",
   "server/worker/CMakeLists.txt",
-  "server/worker/deployment_environment.hpp",
-  "server/worker/log.hpp",
-  "server/worker/main.cpp",
   "server/worker/prediction_fixture.cpp",
   "server/worker/prediction_tests.cpp",
   "server/worker/resting_pocket_tests.cpp",
-  "server/worker/service.cpp",
-  "server/worker/service.hpp",
   "server/worker/test_support.hpp",
   "server/worker/tests.cpp",
   "watermelon-server/.gitignore",
@@ -485,7 +478,6 @@ path = [
   "android/sdk/consumer-rules.pro",
   "android/sdk/src/main/AndroidManifest.xml",
   "android/sdk/src/main/cpp/CMakeLists.txt",
-  "android/sdk/src/main/cpp/bridge.cpp",
   "android/sdk/src/main/java/dev/billiards/sdk/BilliardsSdk.java",
   "android/sdk/src/main/java/dev/billiards/sdk/CoreDiagnostics.java",
   "android/sdk/src/main/java/dev/billiards/sdk/GameSession.java",
@@ -546,8 +538,6 @@ path = [
   "ios/dev-support/LocalGameDelivery.swift",
   "ios/dev-support/Package.swift",
   "ios/dev-support/Tests/LocalGameDeliveryTests.swift",
-  "ios/sdk/Billiards/HJBilliardsCapability.h",
-  "ios/sdk/Billiards/HJBilliardsCapability.mm",
   "ios/sdk/CMakeLists.txt",
   "ios/sdk/Core/Native/HJGameCore.h",
   "ios/sdk/Core/Native/HJGameNativeRuntime.mm",
@@ -830,30 +820,8 @@ path = [
   "cocos-watermelon/tsconfig.platform-client.json",
   "core/CMakeLists.txt",
   "core/cmake/VerifySimulation.cmake",
-  "core/include/billiards/c_api.h",
-  "core/include/billiards/cue_placement.hpp",
-  "core/include/billiards/eight_ball.hpp",
-  "core/include/billiards/match.h",
-  "core/include/billiards/physics_parameters.hpp",
-  "core/include/billiards/pocket_geometry.hpp",
-  "core/include/billiards/pose_physics.hpp",
-  "core/include/billiards/practice.h",
-  "core/include/billiards/practice_pose.h",
-  "core/include/billiards/prediction.hpp",
-  "core/include/billiards/simulation_context.hpp",
-  "core/include/billiards/simulation_id.h",
-  "core/include/billiards/table.hpp",
   "core/simulation-id.json",
   "core/simulation-policy.json",
-  "core/src/c_api.cpp",
-  "core/src/eight_ball.cpp",
-  "core/src/match.cpp",
-  "core/src/pose_physics.cpp",
-  "core/src/practice.cpp",
-  "core/src/prediction.cpp",
-  "core/src/table.cpp",
-  "core/tools/layout.cpp",
-  "core/tools/replay.cpp",
   "game/.gitignore",
   "game/assets/launcher.meta",
   "game/assets/launcher/Launcher.scene",
@@ -1364,7 +1332,6 @@ path = [
   "scripts/build-wasm.sh",
   "scripts/instantiate-billiards-wasm.mjs",
   "scripts/hjgame/billiards_wasm.py",
-  "core/src/web_client.cpp",
   "tests/simulation/client-wasm.cjs",
   "game/tests/cpp-simulation.test.cjs",
   "game/assets/scripts/simulation/PoseRows.ts.meta",
@@ -1538,6 +1505,46 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Game Platform contributors"
 SPDX-License-Identifier = "LGPL-2.1-only"
+
+# Project-authored sources of the GPLv3 billiards core, capabilities, and Worker.
+[[annotations]]
+path = [
+  "android/billiards-capability/src/main/kotlin/dev/gameplatform/billiards/*.kt",
+  "android/sdk/src/main/cpp/bridge.cpp",
+  "core/include/billiards/*",
+  "core/src/c_api.cpp",
+  "core/src/eight_ball.cpp",
+  "core/src/match.cpp",
+  "core/src/practice.cpp",
+  "core/src/prediction.cpp",
+  "core/src/table.cpp",
+  "core/src/web_client.cpp",
+  "core/tools/*.cpp",
+  "ios/sdk/Billiards/HJBilliardsCapability.h",
+  "ios/sdk/Billiards/HJBilliardsCapability.mm",
+  "scripts/native-billiards-demo-jsb.hpp",
+  "server/worker/deployment_environment.hpp",
+  "server/worker/log.hpp",
+  "server/worker/main.cpp",
+  "server/worker/service.cpp",
+  "server/worker/service.hpp",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Game Platform contributors"
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# The GPLv3 core contains a three.js MIT portion. See NOTICE and LICENSE-SCOPE.md.
+[[annotations]]
+path = "core/src/pose_physics.cpp"
+precedence = "closest"
+SPDX-FileCopyrightText = ["tailuge and billiards contributors", "2010-2023 three.js authors", "2026 Game Platform contributors"]
+SPDX-License-Identifier = "GPL-3.0-only AND MIT"
+
+[[annotations]]
+path = "third_party/licenses/three-r158-MIT.txt"
+precedence = "closest"
+SPDX-FileCopyrightText = "2010-2023 three.js authors"
+SPDX-License-Identifier = "MIT"
 
 # Third-party source terms and original attribution.
 [[annotations]]
