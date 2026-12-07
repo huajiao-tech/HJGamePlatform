@@ -1,5 +1,4 @@
-// The standalone Web exports use the same scoped Cocos runtime events as the
-// game Bundles. Only the current same-origin iframe receives its launch state.
+// Only the current same-origin iframe receives its launch state.
 export class RuntimeAdapter {
   constructor(container) {
     this.container = container;

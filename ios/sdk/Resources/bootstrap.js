@@ -1,4 +1,3 @@
-// Installed only in the iOS SDK resource bundle, before Cocos starts the scene.
 (function (g) {
   g.billiardsEmbeddedSDK = true;
   // Creator exports the AudioPlayer module even without an AudioSource in the

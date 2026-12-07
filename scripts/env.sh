@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Source this file. Use an explicitly configured shared Creator installation.
+# Source this file.
 BILLIARDS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if ! BILLIARDS_CREATOR="$(python3 "$BILLIARDS_ROOT/scripts/hjgame/creator.py")"; then
   return 1 2>/dev/null || exit 1

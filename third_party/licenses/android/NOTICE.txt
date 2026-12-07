@@ -3,6 +3,26 @@ Android Core AAR third-party notices
 
 These components ship with Android Core. The Apache License, Version 2.0 is included at LICENSES/Apache-2.0.txt in the companion license directory. The renamed Java packages and JNI symbols retain their upstream notices.
 
+CocosVideoView.java
+------------------
+Copyright (C) 2006 The Android Open Source Project
+Copyright (c) 2014-2016 Chukong Technologies Inc.
+Copyright (c) 2017-2018 Xiamen Yaji Software Co., Ltd.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/platform/android/java/src/com/cocos/lib/CocosVideoView.java
+
 Android Game SDK
 ----------------
 Cocos-bundled game-sdk.jar and the GameActivity.cpp and gametextinput.cpp adaptation inputs.

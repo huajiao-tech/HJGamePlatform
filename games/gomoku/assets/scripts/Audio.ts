@@ -1,5 +1,4 @@
 // H5 owns only its game mix. Never mute a page/host-wide AudioContext.
-// Cocos 3.8.8 AudioSource.stop() cannot stop its fire-and-forget one-shots.
 export class WebSoundBank {
     private buffers = new Map<number, AudioBuffer>();
     private voices = new Set<AudioBufferSourceNode>();

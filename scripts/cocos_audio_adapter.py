@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from public_license_metadata import split_cocos_file_header
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -78,10 +80,10 @@ def stage(engine, output, apple=False):
             raise ValueError('Pinned Cocos audio source changed: ' + relative)
         target = output / source.name
         target.parent.mkdir(parents=True, exist_ok=True)
-        result = transform(source.read_text())
-        if not target.exists() or target.read_text() != result:
-            target.write_text(result)
-        records.append({'source': relative, 'sha256': digest, 'adaptedSha256': hashlib.sha256(result.encode()).hexdigest()})
+        _, result = split_cocos_file_header(transform(source.read_text()).encode())
+        if not target.exists() or target.read_bytes() != result:
+            target.write_bytes(result)
+        records.append({'source': relative, 'sha256': digest, 'adaptedSha256': hashlib.sha256(result).hexdigest()})
     return records
 
 

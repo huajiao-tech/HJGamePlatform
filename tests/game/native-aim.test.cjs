@@ -1,4 +1,3 @@
-// Real input/authority handlers and real Wasm aim geometry; Cocos rendering is mocked.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.resolve(__dirname, '../..');

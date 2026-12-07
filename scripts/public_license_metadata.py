@@ -56,6 +56,24 @@ DEPENDENCY_FILES = {
 }
 
 
+def split_cocos_file_header(source: bytes) -> tuple[bytes, bytes]:
+    """Return the vendor notice and source body separately."""
+    content = source.removeprefix(b"\xef\xbb\xbf")
+    header, end, body = content.partition(b"*/")
+    if (end and header.lstrip().startswith(b"/*") and b"copyright" in header.lower()
+            and (re.search(rb"\b(?:cocos|creator|yaji)\b|cocos2d", header, re.I) or "雅基".encode() in header)):
+        bom = source[:len(source) - len(content)]
+        return header + end, bom + body.lstrip(b"\r\n")
+    return b"", source
+
+
+def strip_cocos_file_header(path: Path) -> bytes:
+    header, body = split_cocos_file_header(path.read_bytes())
+    if header:
+        path.write_bytes(body)
+    return header
+
+
 def enabled():
     setting = os.environ.get("GAME_PLATFORM_PUBLIC_DISTRIBUTION", "0")
     if setting not in ("0", "1"):

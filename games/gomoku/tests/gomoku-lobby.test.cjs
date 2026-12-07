@@ -1,5 +1,4 @@
-// Exercise the actual lobby renderer and touch handlers. Browser QA separately
-// verifies Cocos hit testing against the visible avatar/+ artwork.
+// Exercise the actual lobby renderer and touch handlers.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const ts=require(path.join(root,'node_modules/typescript'));

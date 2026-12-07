@@ -1,4 +1,3 @@
-# Included after the Creator-generated iOS target. Keep the installed engine intact.
 get_filename_component(BILLIARDS_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 get_target_property(demo_sources ${CC_EXECUTABLE_NAME} SOURCES)
 list(FILTER demo_sources EXCLUDE REGEX "/(ViewController\\.(mm|h)|service/SDKWrapper\\.(m|h))$")

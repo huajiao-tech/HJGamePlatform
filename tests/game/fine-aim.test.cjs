@@ -1,4 +1,3 @@
-// Shared native fine-aim control: actual component methods with isolated Cocos/network doubles.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
