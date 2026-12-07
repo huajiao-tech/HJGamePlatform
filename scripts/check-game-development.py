@@ -20,7 +20,10 @@ def check_project(filename, kind):
         raise SystemExit('The game toolchain is inconsistent: ' + definition['gameId'])
     if not isinstance(package.get('scripts', {}).get('test'), str) or not any((filename.parent / 'tests').glob('*.test.cjs')):
         raise SystemExit('A game must carry its actual tests: ' + definition['gameId'])
-    return {'kind': kind, 'gameId': definition['gameId'], 'runtimeSourceCommit': definition['runtimeSourceCommit']}
+    result = {'kind': kind, 'gameId': definition['gameId']}
+    field = 'minSdkVersion' if project.is_independent(definition) else 'runtimeSourceCommit'
+    result[field] = definition[field]
+    return result
 
 
 def main():
@@ -28,8 +31,7 @@ def main():
     parser.add_argument('configs', nargs='*', type=Path, help='Optional external game.config.json paths; no bundled game is required')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='hjgame-template-check-') as temporary:
-        # This is a schema fixture, not a claim that a published Runtime exists.
-        template = project.initialize(Path(temporary) / 'sample-game', 'sample-game', '0' * 40)
+        template = project.initialize(Path(temporary) / 'sample-game', 'sample-game', minimum='0.4.1')
         results = [check_project(template, 'template')]
     results.extend(check_project(filename.resolve(strict=True), 'external-project') for filename in args.configs)
     print(json.dumps({'projects': results, 'runtimeReady': 'not-executed', 'publicationAllowed': False}, indent=2))

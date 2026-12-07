@@ -12,7 +12,9 @@
 ./hjgame build --config games/example-game/frontend/creator/game.config.json --platform all-native --variant release
 ```
 
-资源 ZIP 和构建记录写入各游戏工程下的 `dist/hjgame/independent/<variant>/<资源版本>/`。维护者可用 `./hjgame kit --profile independent --output <工具包.tar.gz>` 从干净提交生成工具包，游戏工程通过 `./hjgame setup --kit <工具包.tar.gz> --sha256 <实际摘要>` 安装。Android 导出需要本机 SDK/NDK，Harmony 导出可通过 `OHOS_SDK_ROOT` 指定工具链。
+资源 ZIP 和构建记录写入各游戏工程下的 `dist/hjgame/independent/<variant>/<资源版本>/`。维护者可用 `./hjgame kit --output <工具包.tar.gz>` 从干净提交生成工具包，游戏工程通过 `./hjgame setup --kit <工具包.tar.gz> --sha256 <实际摘要>` 安装。Android 导出需要本机 SDK/NDK，Harmony 导出可通过 `OHOS_SDK_ROOT` 指定工具链。
+
+固定 Runtime 的工程可用 `hjgame init` 的 `--runtime` 选项初始化，工具包通过 `kit --profile legacy --runtime <Runtime SHA> --output <工具包.tar.gz>` 生成。目标 SDK 须声明支持 schema 4 并达到资源的最低 SDK 版本。已有旧资源需用 schema 4 重新构建并登记，再升级消费它们的宿主。
 
 ## 构建资源
 

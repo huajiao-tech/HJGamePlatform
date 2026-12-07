@@ -167,21 +167,18 @@ struct GameManifest {
     let gameID: String
     let version: String
     let platform: String?
-    let engineBuildID: String
     let runtimeAPI: Int
     let bundle: String
     let scene: String
-    let capabilities: [String: Int]
     let files: [String: FileSpec]
     let minSdkVersion: String?
     let schemaVersion: Int
 
     init(_ bytes: Data) throws {
         let root = try ContentJSON.read(bytes, code: .packageFormat, maximum: Int(ContentRules.maxFile))
-        schemaVersion = Int(try root.integer("schemaVersion", minimum: 3, maximum: 4))
+        schemaVersion = Int(try root.integer("schemaVersion", minimum: 4, maximum: 4))
         let common: Set<String> = ["schemaVersion", "gameId", "version", "runtimeApiVersion", "bundleName", "entryScene", "files"]
-        try root.exact(schemaVersion == 3 ? common.union(["platform", "engineBuildId", "requiredCapabilities"]) : common,
-                       optional: schemaVersion == 3 ? ["minSdkVersion"] : ["platform", "minSdkVersion"])
+        try root.exact(common, optional: ["platform", "minSdkVersion"])
         if root.names.contains("minSdkVersion") {
             let minimum = try root.string("minSdkVersion")
             try root.check(SdkVersion.valid(minimum), "Invalid minSdkVersion")
@@ -192,11 +189,9 @@ struct GameManifest {
         try root.check(ContentRules.matches(version, ContentRules.semver), "Invalid package version")
         platform = root.names.contains("platform") ? try root.string("platform") : nil
         try root.check(platform.map { ["android", "ios", "harmony"].contains($0) } ?? true, "Invalid package platform")
-        engineBuildID = schemaVersion == 3 ? try ContentRules.engine(root) : ""
         runtimeAPI = Int(try root.integer("runtimeApiVersion", maximum: Int64(Int32.max)))
         bundle = try ContentRules.identifier(root, "bundleName")
         scene = try ContentRules.identifier(root, "entryScene")
-        capabilities = schemaVersion == 3 ? try ContentRules.capabilities(root) : [:]
         let declared = try root.objects("files")
         try root.check(!declared.isEmpty && declared.count < ContentRules.maxEntries, "Invalid package entry count")
         var files: [String: FileSpec] = [:], names: Set<String> = []

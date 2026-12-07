@@ -75,21 +75,16 @@ class DemoHostTests(unittest.TestCase):
     def test_missing_duplicate_and_unsafe_input_rejected(self):
         for rows, mode, selected in [(self.rows(), 'selected', ['missing']), (self.rows() + self.rows(), 'all', []), (self.rows()[:1], 'all', []), ([dict(gameId='../escape', platform='android')], 'all', [])]:
             with self.assertRaises(ValueError): demo.choose(rows, mode, selected)
-    def fixture(self, root, platform='android', *, minimum=None):
+    def fixture(self, root, platform='android', *, minimum='0.4.1'):
         folder = root / 'bundle'; folder.mkdir()
         (folder / 'index.js').write_text('// neutral example')
         definition = dict(gameId='sample-game', version='1.0.0', entryScene='assets/Main.scene')
         # The writer removes assets/ from configured entryScene.
         (folder / 'cc.config.json').write_bytes(bundle.encoded(dict(name='sample-game', deps=[], scenes={'db://assets/sample-game/Main.scene': 'scene'}, hasPreloadScript=True)))
         sdk = dict(engineBuildId='test-engine-' + platform, sourceCommit='a' * 40,
-                   sdkVersion='0.4.2', supportedPackageSchemas=[3, 4])
-        if minimum is not None:
-            definition['minSdkVersion'] = minimum
-            record = bundle.write_package(folder, definition, platform, None, root / 'out')
-        else:
-            definition['requiredCapabilities'] = [dict(id='cocos.lifecycle', apiVersion=1)]
-            record = bundle.write_package(folder, definition, platform, sdk['engineBuildId'], root / 'out')
-            record['runtimeSourceCommit'] = sdk['sourceCommit']
+                   sdkVersion='0.4.2', supportedPackageSchemas=[4])
+        definition['minSdkVersion'] = minimum
+        record = bundle.write_package(folder, definition, platform, None, root / 'out')
         return record, sdk
     def test_full_archive_validation_and_wrong_runtime(self):
         with tempfile.TemporaryDirectory() as temp:

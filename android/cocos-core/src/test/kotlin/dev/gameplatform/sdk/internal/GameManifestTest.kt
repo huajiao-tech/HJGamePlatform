@@ -16,7 +16,7 @@ class GameManifestTest {
 
     @Test fun neutralSchema4UsesTheSameIdentityAndMinimumRules() {
         val value = org.json.JSONObject(json).put("schemaVersion", 4).put("minSdkVersion", "0.4.1")
-        value.remove("platform"); value.remove("engineBuildId"); value.remove("requiredCapabilities")
+        value.remove("platform")
         val manifest = GameManifest.parse(value.toString().toByteArray())
         assertNull(manifest.platform)
         val game = PackageFixtures.game(byteArrayOf())
@@ -25,7 +25,6 @@ class GameManifestTest {
         assertThrows(SdkError::class.java) { GameManifest.parse(value.toString().toByteArray()).requireIdentity(game, game.artifacts.getValue("android"), 1, "android", true) }
         value.put("platform", org.json.JSONObject.NULL)
         reject(value.toString())
-        reject(org.json.JSONObject(json).also { it.remove("platform") }.toString())
     }
 
     @Test fun parsesZeroLengthFileAndImmutableDeclarations() {
@@ -36,8 +35,8 @@ class GameManifestTest {
     }
 
     @Test fun requiresExactFieldTypesAndLimits() {
-        for ((original, replacement) in listOf("\"schemaVersion\":3" to "\"schemaVersion\":2",
-            "\"schemaVersion\":3" to "\"schemaVersion\":3,\"schemaVersion\":3",
+        for ((original, replacement) in listOf("\"schemaVersion\":4" to "\"schemaVersion\":3",
+            "\"schemaVersion\":4" to "\"schemaVersion\":4,\"schemaVersion\":4",
             "\"runtimeApiVersion\":1" to "\"runtimeApiVersion\":true",
             "\"platform\":\"android\"" to "\"platform\":\"web\"",
             "\"size\":0" to "\"size\":16777217", "\"size\":0" to "\"size\":-1",
@@ -75,7 +74,6 @@ class GameManifestTest {
         val artifact = game.artifacts.getValue("android")
         val manifest = GameManifest.parse(json.toByteArray())
         manifest.requireIdentity(game, artifact, 1, "android")
-        manifest.copy(engineBuildId = "different-historical-engine").requireIdentity(game, artifact, 1, "android")
         val variants = listOf(manifest.copy(gameId = "other"), manifest.copy(version = "1.0.4"), manifest.copy(platform = "ios"),
             manifest.copy(bundle = "other"),
             manifest.copy(scene = "other"))

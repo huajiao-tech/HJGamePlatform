@@ -28,12 +28,11 @@ final class PlatformLocalDeliveryTests: XCTestCase {
     private func folder(_ game: String) -> URL { usb.appendingPathComponent("games/\(game)") }
     private func zip(_ game: String = "probe", version: String = "1.0.0", minimum: String? = nil) throws -> Data {
         let files = [PackageZIPTests.Spec(name: "bundle/cc.config.json", data: Data("{}".utf8)), PackageZIPTests.Spec(name: "bundle/index.js", data: Data("export {};".utf8))]
-        var manifest: [String: Any] = ["schemaVersion": 3, "gameId": game, "version": version, "platform": "ios", "engineBuildId": "legacy-engine", "runtimeApiVersion": 1,
-                                     "bundleName": game, "entryScene": "Main", "requiredCapabilities": [],
+        var manifest: [String: Any] = ["schemaVersion": 4, "gameId": game, "version": version, "platform": "ios", "runtimeApiVersion": 1,
+                                     "bundleName": game, "entryScene": "Main",
                                      "files": files.map { ["path": $0.name, "size": $0.data.count, "sha256": ContentDisk.sha($0.data)] }]
         if let minimum = minimum {
-            manifest["schemaVersion"] = 4; manifest["minSdkVersion"] = minimum
-            manifest.removeValue(forKey: "platform"); manifest.removeValue(forKey: "engineBuildId"); manifest.removeValue(forKey: "requiredCapabilities")
+            manifest["minSdkVersion"] = minimum
         }
         return try PackageZIPTests.makeArchive([.init(name: "manifest.json", data: JSONSerialization.data(withJSONObject: manifest, options: [.sortedKeys]))] + files)
     }

@@ -39,11 +39,10 @@ final class DeliveryEngineTests: XCTestCase {
         try engine.prepare(HJGameRequest(gameID: "probe", launchID: "entry", contentSource: HJResolvedContent(catalogURL: URL(string: "https://example.test/catalog")!, catalogChannel: "test")), token: token, state: state)
     }
     private func catalog(_ revision: Int = 30, version: String = "1.0.0", status: String = "active", required: [[String: Any]] = [],
-                         engineID: String = "engine", missing: Bool = false, runtimeAPI: Int = 1, platform: String = "ios", signingKey: P256.Signing.PrivateKey? = nil, schema: Int = 3, minimum: Any? = nil) throws {
+                         engineID: String = "engine", missing: Bool = false, runtimeAPI: Int = 1, platform: String = "ios", signingKey: P256.Signing.PrivateKey? = nil, minimum: Any? = nil) throws {
         let files = [PackageZIPTests.Spec(name: "bundle/cc.config.json", data: Data("{}".utf8)), PackageZIPTests.Spec(name: "bundle/index.js", data: Data("export {};".utf8))]
-        var manifest: [String: Any] = ["schemaVersion": schema, "gameId": "probe", "version": version, "platform": platform, "engineBuildId": engineID, "runtimeApiVersion": runtimeAPI,
-            "bundleName": "probe", "entryScene": "Main", "requiredCapabilities": required, "files": files.map { ["path": $0.name, "size": $0.data.count, "sha256": ContentDisk.sha($0.data)] }]
-        if schema == 4 { manifest.removeValue(forKey: "engineBuildId"); manifest.removeValue(forKey: "requiredCapabilities") }
+        var manifest: [String: Any] = ["schemaVersion": 4, "gameId": "probe", "version": version, "platform": platform, "runtimeApiVersion": runtimeAPI,
+            "bundleName": "probe", "entryScene": "Main", "files": files.map { ["path": $0.name, "size": $0.data.count, "sha256": ContentDisk.sha($0.data)] }]
         if let minimum = minimum { manifest["minSdkVersion"] = minimum }
         let zip = try PackageZIPTests.makeArchive([.init(name: "manifest.json", data: JSONSerialization.data(withJSONObject: manifest, options: [.sortedKeys]))] + files)
         let artifact: (String) -> [String: Any] = { ["platform": $0, "engineBuildId": engineID, "packageUrl": "https://example.test/\(version).zip", "archiveSize": zip.count, "archiveSha256": ContentDisk.sha(zip)] }
@@ -76,8 +75,8 @@ final class DeliveryEngineTests: XCTestCase {
     func testServerSelectedContentDoesNotRequireHostCapabilityRegistration() throws {
         try catalog(33, required: [["id": "game.new", "apiVersion": 42]], engineID: "server-selected-engine")
         let prepared = try prepare()
-        XCTAssertEqual(prepared.installed.manifest.capabilities["game.new"], 42)
-        XCTAssertEqual(prepared.installed.manifest.engineBuildID, "server-selected-engine")
+        XCTAssertEqual(prepared.installed.selection.game.capabilities["game.new"], 42)
+        XCTAssertEqual(prepared.installed.selection.artifact.engineBuildID, "server-selected-engine")
         XCTAssertEqual(transport.calls, 1)
         prepared.installed.close()
     }
@@ -155,22 +154,22 @@ final class DeliveryEngineTests: XCTestCase {
         XCTAssertTrue(try disk.children(disk.root.appendingPathComponent("staging")).isEmpty)
     }
 
-    func testBothManifestFormatsAndOptionalMinimumUseTheSameCachePipeline() throws {
-        for schema in [3, 4] { for minimum: String? in [nil, "0.4.0", "0.4.1"] {
-            try catalog(schema: schema, minimum: minimum)
+    func testSchema4AndOptionalMinimumUseTheSameCachePipeline() throws {
+        for minimum: String? in [nil, "0.4.0", "0.4.1"] {
+            try catalog(minimum: minimum)
             let before = transport.calls
             let first = try prepareDirect()
-            XCTAssertEqual(first.installed.manifest.schemaVersion, schema)
+            XCTAssertEqual(first.installed.manifest.schemaVersion, 4)
             XCTAssertEqual(first.installed.manifest.minSdkVersion, minimum)
             let directory = first.installed.directory; first.installed.close()
             let cached = try prepareDirect()
             XCTAssertEqual(cached.installed.directory.path, directory.path); cached.installed.close()
             XCTAssertEqual(transport.calls, before + 1)
-        } }
+        }
     }
     func testInsufficientSDKDoesNotFallBackToOlderKnownGoodPackage() throws {
         try knownGood()
-        try catalog(31, version: "1.0.1", schema: 4, minimum: "999.999.999")
+        try catalog(31, version: "1.0.1", minimum: "999.999.999")
         XCTAssertThrowsError(try prepare()) { XCTAssertEqual(($0 as? GameError)?.code, .incompatibleRuntime) }
         XCTAssertEqual(transport.calls, 1)
     }

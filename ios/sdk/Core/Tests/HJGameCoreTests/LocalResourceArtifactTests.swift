@@ -2,11 +2,11 @@ import Foundation
 import XCTest
 @testable import HJGameCore
 
-/// Runs only with an explicitly supplied, unchanged historical ZIP directory.
-final class LegacyPackageCompatibilityTests: XCTestCase {
+/// Runs with explicitly supplied schema 4 game resource records.
+final class LocalResourceArtifactTests: XCTestCase {
     private final class NoCatalog: NSObject, HJCatalogProvider {
         func loadCatalog(_ url: URL, maximumBytes: Int) throws -> Data {
-            XCTFail("Direct legacy ZIP loading must not fetch a catalog")
+            XCTFail("Direct ZIP loading must not fetch a catalog")
             throw GameError(.catalogNetwork, "Unexpected catalog")
         }
     }
@@ -50,46 +50,12 @@ final class LegacyPackageCompatibilityTests: XCTestCase {
             let request = try HJGameRequest(gameID: gameID, launchID: "local-artifact", contentSource: source)
             let first = try engine.prepare(request, token: OperationToken(), state: { _, _, _ in })
             XCTAssertEqual(first.installed.manifest.version, row["version"] as? String)
-            XCTAssertNil(first.installed.manifest.minSdkVersion)
+            XCTAssertEqual(first.installed.manifest.schemaVersion, 4)
+            XCTAssertEqual(first.installed.manifest.minSdkVersion, row["minSdkVersion"] as? String)
             let installed = first.installed.directory.path; first.installed.close()
             let cached = try engine.prepare(request, token: OperationToken(), state: { _, _, _ in })
             XCTAssertEqual(cached.installed.directory.path, installed); cached.installed.close()
             XCTAssertEqual(transport.calls, 1)
-        }
-    }
-    func testUnchangedRepositoryDistributedIOSPackagesPrepareAndReopen() throws {
-        guard let path = ProcessInfo.processInfo.environment["HJGAME_LEGACY_ZIP_ROOT"] else {
-            throw XCTSkip("Supply a frozen historical ZIP directory to run the artifact compatibility check")
-        }
-        let directory = URL(fileURLWithPath: path, isDirectory: true)
-        let entries = try XCTUnwrap(FileManager.default.enumerator(at: directory, includingPropertiesForKeys: nil))
-        let files = entries.compactMap { $0 as? URL }.filter { $0.pathExtension == "zip" }.sorted { $0.path < $1.path }
-        XCTAssertEqual(files.count, 2, "This fixture is the two-game iOS 0.3.5-5 repository distribution")
-        let expected = ["cb3c7e981b7675ee07bfca89bcb325c7484eebe451b62c8c422a89890210b4d1": "billiards",
-                        "3a37ceac2e7f1279a148046b0dc4b38aa0f09c78a6ebd58d4f624b72d92be3ba": "gomoku"]
-        for zip in files {
-            let bytes = try Data(contentsOf: zip), hash = ContentDisk.sha(bytes)
-            XCTAssertEqual(hash, zip.deletingPathExtension().lastPathComponent)
-            let gameID = try XCTUnwrap(expected[hash], "Unknown baseline ZIP")
-            let cache = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
-                .appendingPathComponent("gp041-legacy-\(UUID().uuidString)")
-            defer { try? FileManager.default.removeItem(at: cache) }
-            let disk = try ContentDisk(cache), transport = Transport(bytes)
-            let config = HJGameConfig(cacheQuotaBytes: 256 * 1024 * 1024,
-                catalogProvider: NoCatalog(), packageTransport: transport, telemetrySink: nil)
-            let engine = DeliveryEngine(config: config, catalogs: nil, packages: PackageStore(disk: disk, catalogs: nil))
-            let source = try HJResolvedContent(resourceURL: URL(string: "https://example.test/\(hash).zip")!,
-                size: Int64(bytes.count), sha256: hash, platform: "ios")
-            let request = try HJGameRequest(gameID: gameID, launchID: "frozen-legacy", contentSource: source)
-            let first = try engine.prepare(request, token: OperationToken(), state: { _, _, _ in })
-            XCTAssertEqual(first.installed.manifest.schemaVersion, 3)
-            XCTAssertNil(first.installed.manifest.minSdkVersion)
-            try engine.markReady(first.installed, token: OperationToken())
-            let installed = first.installed.directory.path; first.installed.close()
-            let cached = try engine.prepare(request, token: OperationToken(), state: { _, _, _ in })
-            XCTAssertEqual(cached.installed.directory.path, installed); cached.installed.close()
-            XCTAssertEqual(transport.calls, 1)
-            XCTAssertEqual(ContentDisk.sha(try Data(contentsOf: zip)), hash, "Never mutate the baseline ZIP")
         }
     }
 }

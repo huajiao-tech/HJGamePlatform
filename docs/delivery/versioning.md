@@ -74,4 +74,4 @@ Android `HJGameSdk.sdkVersion()`（内部构建常量）与 iOS `HJGameSDK.sdkVe
 
 iOS Pod 分发候选采用 `M.F.B-x`，其中 x 是同一基础版本递增的正整数。根 VERSION 保存三端公开 SDK 版本及最低版本比较使用的三段值；只有 iOS Pod 分发链路读取根 SDK_DISTRIBUTION_VERSION，含其 Framework 归档、暂存、校验和候选 tag。Framework 短版本为 M.F.B、构建号为 x，Pod 保留完整候选号。Android 和 Harmony 使用 VERSION；Harmony 不再维护独立候选文件。游戏 context.sdkVersion 也只使用 VERSION。
 
-0.4.1 开发目标为 VERSION=0.4.1、Pod 候选=0.4.1-1；这是源码目标，不表示已发布。历史候选及已保存快照身份不改写，已存在 tag 不覆盖。包内 minSdkVersion 与 SDK VERSION 比较；schema3/4 缺声明走兼容读取，有声明但非法报格式错误。构建端的 legacy 模式继续输出旧 schema3 字段集合，显式 sdk-versioned 模式输出 schema4 且必须声明最低版本。详见[构建与资源交付](../development/build-and-resources.md)。
+0.4.1 开发目标为 VERSION=0.4.1、Pod 候选=0.4.1-1；这是源码目标，不表示已发布。历史候选及已保存快照身份不改写，已存在 tag 不覆盖。当前资源构建生成 schema 4 ZIP，并写入用于和 SDK VERSION 比较的 minSdkVersion。已有 schema 4 资源可省略该字段。详见[构建与资源交付](../development/build-and-resources.md)。

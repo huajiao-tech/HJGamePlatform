@@ -446,7 +446,7 @@ test('Facade preserves generic game commands and normalizes host volume for Coco
   assert.equal(result, 0); assert.equal(f.dispatches.at(-1).payload.enabled, false);
   await c.notifyStateChange('app_common_game_sound_volume', '{"volume":101}', code => { result = code; }); assert.equal(result, 2001);
 });
-test('real content pipeline verifies Bundle/cache and optional SDK minimum across both formats', async () => {
+test('real content pipeline verifies Bundle/cache and optional SDK minimum for schema 4', async () => {
   const os = require('node:os'), temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'harmony-content-test-'));
   const sha = value => crypto.createHash('sha256').update(value).digest('hex');
   let transportCode = 0, httpStatus = 200, shortBody = false, writeFailure = false, interruptExtract = false;
@@ -462,8 +462,8 @@ test('real content pipeline verifies Bundle/cache and optional SDK minimum acros
   };
   const files = { 'bundle/index.js': 'module code', 'bundle/cc.config.json': '{}' };
   function archive(overrides = {}) {
-    const manifest = { schemaVersion: 3, gameId: 'new-probe', version: '1.0.0', platform: 'harmony', engineBuildId: 'engine', runtimeApiVersion: 1,
-      bundleName: 'new-probe', entryScene: 'Main', requiredCapabilities: [{ id: 'cocos.audio', apiVersion: 1 }],
+    const manifest = { schemaVersion: 4, gameId: 'new-probe', version: '1.0.0', runtimeApiVersion: 1,
+      bundleName: 'new-probe', entryScene: 'Main',
       files: Object.entries(files).map(([name, data]) => ({ path: name, size: Buffer.byteLength(data), sha256: sha(data) })), ...overrides };
     return { manifest, bytes: zip([['manifest.json', 0, JSON.stringify(manifest)], ...Object.entries(files).map(([name, data]) => [name, 0, data])]) };
   }
@@ -544,68 +544,60 @@ test('real content pipeline verifies Bundle/cache and optional SDK minimum acros
       assert.equal(observed.at(-1).sourceRetryable,false,'RCP callback wrapping cannot convert storage or a short body into a retryable network error');
     }
     shortBody=false; writeFailure=false;
-    current = archive({ engineBuildId: 'other-engine' }); content = make();
-    await content.prepare(selected(), 'new-probe', 'engine'); await content.close();
-    current = archive({ requiredCapabilities: [{ id: 'game.new.native', apiVersion: 1 }] }); content = make();
-    await content.prepare(selected(), 'new-probe', 'engine'); await content.close();
+    for (const invalid of [{ schemaVersion: 3 }, { engineBuildId: 'other-engine' }, { requiredCapabilities: [] }]) {
+      current = archive(invalid); content = make();
+      await assert.rejects(content.prepare(selected(), 'new-probe', 'engine'), /resource_manifest/); await content.close();
+    }
     // A high minimum in an invalid ZIP must not create a persistent version refusal.
     const receiptPath=path.join(temporary,'game-platform-v2/content/new-probe.incompatible.json');
     if(fs.existsSync(receiptPath))fs.unlinkSync(receiptPath);
     current=archive({minSdkVersion:'9.0.0',files:current.manifest.files.map((item,index)=>index===0?{...item,sha256:'0'.repeat(64)}:item)});
     content=make();await assert.rejects(content.prepare(selected(),'new-probe','engine'),/resource_file_hash_mismatch/);await content.close();
     assert.equal(fs.existsSync(receiptPath),false,'full inventory verification precedes trusted refusal creation');
-    for (const schemaVersion of [3, 4]) {
-      const shape = schemaVersion === 4 ? { schemaVersion, engineBuildId: undefined, requiredCapabilities: undefined } : { schemaVersion };
-      for (const minSdkVersion of [undefined, '0.4.0', '0.4.1']) {
-        current = archive({ ...shape, minSdkVersion, runtimeApiVersion: 2 }); content = make();
-        await content.prepare(selected(), 'new-probe', 'different-runtime'); await content.close();
-      }
-      current = archive({ ...shape, minSdkVersion: '0.4.2' }); content = make();
-      await assert.rejects(content.prepare(selected(), 'new-probe', 'engine'), /SDK upgrade required/); await content.close();
-      assert.equal(stages.at(-1), 'fatal_error');
-      assert.equal(reports.at(-1).key, 'RUNTIME_INCOMPATIBLE'); assert.equal(reports.at(-1).sourceRetryable, false);
-      const trustedReceipt=JSON.parse(fs.readFileSync(receipt,'utf8'));
-      assert.deepEqual(trustedReceipt,{formatVersion:2,gameId:'new-probe',platform:'harmony',sha256:sha(current.bytes),size:current.bytes.length,minSdkVersion:'0.4.2'});
-      const rejectedTransfers = transfers;
-      content = make();
-      await assert.rejects(content.prepare(selected(), 'new-probe', 'engine'), /SDK upgrade required/); await content.close();
-      assert.equal(transfers, rejectedTransfers, 'the same authorized incompatible ZIP is not downloaded again');
-      assert.equal(reports.at(-1).key, 'RUNTIME_INCOMPATIBLE');
-      buildInfo.SDK_VERSION = '0.4.2'; content = make();
-      await content.prepare(selected(), 'new-probe', 'engine'); await content.close();
-      const installedArchive = path.join(temporary, 'game-platform-v2/content', sha(current.bytes) + '.zip');
-      buildInfo.SDK_VERSION = '0.4.1'; content = make();
-      await assert.rejects(content.prepare(selected(), 'new-probe', 'engine'), /SDK upgrade required/); await content.close();
-      assert(fs.existsSync(installedArchive), 'version rejection preserves a valid cache');
-      assert.equal(reports.at(-1).key, 'RUNTIME_INCOMPATIBLE');
-      for (const minSdkVersion of [null, '', true, 3, '00.3.0', '0.3.0-1', '0.3.0\n']) {
-        current = archive({ ...shape, minSdkVersion }); content = make();
-        await assert.rejects(content.prepare(selected(), 'new-probe', 'engine'), /resource_min_sdk_invalid/); await content.close();
-      }
+    for (const minSdkVersion of [undefined, '0.4.0', '0.4.1']) {
+      current = archive({ minSdkVersion, runtimeApiVersion: 2 }); content = make();
+      await content.prepare(selected(), 'new-probe', 'different-runtime'); await content.close();
+    }
+    current = archive({ minSdkVersion: '0.4.2' }); content = make();
+    await assert.rejects(content.prepare(selected(), 'new-probe', 'engine'), /SDK upgrade required/); await content.close();
+    assert.equal(stages.at(-1), 'fatal_error');
+    assert.equal(reports.at(-1).key, 'RUNTIME_INCOMPATIBLE'); assert.equal(reports.at(-1).sourceRetryable, false);
+    const trustedReceipt=JSON.parse(fs.readFileSync(receipt,'utf8'));
+    assert.deepEqual(trustedReceipt,{formatVersion:2,gameId:'new-probe',platform:'harmony',sha256:sha(current.bytes),size:current.bytes.length,minSdkVersion:'0.4.2'});
+    const rejectedTransfers = transfers;
+    content = make();
+    await assert.rejects(content.prepare(selected(), 'new-probe', 'engine'), /SDK upgrade required/); await content.close();
+    assert.equal(transfers, rejectedTransfers, 'the same authorized incompatible ZIP is not downloaded again');
+    assert.equal(reports.at(-1).key, 'RUNTIME_INCOMPATIBLE');
+    buildInfo.SDK_VERSION = '0.4.2'; content = make();
+    await content.prepare(selected(), 'new-probe', 'engine'); await content.close();
+    const installedArchive = path.join(temporary, 'game-platform-v2/content', sha(current.bytes) + '.zip');
+    buildInfo.SDK_VERSION = '0.4.1'; content = make();
+    await assert.rejects(content.prepare(selected(), 'new-probe', 'engine'), /SDK upgrade required/); await content.close();
+    assert(fs.existsSync(installedArchive), 'version rejection preserves a valid cache');
+    assert.equal(reports.at(-1).key, 'RUNTIME_INCOMPATIBLE');
+    for (const minSdkVersion of [null, '', true, 3, '00.3.0', '0.3.0-1', '0.3.0\n']) {
+      current = archive({ minSdkVersion }); content = make();
+      await assert.rejects(content.prepare(selected(), 'new-probe', 'engine'), /resource_min_sdk_invalid/); await content.close();
     }
     for (const inputName of ['HJGAME_LOCAL_RESOURCE_RECORDS', 'HJGAME_PRODUCTION_RESOURCE_RECORDS']) {
       if (!process.env[inputName]) continue;
       const records = JSON.parse(fs.readFileSync(process.env[inputName], 'utf8')).records.filter(row => row.platform === 'harmony');
       assert.equal(records.length, 2);
-      const oldStubs = {...osStubs}; delete oldStubs['./SDKBuildInfo'];
-      const oldLoad = loader(oldStubs, clock(), path.join(root, 'build/gp041/legacy-harmony-source'));
-      const OldContent = oldLoad('./PlatformContent').PlatformContent, oldRuntime = oldLoad('./SDKBuildInfo').RUNTIME_BUILD_ID;
       for (const record of records) {
         const manifest = JSON.parse(require('node:child_process').execFileSync('python3', ['-c', 'import zipfile,sys; print(zipfile.ZipFile(sys.argv[1]).read("manifest.json").decode())', record.package], {encoding:'utf8'}));
         current = {manifest, bytes:fs.readFileSync(record.package), diskArchive:record.package};
         assert.equal(sha(current.bytes), record.archiveSha256);
-        for (const Content of [PlatformContent, OldContent]) {
-          const before = transfers;
-          content = new Content({filesDir:path.join(temporary, Content === OldContent ? 'published-old' : 'new-sdk')}, () => {});
-          const runtime = Content === OldContent ? oldRuntime : 'gp041-current-runtime';
-          const first = await content.prepare(selected(), record.gameId, runtime); await content.close();
-          assert.equal(first.manifest.version, record.version);
-          content = new Content({filesDir:path.join(temporary, Content === OldContent ? 'published-old' : 'new-sdk')}, () => {});
-          await content.prepare(selected(), record.gameId, runtime); await content.close();
-          assert.equal(transfers, before + 1, 'the actual package reopens from verified cache');
-        }
+        const before = transfers;
+        const installedContent = make();
+        const installed = await installedContent.prepare(selected(), record.gameId, 'current-runtime');
+        assert.equal(installed.manifest.schemaVersion, 4);
+        assert.equal(installed.manifest.version, record.version);
+        assert.equal(installed.manifest.minSdkVersion, record.minSdkVersion);
+        await installedContent.close();
+        content = make(); await content.prepare(selected(), record.gameId, 'current-runtime'); await content.close();
+        assert.equal(transfers, before + 1, 'the actual package reopens from verified cache');
       }
-      console.log(inputName === 'HJGAME_LOCAL_RESOURCE_RECORDS' ? 'Validated both actual Harmony game ZIPs on the published old HAR reader and new SDK reader' : 'Validated both unchanged production Harmony ZIPs on the published old HAR reader and new SDK reader');
     }
     current = archive(); content = make(); const before = extracts;
     await assert.rejects(content.prepare({ ...selected(), sha256: '0'.repeat(64) }, 'new-probe', 'engine'), /resource_hash_mismatch/); await content.close();

@@ -229,7 +229,7 @@ def main() -> None:
     engine_id = compat.engine_identity(commit, 'harmony', variant, compiler)
     version = read_public(ROOT)
     distribution = version  # Harmony uses VERSION; Pod candidates are iOS-only.
-    manifest = dict(schema=3, sdkVersion=version, supportedPackageSchemas=[3, 4], sdkDistributionVersion=distribution, hostContract=2, compileOnly=False,
+    manifest = dict(schema=3, sdkVersion=version, supportedPackageSchemas=[4], sdkDistributionVersion=distribution, hostContract=2, compileOnly=False,
         launcherSHA256=hashlib.sha256(export_bytes).hexdigest(),
         platform='harmony', minimumAPI=14, compileAPI=lock['harmonyTargetApi'], compileSDK=compiler['harmonyNativeSdk'],
         engineBuildId=engine_id, soundCapability=True)
@@ -303,5 +303,5 @@ def main() -> None:
         'dependencies':{'libcocos.so':'file:./src/main/cpp/types/libcocos'},'metadata':{'workers':['./src/main/ets/workers/cocos_worker.ets']}},indent=2)+'\n')
     engine = Path(os.environ['COCOS_CREATOR']).parents[1]/'Resources/resources/3d/engine'
     stage_third_party_notices(raw, engine, Path(os.environ.get('OHOS_SDK_ROOT', '')), public)
-    print('Prepared V2 HAR: platform=harmony, min API14, Cocos WSS/audio, schema3/4 resources and schema3 environments')
+    print('Prepared V2 HAR: platform=harmony, min API14, Cocos WSS/audio, schema4 resources and schema3 environments')
 if __name__ == '__main__': main()

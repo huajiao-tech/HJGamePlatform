@@ -20,4 +20,4 @@ Debug 支持网络目录、USB 和包内示例。Release 使用与 SDK 匹配的
 
 使用项目锁定的 JDK、Android SDK 和 NDK，目标为 API 29+、arm64。Debug 默认内置桌球和五子棋。用 `-PhjDemoExamples=minimal` 构建只验证生命周期的示例，或用 `-PhjDemoExamples=all` 打包本次兼容记录中的所有游戏。双端记录的游戏、版本和入口须一致。Release 索引只提供匹配的网络预设。
 
-从源码根目录运行 `python3 -m unittest discover -s tests -p test_demo_host.py`。测试用临时签名密钥校验 schema 4 资源进入 Android Demo 的流程，也验证 schema 3、双端记录匹配和资源摘要。
+从源码根目录运行 `python3 -m unittest discover -s tests -p test_demo_host.py`。测试用临时签名密钥校验 schema 4 资源进入 Android Demo 的流程，并验证双端记录匹配和资源摘要。

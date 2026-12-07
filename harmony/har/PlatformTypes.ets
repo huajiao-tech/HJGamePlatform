@@ -91,8 +91,7 @@ export interface GPManifest {
 export interface GPResource { url: string; size: number; sha256: string; platform: string; }
 export interface GPRemoteGame { mg_id: string; name: string; module: string; module_version: string; content_game_id: string; sdk_version: string; resource?: GPResource; }
 export interface GPContentFile { path: string; size: number; sha256: string; }
-export interface GPContentManifest { schemaVersion: number; gameId: string; version: string; platform?: string; engineBuildId?: string; minSdkVersion?: string; runtimeApiVersion: number; bundleName: string; entryScene: string; requiredCapabilities?: GPContentCapability[]; files: GPContentFile[]; }
-export interface GPContentCapability { id: string; apiVersion: number; }
+export interface GPContentManifest { schemaVersion: number; gameId: string; version: string; platform?: string; minSdkVersion?: string; runtimeApiVersion: number; bundleName: string; entryScene: string; files: GPContentFile[]; }
 export interface GPPreparedContent { root: string; manifest: GPContentManifest; }
 export interface GPLoading { stage: string; completedBytes: number; totalBytes: number; retryable: boolean; error_report?: GPErrorReport; }
 export interface GPRuntimeState { uid?: string; state: string; value: Object; }

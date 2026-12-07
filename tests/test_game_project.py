@@ -170,7 +170,7 @@ class GameProjectTest(unittest.TestCase):
                 name='sample', deps=[], hasPreloadScript=True,
                 scenes={'db://assets/sample/Main.scene': 'scene-id'})))
             (folder / 'index.js').write_text('game bundle fixture')
-            definition = dict(gameId='sample', version='1.3.12', entryScene='assets/Main.scene',
+            definition = dict(gameId='sample', version='1.3.12', entryScene='assets/Main.scene', minSdkVersion='0.4.1',
                               requiredCapabilities=[dict(id='game.future', apiVersion=42)])
             records = [bundle.write_package(folder, definition, platform, 'runtime-' + platform, root / 'out')
                        for platform in ('android', 'ios')]
@@ -178,10 +178,10 @@ class GameProjectTest(unittest.TestCase):
                 self.assertEqual(record['requiredCapabilities'], [])
                 with zipfile.ZipFile(record['package']) as archive:
                     manifest = json.loads(archive.read('manifest.json'))
-                if record['platform'] == 'ios':
-                    self.assertEqual(manifest['requiredCapabilities'], [])
-                else:
-                    self.assertNotIn('requiredCapabilities', manifest)
+                self.assertEqual(manifest['schemaVersion'], 4)
+                self.assertNotIn('requiredCapabilities', manifest)
+                self.assertNotIn('engineBuildId', manifest)
+                self.assertNotIn('platform', manifest)
             shared = ('gameId', 'version', 'entryBundle', 'entryScene', 'requiredCapabilities')
             self.assertEqual({k: records[0][k] for k in shared}, {k: records[1][k] for k in shared})
 
@@ -293,7 +293,8 @@ class GameProjectTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary).resolve(); commit='a'*40; folder=root/commit/'android/debug'; folder.mkdir(parents=True)
             manifest=dict(sourceCommit=commit,trackedSourceDirty=False,platform='android',variant='debug',
-                engineBuildId='fixed',runtimeCompatibility=dict(schemaVersion=1,sourceInputs={}),files={})
+                engineBuildId='fixed',sdkVersion='0.4.1',supportedPackageSchemas=[4],
+                runtimeCompatibility=dict(schemaVersion=1,sourceInputs={}),files={})
             for name in ('cocos-core','billiards-capability','platform-client'):
                 raw=name.encode(); filename=name+'-debug.aar'; (folder/filename).write_bytes(raw)
                 manifest['files'][filename]=dict(bytes=len(raw),sha256=bundle.digest(raw))

@@ -30,17 +30,15 @@ Android 正常 V2 依赖同源同 variant 的 `cocos-core`、`billiards-capabili
 
 ## 游戏资源清单与 SDK 版本
 
-本节无平台schema4支持针对更新后的0.4.1制品；此前同版本号制品不因此获得该能力。SDK读取能力与游戏源码迁移分别管理：当前分支两款旧adapter继续使用现有ZIP/legacy，游戏音频、网络和布局实现由主线维护。已有冻结schema4 ZIP仍可读取；线上通用ZIP切换按实际制品覆盖单独验收。
-
-0.4.1 读取 schema 3 和 schema 4，解析后归一化为同一个准备结果，继续复用原会话、Runtime、Launcher 和 Bundle/场景入口。schema 3 保留其历史字段形状和必需平台；schema 4 可省略 platform，不使用 engineBuildId/requiredCapabilities，若声明 platform 仍检查目标一致；未知格式或缺少其他必要资源字段仍失败。
+当前 SDK 仅接受 schema 4 游戏资源 ZIP。已有旧资源需以新资源版本重新打包并登记。清单可省略 platform。若声明 platform，SDK 会校验目标平台。Runtime 来源、引擎身份和 Native 能力记录在 SDK、构建记录或签名目录中。
 
 | 包内 minSdkVersion | SDK 行为 |
 | --- | --- |
-| 字段不存在 | 作为旧包兼容情形，跳过最低版本比较 |
+| 字段不存在 | 已有 schema 4 资源可省略此字段，读取时跳过最低版本比较 |
 | 合法三段 M.F.B | 与根 VERSION 派生的实际 SDK 版本逐段按整数比较；相等或更高继续，否则报不兼容 |
 | 存在但为空、null、类型或格式错误 | 格式错误，不能进入缺字段兼容分支 |
 
-三段各为 0–999，不接受前导零或候选后缀。资源 version、schemaVersion、SDK VERSION、Pod 候选号分别保留原义。最低版本不足在启动脚本前拒绝，旧签名目录加载也不能以另一份 LKG 绕过这一拒绝。包内 engineBuildId 不再与已安装 SDK 作通用能力强配对；旧签名目录仍验证游戏/资源版本/Bundle/场景一致，不再因它的 engineBuildId 或能力列表与 ZIP 不相等独立拒绝；SDK 构建来源、制品完整性及 Native 计算契约证明仍保留。
+三段各为 0–999，不接受前导零或候选后缀。资源 version、schemaVersion、SDK VERSION、Pod 候选号分别保留原义。最低版本不足在启动脚本前拒绝，旧签名目录加载也不能以另一份 LKG 绕过这一拒绝。签名目录仍校验游戏、资源版本、Bundle 和场景的一致性。SDK 构建来源、制品完整性及 Native 计算契约继续按配套制品验证。
 
 Native 将根 VERSION 放入可选 context.sdkVersion，游戏可用 `api.context().sdkVersion` 读取；旧 SDK 未提供时得到缺失值，不能伪造 0.0.0 或据此承诺支持所有历史 SDK。该信息出口与 SDK 读取包内 minSdkVersion 是两个方向。只有 iOS Pod 分发链路（包括其 Framework 归档与校验）读取独立候选版本文件；候选号不传入游戏。
 

@@ -65,10 +65,9 @@ function fixture(t, enabled = true) {
   function mode(value) { fs.mkdirSync(usbRoot, { recursive: true }); fs.writeFileSync(path.join(usbRoot, 'mode.json'), JSON.stringify({ mode: value })); }
   function zip(game, version = '1.0.0', minimum) {
     const files = { 'bundle/cc.config.json': '{}', 'bundle/index.js': 'export {};' };
-    const manifest = { schemaVersion: minimum === undefined ? 3 : 4, gameId: game, version, runtimeApiVersion: 1, bundleName: game, entryScene: 'Main',
+    const manifest = { schemaVersion: 4, gameId: game, version, runtimeApiVersion: 1, bundleName: game, entryScene: 'Main',
       files: Object.entries(files).map(([name, data]) => ({ path: name, size: Buffer.byteLength(data), sha256: hash(data) })) };
-    if (minimum === undefined) Object.assign(manifest, { platform: 'harmony', engineBuildId: 'historical-engine', requiredCapabilities: [] });
-    else manifest.minSdkVersion = minimum;
+    if (minimum !== undefined) manifest.minSdkVersion = minimum;
     return cp.execFileSync('python3', ['-c', 'import sys,json,io,zipfile; v=json.load(sys.stdin); b=io.BytesIO(); z=zipfile.ZipFile(b,"w"); [z.writestr(k,s) for k,s in v.items()]; z.close(); sys.stdout.buffer.write(b.getvalue())'],
       { input: JSON.stringify({ 'manifest.json': JSON.stringify(manifest), ...files }) });
   }
@@ -177,7 +176,8 @@ test('unchanged production Harmony ZIPs pass the actual local prepare/cache path
     f.stage(row.gameId, bytes, 1, row.version);
     const first = await f.prepare(row.gameId, bytes);
     assert.equal(first.prepared.manifest.version, row.version);
-    assert.equal(first.prepared.manifest.minSdkVersion, undefined);
+    assert.equal(first.prepared.manifest.schemaVersion, 4);
+    assert.equal(first.prepared.manifest.minSdkVersion, row.minSdkVersion);
     await first.content.close();
     const cached = await f.prepare(row.gameId, bytes); assert.equal(cached.content.cacheHit, true); await cached.content.close();
     assert.deepEqual(fs.readFileSync(row.package), bytes, 'The baseline ZIP must remain unchanged');

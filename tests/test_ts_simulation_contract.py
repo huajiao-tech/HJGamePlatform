@@ -87,7 +87,7 @@ class BilliardsBundleContractTests(unittest.TestCase):
                 raw = b'fixture'
                 target.write_bytes(raw)
                 files[name] = {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
-            manifest = dict(sourceCommit=commit, trackedSourceDirty=False, platform='ios', variant='release',
+            manifest = dict(sourceCommit=commit, trackedSourceDirty=False, platform='ios', variant='release', sdkVersion='0.4.1', supportedPackageSchemas=[4],
                             engineBuildId=runtime.legacy.engine_identity(commit, 'ios', 'release', json.loads(lock)),
                             runtimeCompatibility={'schemaVersion': 1, 'sourceInputs': {'fixture': True}}, files=files)
             (sdk / 'manifest.json').write_text(json.dumps(manifest))

@@ -237,7 +237,7 @@ def main():
     native_contract=importlib.util.module_from_spec(native_spec);native_spec.loader.exec_module(native_contract)
     read=lambda name: (ROOT/name).read_bytes()
     provenance={'schemaVersion':1,'sourceCommit':commit,'sourceDirty':dirty,'trackedSourceDirty':dirty,
-       'sdkVersion':read_public(ROOT),'supportedPackageSchemas':[3,4],'hostContract':2,'platform':'harmony','variant':args.variant,
+       'sdkVersion':read_public(ROOT),'supportedPackageSchemas':[4],'hostContract':2,'platform':'harmony','variant':args.variant,
        'minimumAPI':14,'compileAPI':lock['harmonyTargetApi'],'compileSDK':compiler['harmonyNativeSdk'],
        'engineBuildId':compat.engine_identity(commit,'harmony',args.variant,compiler),
        'runtimeCompatibility':runtime_proof,

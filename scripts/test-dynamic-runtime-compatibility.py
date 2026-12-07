@@ -62,6 +62,7 @@ class RuntimeCompatibilityTest(unittest.TestCase):
         self.sdk = self.root / 'sdk'
         self.sdk.mkdir()
         self.manifest = dict(sourceCommit=self.runtime_commit, trackedSourceDirty=False, platform='android', variant='debug',
+                             sdkVersion='0.4.1', supportedPackageSchemas=[4],
                              engineBuildId=runtime.engine_identity(self.runtime_commit, 'android', 'debug', self.toolchain),
                              runtimeCompatibility=runtime.proof(self.source, self.runtime_commit, self.project, 'android'), files={})
         for name in ('cocos-core', 'billiards-capability', 'gomoku-capability', 'platform-client'):
@@ -99,7 +100,10 @@ class RuntimeCompatibilityTest(unittest.TestCase):
         self.assertEqual(records[0]['runtimeSourceCommit'], self.runtime_commit)
         self.assertEqual(records[0]['engineBuildId'], self.manifest['engineBuildId'])
         with zipfile.ZipFile(records[0]['package']) as archive:
-            self.assertEqual(json.loads(archive.read('manifest.json'))['engineBuildId'], self.manifest['engineBuildId'])
+            manifest = json.loads(archive.read('manifest.json'))
+        self.assertEqual(manifest['schemaVersion'], 4)
+        self.assertEqual(manifest['minSdkVersion'], '0.4.1')
+        self.assertNotIn('engineBuildId', manifest)
 
     def test_native_launcher_features_toolchain_and_unknown_input_changes_require_new_sdk(self):
         for name in ('android/Core.cpp', 'game/assets/launcher/Launcher.ts', 'game/assets/launcher.meta',
@@ -230,12 +234,16 @@ class CatalogChannelTest(unittest.TestCase):
         self.records = []
         for platform, source in [('android', 'a' * 40), ('ios', 'b' * 40)]:
             engine = runtime.engine_identity('c' * 40, platform, 'debug', {'androidNdk': '28.0.13004108'})
-            manifest = dict(gameId='billiards', version='2.0.0', platform=platform, engineBuildId=engine,
-                            entryScene='EmbeddingProbe', requiredCapabilities=[dict(id='cocos.lifecycle', apiVersion=1)])
+            manifest = dict(schemaVersion=4, gameId='billiards', version='2.0.0',
+                            entryScene='EmbeddingProbe', runtimeApiVersion=1, bundleName='billiards',
+                            minSdkVersion='0.4.1', files=[])
             package = self.root / f'{platform}.zip'
             with zipfile.ZipFile(package, 'w') as archive:
                 archive.writestr('manifest.json', json.dumps(manifest))
-            self.records.append(dict(manifest, sourceCommit=source, variant='debug', entryBundle='billiards',
+            self.records.append(dict(gameId=manifest['gameId'], version=manifest['version'], entryScene=manifest['entryScene'],
+                                     platform=platform, engineBuildId=engine, variant='debug', sourceCommit=source,
+                                     packageFormat='sdk-versioned', minSdkVersion=manifest['minSdkVersion'],
+                                     entryBundle=manifest['bundleName'], requiredCapabilities=[],
                                      archiveSize=package.stat().st_size, archiveSha256=runtime.file_sha256(package),
                                      package=str(package), packageUrl=f'https://example.invalid/{platform}.zip'))
         self.records_path = self.root / 'records.json'
@@ -256,6 +264,18 @@ class CatalogChannelTest(unittest.TestCase):
 
     def test_legacy_remains_explicitly_unscoped(self):
         self.assertNotIn('catalogChannel', self.sign(None))
+
+    def test_catalog_refuses_a_schema3_archive_even_with_an_updated_record(self):
+        row = self.records[0]
+        path = Path(row['package'])
+        with zipfile.ZipFile(path) as archive:
+            manifest = json.loads(archive.read('manifest.json'))
+        manifest['schemaVersion'] = 3
+        with zipfile.ZipFile(path, 'w') as archive:
+            archive.writestr('manifest.json', json.dumps(manifest))
+        row.update(archiveSize=path.stat().st_size, archiveSha256=runtime.file_sha256(path))
+        with self.assertRaisesRegex(ValueError, 'require a schema 4 manifest'):
+            self.sign()
 
     def test_invalid_channel_and_variant_are_rejected(self):
         for channel in ('', 'legacy', 'bad channel', 'a' * 65, '中文', 1):

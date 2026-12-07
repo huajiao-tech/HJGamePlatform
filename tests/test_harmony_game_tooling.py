@@ -62,7 +62,7 @@ class HarmonyGameToolingTest(unittest.TestCase):
         self.sdk.mkdir(parents=True)
         self.har = self.sdk / 'game-platform-v2.har'
         self.har.write_bytes(b'owned HAR identity fixture; not an engine binary')
-        self.manifest = dict(sourceCommit=self.commit, trackedSourceDirty=False, platform='harmony', variant='debug',
+        self.manifest = dict(sourceCommit=self.commit, trackedSourceDirty=False, platform='harmony', variant='debug', sdkVersion='0.4.1', supportedPackageSchemas=[4],
             minimumAPI=14, compileAPI=21, compileSDK='6.0.1.112',
             engineBuildId=runtime.legacy.engine_identity(self.commit, 'harmony', 'debug', self.lock),
             runtimeCompatibility=runtime.legacy.proof(self.source, self.commit, self.export, 'harmony'),
@@ -70,7 +70,7 @@ class HarmonyGameToolingTest(unittest.TestCase):
         self.manifest_path = self.sdk / 'manifest.json'
         self.save_manifest()
         self.definition = dict(adapter='core', gameId='future-game', version='1.0.0',
-            entryScene='assets/scenes/Main.scene', runtimeSourceCommit=self.commit)
+            entryScene='assets/scenes/Main.scene', runtimeSourceCommit=self.commit, minSdkVersion='0.4.1')
 
     def git(self, *args):
         return subprocess.check_output(['git', '-C', str(self.source), *args], text=True, stderr=subprocess.PIPE).strip()
@@ -98,11 +98,13 @@ class HarmonyGameToolingTest(unittest.TestCase):
             'harmony', sdk['engineBuildId'], self.root / 'packages')
         with zipfile.ZipFile(record['package']) as archive:
             metadata = json.loads(archive.read('manifest.json'))
-        self.assertEqual(metadata['platform'], 'harmony')
+        self.assertEqual(metadata['schemaVersion'], 4)
+        self.assertNotIn('platform', metadata)
         self.assertEqual(metadata['gameId'], 'future-game')
-        self.assertEqual(metadata['engineBuildId'], sdk['engineBuildId'])
+        self.assertEqual(record['engineBuildId'], sdk['engineBuildId'])
+        self.assertNotIn('engineBuildId', metadata)
         self.assertEqual(metadata['runtimeApiVersion'], 1)
-        self.assertEqual(metadata['requiredCapabilities'], [])
+        self.assertNotIn('requiredCapabilities', metadata)
 
     def test_changed_content_keeps_fixed_export_and_new_game_discovery_is_not_a_whitelist(self):
         _, sdk = self.verify_sdk()
@@ -230,17 +232,20 @@ class HarmonyGameToolingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Native package path'):
             bundle.write_package(self.data / 'assets/future-game', self.definition, 'harmony', self.manifest['engineBuildId'], self.root / 'packages')
 
-    def test_android_ios_package_bytes_are_unchanged(self):
-        # Compare real ZIP output to the pre-change writer, including manifest fields.
-        baseline = subprocess.check_output(['git', '-C', str(ROOT), 'show', 'HEAD:scripts/hjgame/bundle.py'])
-        namespace = dict(__name__='hjgame.baseline_bundle', __package__='hjgame')
-        exec(compile(baseline, 'baseline_bundle.py', 'exec'), namespace)
-        for platform in ['android', 'ios']:
-            with self.subTest(platform=platform):
-                args = [self.data / 'assets/future-game', self.definition, platform, 'fixed-existing-engine']
-                old = namespace['write_package'](*args, self.root / 'old')
-                new = bundle.write_package(*args, self.root / 'new')
-                self.assertEqual(Path(old['package']).read_bytes(), Path(new['package']).read_bytes())
+    def test_pinned_schema4_archives_share_bytes_without_sharing_platform_identity(self):
+        folder = self.data / 'assets/future-game'
+        records = [
+            bundle.write_package(folder, self.definition, platform, 'engine-' + platform, self.root / 'packages')
+            for platform in ('android', 'ios', 'harmony')
+        ]
+        self.assertEqual(len({record['archiveSha256'] for record in records}), 1)
+        for record in records:
+            self.assertEqual(record['engineBuildId'], 'engine-' + record['platform'])
+        with zipfile.ZipFile(records[0]['package']) as archive:
+            manifest = json.loads(archive.read('manifest.json'))
+        self.assertEqual(manifest['schemaVersion'], 4)
+        self.assertEqual(manifest['minSdkVersion'], '0.4.1')
+        self.assertNotIn('engineBuildId', manifest)
 
     def test_harmony_is_explicit_cli_target_without_changing_existing_all(self):
         for operation in ['doctor', 'build']:
@@ -281,7 +286,7 @@ class HarmonyGameToolingTest(unittest.TestCase):
         self.write(release / 'manifest.json', json.dumps(manifest))
         output = self.root / 'harmony-tools.tar.gz'
         with patch.object(runtime, 'ROOT', self.source), patch.object(project, 'ROOT', self.source):
-            result = kit.build(output, self.commit, self.sdk_root, platforms=('harmony',))
+            result = kit.build(output, self.commit, self.sdk_root, platforms=('harmony',), profile='legacy')
         self.assertEqual(Path(result['archive']), output)
         with tarfile.open(output) as archive:
             names = archive.getnames()
@@ -303,7 +308,7 @@ class HarmonyGameToolingTest(unittest.TestCase):
         self.write(release / 'manifest.json', json.dumps(manifest))
         output = self.root / 'api26-tools.tar.gz'
         with patch.object(runtime, 'ROOT', self.source), patch.object(project, 'ROOT', self.source):
-            kit.build(output, self.commit, self.sdk_root, platforms=('harmony',))
+            kit.build(output, self.commit, self.sdk_root, platforms=('harmony',), profile='legacy')
         extracted = self.root / 'toolkit'
         extracted.mkdir()
         with tarfile.open(output) as archive:
