@@ -1,5 +1,5 @@
-// Package gomoku owns the authoritative freestyle game. It has no Worker or
-// Cocos dependency. Absolute deadlines and selections survive process restart.
+// Package gomoku owns the authoritative freestyle game.
+// Absolute deadlines and selections survive process restart.
 package gomoku
 
 import (

@@ -1,5 +1,3 @@
-// Execute the pinned, adapted Cocos classes; the Native model preserves Cocos
-// stopAll's ID-removal semantics. This is not a real-device audibility claim.
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
 const base = process.argv[2], adapted = process.argv[3];
 const ts = require(base + '/node_modules/typescript');

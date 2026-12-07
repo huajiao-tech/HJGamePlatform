@@ -1,4 +1,3 @@
-/** Opt-in development telemetry. No Cocos, storage, network, or game authority. */
 export const FRAME_PROFILE_STAGES = ["input", "persist", "send", "receive", "protocol", "same_state", "restore", "prediction", "step", "history", "presentation", "network_ui", "update", "nodes", "tools", "draw_submit", "render_prepare", "render_pipeline", "present_tail"] as const;
 export type FrameProfileStage = typeof FRAME_PROFILE_STAGES[number];
 export interface ProfileClock { now(): number; }

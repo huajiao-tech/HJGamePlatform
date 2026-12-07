@@ -28,7 +28,9 @@ Okio 1.15.0 and expansion-zipfile JARs inside the runtime AAR. Their observed
 source JAR hashes are recorded in runtime-jars.json, before namespace isolation
 or AGP packaging. The game-sdk and expansion-zipfile classes use SDK-private
 packages in the embedded build. The [Android Core notices](licenses/android/NOTICE.txt) record the upstream terms and attributions for the same pinned JARs. Native binaries are built from the pinned bundled engine.
-Adapter copies retain original source copyright headers. SDK art is original
+Creator-specific notices for the selected Java and native adapter copies are
+recorded in [the license scope](../LICENSE-SCOPE.md#creator-专用片段及其制品范围).
+SDK art is original
 procedural drawing informed by the supplied screenshot, without copying avatars.
 
 Billiards ships 17 project-generated effects and one original 16-second music

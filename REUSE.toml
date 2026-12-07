@@ -1598,6 +1598,16 @@ SPDX-License-Identifier = "LicenseRef-Cocos-Creator-Native-Template"
 
 # These files contain project changes and upstream portions. See LICENSE-SCOPE.md for the per-source terms.
 [[annotations]]
+path = [
+  "android/cocos-core/src/main/cpp/CoreGame.cpp",
+  "android/runtime/src/main/cpp/EmbeddedGame.cpp",
+  "harmony/har/Game.cpp",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2017-2018 Xiamen Yaji Software Co., Ltd.", "2026 Game Platform contributors"]
+SPDX-License-Identifier = "LicenseRef-Cocos-Creator-Native-Template AND LGPL-2.1-only"
+
+[[annotations]]
 path = "scripts/prepare-embedded-adapter.py"
 precedence = "closest"
 SPDX-FileCopyrightText = ["2010-2012 cocos2d-x.org", "2013-2016 Chukong Technologies Inc.", "2017-2018 Xiamen Yaji Software Co., Ltd.", "2017-2023 Xiamen Yaji Software Co., Ltd.", "2019-2023 Xiamen Yaji Software Co., Ltd.", "2021-2023 Xiamen Yaji Software Co., Ltd.", "2026 Game Platform contributors"]

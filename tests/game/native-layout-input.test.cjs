@@ -1,4 +1,3 @@
-// Exercise the shipped component handlers with the centered Cocos UI camera.
 // Screen pixels, design/UI coordinates and node world coordinates are distinct.
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');

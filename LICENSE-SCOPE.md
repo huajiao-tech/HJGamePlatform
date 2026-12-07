@@ -4,7 +4,7 @@
 
 [REUSE.toml](REUSE.toml) 以 `LGPL-2.1-only` 标记已核实的自研文件，包括平台和游戏服务端、各端 SDK 的自研代码、独立大厅、部署示例、三个游戏的自研模块、项目文档及来源明确的原创素材。项目文件使用 `2026 Game Platform contributors` 署名。文件的具体授权见其 SPDX 声明及 REUSE 标注。[许可证正文](LICENSE) · [SPDX 标识及说明](https://spdx.org/licenses/LGPL-2.1-only.html)
 
-Gradle Wrapper 沿用 `Apache-2.0`。Cocos 的 MIT 模板保留原署名，大西瓜的 `Game.cpp` 和 `Game.h` 保留文件头中的 Creator 专用条款。原始第三方许可和 NOTICE 文本随源码保留。SDK、Web Bundle 和容器按实际包含的组件核对许可、署名和对应源码。[第三方依赖与许可](third_party/README.md) · [Creator 模板条款](LICENSES/LicenseRef-Cocos-Creator-Native-Template.txt) · [署名](NOTICE)
+Gradle Wrapper 沿用 `Apache-2.0`。Cocos 的 MIT 模板保留原署名，大西瓜的 `Game.cpp` 和 `Game.h` 沿用 Creator 专用条款，原署名记录在 `REUSE.toml`。原始第三方许可和 NOTICE 文本随源码保留。SDK、Web Bundle 和容器按实际包含的组件核对许可、署名和对应源码。[第三方依赖与许可](third_party/README.md) · [Creator 模板条款](LICENSES/LicenseRef-Cocos-Creator-Native-Template.txt) · [署名](NOTICE)
 
 项目方确认从 `release/0.5.0`（`a5d723fc`）引入的球台原图为自研素材。台面球杆和力度条沿用该分支的 Cocos 绘制。桌球空槽位图可通过生成脚本核对。[球台原图](game/assets/resources/table3/table3-art.png) · [空槽位图生成脚本](scripts/assets/draw-billiards-art.py)
 
@@ -20,6 +20,7 @@ Gradle Wrapper 沿用 `Apache-2.0`。Cocos 的 MIT 模板保留原署名，大�
 
 | 项目位置 | MIT 上游文件和原署名 |
 | --- | --- |
+| 大西瓜 Android 入口 | `AppActivity.java`、`InstantActivity.java`，2015–2016 Chukong Technologies Inc.、2017–2018 Xiamen Yaji Software Co., Ltd.。 |
 | [音频适配](scripts/cocos_audio_adapter.py)的 `audio_engine` | `AudioEngine.cpp`，2014–2016 Chukong Technologies Inc.、2017–2023 Xiamen Yaji Software Co., Ltd.。[上游源码](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/audio/AudioEngine.cpp) |
 | 同一脚本的 `native_player`、`audio_source` | `pal/audio/native/player.ts`，2022–2023 Xiamen Yaji Software Co., Ltd.。`cocos/audio/audio-source.ts`，2017–2023 Xiamen Yaji Software Co., Ltd.。[原生播放器](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/pal/audio/native/player.ts) · [音源组件](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/cocos/audio/audio-source.ts) |
 | [iOS 适配](scripts/prepare-ios-dynamic.py)的 `root`，以及 [Harmony 适配](scripts/patch-cocos-harmony-xcomponent.py)中对 `Root.cpp` 和 `RenderWindow.cpp` 的替换 | `Root.cpp`、`RenderWindow.cpp`，2021–2023 Xiamen Yaji Software Co., Ltd.。[Root](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/core/Root.cpp) · [RenderWindow](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/scene/RenderWindow.cpp) |
@@ -29,7 +30,7 @@ Gradle Wrapper 沿用 `Apache-2.0`。Cocos 的 MIT 模板保留原署名，大�
 | Harmony 导出的 ArkTS 公共模块 | `CallbacksInvoker.ts`、`EventTarget.ts`，2013–2016 Chukong Technologies Inc.、2017–2023 Xiamen Yaji Software Co., Ltd.。`Eventify.ts`、`Pool.ts`，2020–2023 Xiamen Yaji Software Co., Ltd.。[上游公共模块](https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/templates/harmonyos-next/entry/src/main/ets/common) |
 | Harmony 原生引擎的窗口管理和 JSVM 辅助实现 | `SystemWindowManager.cpp`、`SystemWindowManager.h`、JSVM 的 `HelperMacros.cpp`，2023 Xiamen Yaji Software Co., Ltd.。[窗口管理实现](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/platform/openharmony/modules/SystemWindowManager.cpp) · [JSVM 辅助实现](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/bindings/jswrapper/jsvm/HelperMacros.cpp) |
 
-Android Core 从 Creator 引擎复制 [上游 Java 源目录](https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/platform/android/java/src/com/cocos/lib)。以下文件带 MIT 文件头，分发时保留各自的原署名。
+Android Core 从 Creator 引擎复制 [上游 Java 源目录](https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/platform/android/java/src/com/cocos/lib)。以下文件的上游版本使用 MIT，原署名记录于此。`CocosVideoView.java` 的 Apache-2.0 署名单独记录。[Android 署名](third_party/licenses/android/NOTICE.txt)
 
 | 上游 Java 文件 | 原署名 |
 | --- | --- |
@@ -52,17 +53,18 @@ Android Core 从 Creator 引擎复制 [上游 Java 源目录](https://github.com
 
 ## Creator 专用片段及其制品范围
 
-Creator 3.8.8 上游模板的原文声明随源码保留。`LicenseRef-Cocos-Creator-Native-Template` 记录相关上游片段的原条款。混合文件中的 `MIT` 对应上表的上游片段，`LGPL-2.1-only` 对应本项目的自研修改。鸿蒙公开游戏示例保留了同一份上游模板的声明，可参照其署名方式。[Creator 模板条款](LICENSES/LicenseRef-Cocos-Creator-Native-Template.txt) · [固定版本模板](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/templates/common/Classes/Game.cpp) · [鸿蒙游戏示例模板](https://github.com/Explore-In-HMOS/cocos-game/blob/e6243884b626f60fd69ce1b8d2280f6a99251dde/cocos-harmonyosnext-game/native/engine/common/Classes/Game.cpp)
+Creator 3.8.8 的原生 `Game` 入口和下表所列鸿蒙及 Android 构建源码采用集中声明，原署名记录在下表和 `REUSE.toml`，原条款正文见 `LicenseRef-Cocos-Creator-Native-Template`。混合文件中的 `MIT` 对应上表的上游片段，`LGPL-2.1-only` 对应本项目的自研修改。鸿蒙公开游戏示例保留了同一份上游模板的声明，可参照其署名方式。[Creator 模板条款](LICENSES/LicenseRef-Cocos-Creator-Native-Template.txt) · [固定版本模板](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/templates/common/Classes/Game.cpp) · [鸿蒙游戏示例模板](https://github.com/Explore-In-HMOS/cocos-game/blob/e6243884b626f60fd69ce1b8d2280f6a99251dde/cocos-harmonyosnext-game/native/engine/common/Classes/Game.cpp)
 
 | 项目位置 | 按 Creator 专用条款记录的上游内容 | 鸿蒙 Release HAR |
 | --- | --- | --- |
 | [Android/iOS Core 入口](android/cocos-core/src/main/cpp/CoreGame.cpp)、[Android 嵌入入口](android/runtime/src/main/cpp/EmbeddedGame.cpp) | `Game.cpp` 模板骨架，2017–2018 Xiamen Yaji Software Co., Ltd. | 无对应输入。 |
+| 大西瓜原生入口 | `Game.cpp` 署名为 2017–2018，`Game.h` 署名为 2018，均为 Xiamen Yaji Software Co., Ltd. | 无对应输入。 |
 | [Harmony 页面入口](harmony/har/BilliardsCocosView.ets) | 宿主页面、输入框和媒体组件按现有宿主接口和 Worker 协议独立实现，采用 `LGPL-2.1-only`。[旧实现的上游署名和条款](NOTICE) | 页面作为 `src/main/ets/pages/index.ets`。构建移除导出工程中的 Creator 输入框、WebView 和视频组件。 |
-| Harmony Creator ArkTS 导出 | `WorkerManager.ets`、`game.ts`、`sys-ability-polyfill.ets`、`cocos_worker.ets`、`ui_port.ts`、`Constants.ts`、`WorkerPort.ts`。 | 各原声明与来源路径列入 HAR 的 `THIRD_PARTY_NOTICES.txt`。 |
-| Android Core 的 Cocos Java 源集 | `CocosAudioFocusManager.java`、`CocosDownloader.java`、`CocosWebView.java`、`JsbBridge.java`、`JsbBridgeWrapper.java`。 | 无对应输入。 |
+| Harmony Creator ArkTS 导出 | `WorkerManager.ets`、`sys-ability-polyfill.ets`、`cocos_worker.ets`、`ui_port.ts`、`Constants.ts`、`WorkerPort.ts` 均署名为 2022–2023 Xiamen Yaji Software Co., Ltd.。 | 各原声明与来源路径列入 HAR 的 `THIRD_PARTY_NOTICES.txt`，其中也登记 `game.ts` 的上游原声明。 |
+| Android Core 的 Cocos Java 源集 | `CocosAudioFocusManager.java` 署名为 2018–2022，`CocosDownloader.java`、`CocosWebView.java` 为 2017–2018，`JsbBridge.java`、`JsbBridgeWrapper.java` 为 2018–2021，均为 Xiamen Yaji Software Co., Ltd.。 | 无对应输入。 |
 | 三端的原生模板头文件 | `templates/common/Classes/Game.h`，2018 Xiamen Yaji Software Co., Ltd.。 | Harmony、Android 和 iOS Core 构建均引用。 |
 | iOS Core 的其余平台输入 | Apple 音频 `AudioCache.mm`、`AudioDecoder.mm`、`AudioPlayer.mm`，以及 `View.mm` 和各模块中带原条款的实现。 | 无对应输入。 |
-| [Harmony 入口](harmony/har/Game.cpp) | 同一 `Game.cpp` 模板骨架。 | `Game.cpp` 的编译对象直接链接到 `libcocos.so`。 |
+| [Harmony 入口](harmony/har/Game.cpp) | `Game.cpp` 模板骨架，2017–2018 Xiamen Yaji Software Co., Ltd. | `Game.cpp` 的编译对象直接链接到 `libcocos.so`。 |
 | [Harmony 适配](scripts/patch-cocos-harmony-xcomponent.py)、[配套补丁](harmony/har/creator-3.8.8-harmony.patch) | `OpenHarmonyPlatform.cpp`、`OpenHarmonyPlatform.h`、`WorkerMessageQueue.cpp`、`WorkerMessageQueue.h`、JSVM `ScriptEngine.cpp` 署名为 2021–2023 Xiamen Yaji Software Co., Ltd.。`NapiHelper.cpp` 同一权利人署名为 2022–2023。 | 对应实现参与引擎编译，由 `libcocos_engine.a` 链接进 `libcocos.so`。原声明随 HAR 保留。 |
 | [音频适配](scripts/cocos_audio_adapter.py)的 `apple_audio` | `AudioEngine-inl.mm`，2014–2016 Chukong Technologies Inc.、2017–2022 Xiamen Yaji Software Co., Ltd. | 只启用上表的 MIT 音频适配。 |
 | [iOS 适配](scripts/prepare-ios-dynamic.py) | `IOSPlatform.mm`、`SystemWindow.mm`、`Screen.mm`、`System.mm` 署名为 2021–2022 Xiamen Yaji Software Co., Ltd.。`WebSocket-apple.mm` 同一权利人署名为 2017–2022。 | 无对应输入。 |

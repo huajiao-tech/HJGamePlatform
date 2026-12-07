@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from public_license_metadata import split_cocos_file_header
 
 ROOT = Path(__file__).resolve().parents[1]
 from hjgame.errors import check as check_error_catalog
@@ -166,6 +167,7 @@ def main():
     locks = json.loads((ROOT / 'ios/sdk/engine-inputs.json').read_text())
     locks.update(json.loads((ROOT / 'ios/sdk/Dynamic/engine-inputs.json').read_text()))
     records = []
+    notices = []
 
     def write(path, value):
         if not path.exists() or path.read_text() != value:
@@ -180,7 +182,10 @@ def main():
         original = source.read_text(); result = transform(original)
         if original == result:
             raise SystemExit(f'Adapter made no change: {rel}')
-        write(out / source.name, result)
+        header, body = split_cocos_file_header(result.encode())
+        if header:
+            notices.append(rel + '\n' + header.decode())
+        write(out / source.name, body.decode())
         records.append({'source': rel, 'sha256': digest})
 
     def platform(text):
@@ -316,6 +321,7 @@ bool HJBilliardsBindPractice(se::Object* global) {
     # The real Cocos AudioEngine is compiled; its host-session mutations are removed.
     from cocos_audio_adapter import stage as stage_audio
     stage_audio(engine, out, apple=True)
+    write(out / 'COCOS_SOURCE_NOTICES.txt', '\n\n'.join(notices) + '\n')
     cfg = (project / 'build/ios/proj/cfg.cmake').read_text()
     write(out / 'resources/proj/cfg.cmake', runtime_features(cfg))
     write(out / 'provenance.json', json.dumps({'export': identity, 'engineInputs': records}, indent=2) + '\n')

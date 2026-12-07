@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 from hjgame.creator import executable as creator_executable
+from public_license_metadata import strip_cocos_file_header
 
 ROOT = Path(__file__).resolve().parent.parent
 LAUNCHER = "1f8c00fd-a833-4c81-96be-0145cc107b6e"
@@ -171,6 +172,15 @@ def main():
         engine_scripts = list((destination / ('build/' + args.platform + '/data')).rglob('*.js'))
         if not any('hjGameCocosAudioState' in item.read_text(errors='replace') for item in engine_scripts):
             raise SystemExit('Exported Cocos engine lacks the pinned audio playback policy adapter')
+        native = destination / 'native/engine'
+        notices = []
+        for path in sorted(native.rglob('*')):
+            if path.is_file() and path.suffix in ('.cpp', '.h', '.java', '.m', '.mm'):
+                header = strip_cocos_file_header(path)
+                if header:
+                    notices.append(str(path.relative_to(native)).encode() + b'\n' + header)
+        if notices:
+            (native / 'COCOS_SOURCE_NOTICES.txt').write_bytes(b'\n\n'.join(notices) + b'\n')
         # Preserve the mainline Native short-effect assets, but distribute them
         # only inside the independently verified game package.
         shutil.copytree(ROOT / "assets/audio", data / "assets/billiards/sound", dirs_exist_ok=True)

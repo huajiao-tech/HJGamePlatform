@@ -1,4 +1,3 @@
-// Runs the exact compiled Cocos network client against the real V2 gateway.
 const assert=require('node:assert/strict'),path=require('node:path');
 let input='';process.stdin.setEncoding('utf8');process.stdin.on('data',v=>input+=v);
 process.stdin.on('end',()=>run(JSON.parse(input)).catch(e=>{console.error(e.stack||e.message);process.exitCode=1}));

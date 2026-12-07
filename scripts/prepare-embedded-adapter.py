@@ -3,6 +3,8 @@
 from pathlib import Path
 import hashlib, json, tempfile
 
+from public_license_metadata import strip_cocos_file_header
+
 def write_generated(path, value):
     data=value.encode()
     if path.exists() and path.read_bytes()==data:return
@@ -159,3 +161,10 @@ write_generated(out/'provenance.json',json.dumps({'engine':'3.8.8', 'patches':[
 from cocos_audio_adapter import stage as stage_audio
 audio_inputs = stage_audio(source.parents[4], out)
 write_generated(out/'audio-provenance.json', json.dumps(audio_inputs, indent=2)+'\n')
+
+notices = []
+for target in sorted([*out.glob('*.cpp'), *javaOut.rglob('*.java')]):
+    header = strip_cocos_file_header(target)
+    if header:
+        notices.append(str(target.relative_to(out)).encode() + b'\n' + header)
+write_generated(out/'COCOS_SOURCE_NOTICES.txt', b'\n\n'.join(notices).decode() + '\n')

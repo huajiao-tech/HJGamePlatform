@@ -4,9 +4,6 @@
  * Usage: node scripts/bake-ball-surface.mjs
  * Optional: CHROME_BIN=/absolute/path/to/Chrome node scripts/bake-ball-surface.mjs
  *
- * WebGL2 executes the shipped Cocos fragment program verbatim; only the
- * required GLSL version, output and main() wrapper are added. The number is
- * composed separately, following EmbeddingProbe's runtime Cocos Label layer.
  * slot-empty.png is intentionally left as the existing artwork.
  */
 import { spawn } from 'node:child_process';

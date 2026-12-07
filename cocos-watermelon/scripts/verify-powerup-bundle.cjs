@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Check the actual Creator output, including its transformed BitmapNumber.
 // This is an artifact integrity gate; GPU interaction and devices remain separate checks.
 const fs = require('node:fs');
 const path = require('node:path');

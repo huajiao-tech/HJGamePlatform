@@ -1,5 +1,3 @@
-// Exercises the real Cocos component handlers against the actual TS core.
-// Cocos rendering and DOM are test doubles: this does not claim browser E2E.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

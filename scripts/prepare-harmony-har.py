@@ -22,6 +22,15 @@ MODULE = NATIVE / 'entry'
 DATA = RUNTIME/'build/harmonyos-next/data'
 SOURCE = ROOT / 'harmony/har'
 CREATOR_CMAKE_INCLUDE = 'include(${COMMON_DIR}/CMakeLists.txt)'
+CREATOR_WORKER_FILES = (
+    'cocos/WorkerManager.ets',
+    'cocos/oh-adapter/sys-ability-polyfill.ets',
+    'workers/cocos_worker.ets',
+    'workers/ui_port.ts',
+    'common/Constants.ts',
+    'common/WorkerPort.ts',
+)
+MIT_ARKTS_FILES = ('CallbacksInvoker.ts', 'EventTarget.ts', 'Eventify.ts', 'Pool.ts')
 
 def edit(path: Path, old: str, new: str) -> None:
     text = path.read_text()
@@ -41,13 +50,8 @@ def creator_native_notices(engine: Path) -> bytes:
     for relative in (
         'templates/common/Classes/Game.cpp',
         'templates/common/Classes/Game.h',
-        'templates/harmonyos-next/entry/src/main/ets/cocos/WorkerManager.ets',
         'templates/harmonyos-next/entry/src/main/ets/cocos/game.ts',
-        'templates/harmonyos-next/entry/src/main/ets/cocos/oh-adapter/sys-ability-polyfill.ets',
-        'templates/harmonyos-next/entry/src/main/ets/workers/cocos_worker.ets',
-        'templates/harmonyos-next/entry/src/main/ets/workers/ui_port.ts',
-        'templates/harmonyos-next/entry/src/main/ets/common/Constants.ts',
-        'templates/harmonyos-next/entry/src/main/ets/common/WorkerPort.ts',
+        *(f'templates/harmonyos-next/entry/src/main/ets/{name}' for name in CREATOR_WORKER_FILES),
         'native/cocos/platform/openharmony/FileUtils-OpenHarmony.cpp',
         'native/cocos/platform/openharmony/FileUtils-OpenHarmony.h',
         'native/cocos/platform/openharmony/OpenHarmonyPlatform.cpp',
@@ -117,6 +121,10 @@ def stage_third_party_notices(raw: Path, engine: Path, sdk: Path, public: bool) 
         ])
     sections = [f'===== {name} =====\n'.encode() + (path.read_bytes() if public else path.read_text().encode())
                 for name, path in notices]
+    for name in MIT_ARKTS_FILES:
+        relative = f'templates/harmonyos-next/entry/src/main/ets/common/{name}'
+        header, _ = public_license_metadata.split_cocos_file_header((engine/relative).read_bytes())
+        sections.append(relative.encode() + b'\n' + header)
     if public:
         sections.append(creator_native_notices(engine))
         sections.append(
@@ -241,6 +249,8 @@ def main() -> None:
         f"export const LOCAL_CATALOG_KEY_ID: string = {json.dumps(trust['keyId'])};\nexport const LOCAL_CATALOG_PUBLIC_KEY: string = {json.dumps(trust['publicKey'])};\n")
     common = RUNTIME/'native/engine/common/Classes'
     for name in ['Game.cpp','GameRuntime.cpp','GameRuntime.h']: shutil.copy2(SOURCE/name, common/name)
+    for path in (common/'Game.h', *(MODULE/'src/main/ets').rglob('*.ets'), *(MODULE/'src/main/ets').rglob('*.ts')):
+        public_license_metadata.strip_cocos_file_header(path)
     native_demo = common/'NativeBilliardsDemo.h'
     if is_native_demo:
         shutil.copy2(ROOT/'scripts/native-billiards-demo-jsb.hpp', native_demo)

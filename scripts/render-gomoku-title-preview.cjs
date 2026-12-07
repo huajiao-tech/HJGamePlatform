@@ -1,5 +1,5 @@
 // Render the same code-native animation resource as a portable transparent
-// WebP and matte GIF. These previews are not duplicated in the Cocos Bundle.
+// WebP and matte GIF.
 const fs=require('node:fs/promises'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
 const sharp=require('sharp');
 const root=path.resolve(__dirname,'..');
