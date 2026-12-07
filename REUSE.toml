@@ -1445,7 +1445,6 @@ path = [
   "scripts/verify-platform-signatures.py",
   "scripts/verify-replay.mjs",
   "scripts/wasm-memset.cpp",
-  "skills-requirements.yaml",
   "templates/game-v1/.gitignore",
   "templates/game-v1/README.md",
   "templates/game-v1/assets/scenes/Main.scene",

@@ -47,7 +47,7 @@ export HJGAME_CREATOR="$COCOS_CREATOR"
 
 ## 设备与生成目录
 
-Android/iOS 调试前先检查已连接且可用的物理设备，并优先使用。Android 可用 `adb devices -l`，iOS 可用已安装 Xcode 的 `xcrun devicectl list devices` 查看；后续命令固定明确 serial/UDID。只有物理设备不可用或不能覆盖场景时才用已有模拟器，并说明原因。下载模拟器、运行时或系统镜像须先说明必要性和下载内容并取得用户明确确认；不得借构建/调试命令隐式触发下载。
+Android/iOS 调试可按验证场景选择真机或模拟器。Android 可用 `adb devices -l` 查看当前设备，iOS 可用 Xcode 的 `xcrun devicectl list devices` 查看真机。后续命令显式指定设备的 serial 或 UDID。所需的模拟器、运行时和系统镜像可通过 Android Studio 或 Xcode 安装。
 
 Creator 的 `temp/`、`library/`、`build/`、原生生成目录和 SDK 输出不入库。工具、下载依赖及分发物放忽略的 `work/`、`build/`、`dist/`；游戏隔离导出放游戏工程 `.hjgame/exports/`。多个工作区共享同一 Creator 进程锁，每次导出使用独立目录，失败日志保留，避免复用损坏的 `.meta` 或历史导入结果。
 
