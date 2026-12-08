@@ -22,6 +22,14 @@ legacy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(legacy)
 LAUNCHER = '1f8c00fd-a833-4c81-96be-0145cc107b6e'
 HARMONY_SPINE_MODULES = frozenset(('spine', 'spine-3.8', 'spine-4.2'))
+UNUSED_HARMONY_HAR_SOURCES = (
+    'src/main/ets/entryability/EntryAbility.ets',
+    'src/main/ets/cocos/game.ts',
+    'src/main/ets/components/EditBoxDialog.ets',
+    'src/main/ets/components/CocosWebView.ets',
+    'src/main/ets/components/CocosVideoPlayer.ets',
+    'src/main/ets/AudioReleaseCompatibility.ets',
+)
 
 
 def git_blob(commit, name):

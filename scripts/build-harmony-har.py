@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 from hjgame.errors import check as check_error_catalog
+from hjgame.runtime import UNUSED_HARMONY_HAR_SOURCES
 check_error_catalog()
 
 WORK = ROOT/'work'
@@ -201,8 +202,9 @@ def main():
         if package_fields:
             required.add('package/oh-package.json5')
         if any('BilliardsSocketBridge' in name or name.endswith('/socket.js') for name in names): raise RuntimeError('Legacy game-specific transport in HAR')
-        template_components = {'EditBoxDialog.ets', 'CocosWebView.ets', 'CocosVideoPlayer.ets'}
-        if any(Path(name).name in template_components for name in names): raise RuntimeError('Creator UI template components in HAR')
+        unused_sources = names.intersection(f'package/{source}' for source in UNUSED_HARMONY_HAR_SOURCES)
+        if unused_sources:
+            raise RuntimeError(f'HAR contains unused ArkTS sources: {sorted(unused_sources)}')
         if required-names: raise RuntimeError(f'HAR missing required entries: {sorted(required-names)}')
         for name, content in package_documents.items():
             if package.extractfile(f'package/{name}').read() != content:
