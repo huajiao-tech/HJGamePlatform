@@ -64,9 +64,8 @@ def stage_public_package(module: Path, license_files: dict[str, bytes], source_l
         f'项目中标记 `{project_license}` 的源码沿用该许可。正文与署名见 [LICENSE](LICENSE)。\n\n'
         f'[对应源码与构建说明](<{source_link}>)。{commit_line}\n'
         '随 HAR 提供同一候选的完整对应源码和构建脚本。libcocos.so 编入桌球内核和 Creator 专用片段，'
-        '分发前需确认这些片段的授权与 GPLv3 兼容。源码中的 `LICENSE-SCOPE.md` 记录适用范围。\n'
-        '版本变更见 [CHANGELOG.md](CHANGELOG.md)。第三方组件沿用各自条款。运行时声明见 '
-        '[THIRD_PARTY_NOTICES.txt](src/main/resources/rawfile/Resources/THIRD_PARTY_NOTICES.txt)。\n'
+        '分发前需确认这些片段的授权与 GPLv3 兼容。\n'
+        '[版本变更](CHANGELOG.md) · [第三方许可与署名](src/main/resources/rawfile/Resources/THIRD_PARTY_NOTICES.txt)。\n'
     )
     documents = {
         'LICENSE': b'\n\n'.join(

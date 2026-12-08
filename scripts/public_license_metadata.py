@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,9 +63,81 @@ DEPENDENCY_FILES = {
     "worker-image": (GRPC_STUB_LICENSE,),
 }
 
+CREATOR_NATIVE_SOURCE_NOTICES = "COCOS_SOURCE_NOTICES.txt"
+CREATOR_ADAPTER_NOTICES = "COCOS_JS_ADAPTER_NOTICES.txt"
+CREATOR_USE = b"to use Cocos Creator solely to develop games"
+NATIVE_SOURCE_SUFFIXES = {".c", ".cc", ".cpp", ".h", ".hpp", ".inl", ".java", ".m", ".mm"}
+NATIVE_FILE_HEADER = re.compile(rb"\A(?:\xef\xbb\xbf)?[ \t\r\n]*(/\*.*?\*/)", re.S)
+JS_MODULE_HEADER = re.compile(
+    rb'function\(require,module,exports\)\{\r?\n(?:"use strict";\r?\n)?(?:\r?\n)*(/\*.*?\*/)',
+    re.S,
+)
+JS_ADAPTERS = ("engine-adapter.js", "web-adapter.js")
+
+
+def _creator_notice(comment: bytes) -> bool:
+    return b"Copyright" in comment and CREATOR_USE in comment and b"not granted to publish" in comment
+
+
+def _blank_comment(comment: bytes) -> bytes:
+    return re.sub(rb"[^\r\n]+", b"", comment)
+
+
+def stage_cocos_native_engine(engine: Path, project: Path) -> None:
+    native = engine / "native"
+    staged_engine = project / "creator-engine"
+    staged_native = staged_engine / "native"
+    notices = []
+
+    def copy_source(source, target):
+        source, target = Path(source), Path(target)
+        if source.suffix in NATIVE_SOURCE_SUFFIXES:
+            original = source.read_bytes()
+            match = NATIVE_FILE_HEADER.match(original)
+            if match and _creator_notice(match[1]):
+                clean = original[:match.start(1)] + _blank_comment(match[1]) + original[match.end(1):]
+                if not target.is_file() or target.read_bytes() != clean:
+                    target.write_bytes(clean)
+                relative = source.relative_to(engine).as_posix()
+                notices.append(relative.encode() + b"\n" + match[1])
+                return
+        shutil.copy2(source, target)
+
+    shutil.copytree(native / "cocos", staged_native / "cocos", copy_function=copy_source, dirs_exist_ok=True)
+    # Tooling and prebuilts can still be read from the pinned Creator dependency.
+    for source, target in (
+        (engine / "templates", staged_engine / "templates"),
+        *((path, staged_native / path.name) for path in native.iterdir() if path.name != "cocos"),
+    ):
+        if not target.is_symlink():
+            target.symlink_to(source, target_is_directory=source.is_dir())
+        elif target.readlink() != source:
+            raise ValueError(f"Staged Cocos engine input changed: {target}")
+    (staged_engine / CREATOR_NATIVE_SOURCE_NOTICES).write_bytes(b"\n\n".join(sorted(notices)) + b"\n")
+
+
+def stage_cocos_js_adapters(source: Path, destination: Path) -> bytes:
+    destination.mkdir(parents=True, exist_ok=True)
+    notices = []
+    for name in JS_ADAPTERS:
+        original = (source / name).read_bytes()
+
+        def clean_module(match):
+            comment = match[1]
+            if not _creator_notice(comment):
+                return match[0]
+            line = original.count(b"\n", 0, match.start(1)) + 1
+            notices.append(f"jsb-adapter/{name}:{line}\n".encode() + comment)
+            return match[0][:-len(comment)] + _blank_comment(comment)
+
+        clean = JS_MODULE_HEADER.sub(clean_module, original)
+        if CREATOR_USE in clean:
+            raise ValueError(f"Unrecognized Creator module header in {source / name}")
+        (destination / name).write_bytes(clean)
+    return b"\n\n".join(notices) + b"\n"
+
 
 def split_cocos_file_header(source: bytes) -> tuple[bytes, bytes]:
-    """Return the vendor notice and source body separately."""
     content = source.removeprefix(b"\xef\xbb\xbf")
     header, end, body = content.partition(b"*/")
     if (end and header.lstrip().startswith(b"/*") and b"copyright" in header.lower()
