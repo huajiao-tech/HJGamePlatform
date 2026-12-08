@@ -36,7 +36,7 @@
             ]
           }
         ],
-        "startWindowIcon": "$media:app_icon",
+        "startWindowIcon": "$media:start_window_icon",
         "startWindowBackground": "$color:start_background"
       }
     ]
