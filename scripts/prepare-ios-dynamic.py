@@ -309,7 +309,7 @@ bool HJBilliardsBindPractice(se::Object* global) {
     for stale in data.rglob('*'):
         if stale.is_symlink(): raise SystemExit('Unexpected symlink in generated Launcher')
         if stale.is_file() and stale.relative_to(data) not in expected: stale.unlink()
-    for source in (project / 'build/ios/data').iterdir():
+    for source in source_data.iterdir():
         if source.name == 'assets':
             for bundle in source.iterdir():
                 if bundle.name not in ('billiards', 'core-smoke'):
@@ -318,12 +318,18 @@ bool HJBilliardsBindPractice(se::Object* global) {
                     else: target.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(bundle, target)
         elif source.is_dir(): shutil.copytree(source, data / source.name, dirs_exist_ok=True)
         else: shutil.copy2(source, data / source.name)
+    staged_engine = project / 'creator-engine'
+    staged_adapters = staged_engine / 'jsb-adapter'
+    if staged_adapters.is_dir():
+        shutil.copytree(staged_adapters, data / 'jsb-adapter', dirs_exist_ok=True)
     # The real Cocos AudioEngine is compiled; its host-session mutations are removed.
     from cocos_audio_adapter import stage as stage_audio
     stage_audio(engine, out, apple=True)
     write(out / 'COCOS_SOURCE_NOTICES.txt', '\n\n'.join(notices) + '\n')
-    cfg = (project / 'build/ios/proj/cfg.cmake').read_text()
-    write(out / 'resources/proj/cfg.cmake', runtime_features(cfg))
+    cfg = runtime_features((project / 'build/ios/proj/cfg.cmake').read_text())
+    if (staged_engine / 'native').is_dir():
+        cfg += f'\nset(COCOS_X_PATH "{staged_engine / "native"}")\n'
+    write(out / 'resources/proj/cfg.cmake', cfg)
     write(out / 'provenance.json', json.dumps({'export': identity, 'engineInputs': records}, indent=2) + '\n')
     print(out)
 

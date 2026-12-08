@@ -87,10 +87,17 @@ val stageEngineJava = tasks.register<Sync>("stageEngineJava") {
 val stageLauncher = tasks.register<Sync>("stageLauncher") {
     val exported = providers.gradleProperty("hjGameCocosProject")
     // Unit tests do not need a Native payload. Distributions are validated below.
-    if (exported.isPresent) from(file(exported.get()).resolve("build/android/data")) {
-        exclude("assets/billiards/**")
-        exclude("assets/core-smoke/**")
-        into("hjgame-runtime")
+    if (exported.isPresent) {
+        val project = file(exported.get())
+        val stagedAdapters = project.resolve("creator-engine/jsb-adapter")
+        from(project.resolve("build/android/data")) {
+            exclude("assets/billiards/**", "assets/core-smoke/**")
+            if (stagedAdapters.isDirectory) {
+                exclude("jsb-adapter/engine-adapter.js", "jsb-adapter/web-adapter.js")
+            }
+            into("hjgame-runtime")
+        }
+        from(stagedAdapters) { into("hjgame-runtime/jsb-adapter") }
     }
     into(layout.buildDirectory.dir("generated/launcher-assets"))
 }

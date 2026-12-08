@@ -30,8 +30,6 @@ Okio 1.15.0 and expansion-zipfile JARs inside the runtime AAR. Their observed
 source JAR hashes are recorded in runtime-jars.json, before namespace isolation
 or AGP packaging. The game-sdk and expansion-zipfile classes use SDK-private
 packages in the embedded build. The [Android Core notices](licenses/android/NOTICE.txt) record the upstream terms and attributions for the same pinned JARs. Native binaries are built from the pinned bundled engine.
-Creator-specific notices for the selected Java and native adapter copies are
-recorded in [the license scope](../LICENSE-SCOPE.md#creator-专用片段及其制品范围).
 SDK art is original
 procedural drawing informed by the supplied screenshot, without copying avatars.
 
@@ -89,18 +87,11 @@ toolchain lock. The Go image includes toolchain/module notices, `go version -m`
 build information and a module inventory. These are dependency provenance and
 notice artifacts; they are not a claim of a completed commercial license audit.
 
-The public Harmony HAR consolidates the notices for its Cocos and native
-runtime inputs in `THIRD_PARTY_NOTICES.txt`. It copies the original Boost
-Software License for [Boost 1.78.0](https://github.com/boostorg/boost/blob/boost-1.78.0/LICENSE_1_0.txt),
-the [libwebsockets 2.4.2 license](https://github.com/warmcat/libwebsockets/blob/v2.4.2/LICENSE),
-the [libpng 1.6.37 license](https://github.com/pnggroup/libpng/blob/v1.6.37/LICENSE),
-and the README from the [IJG 9d source release](https://www.ijg.org/files/jpegsrc.v9d.tar.gz).
-The pinned Creator installation supplies the other engine notices. A separate section
-in the HAR preserves the original Creator declarations for the Harmony ArkTS export,
-including the source template of `BilliardsCocosView.ets`, and the C++ template,
-platform, Worker queue, N-API and JSVM build inputs. The Android, iOS and Harmony
-companion license directories carry the `LicenseRef-Cocos-Creator-Native-Template` text.
-The installed Harmony native SDK supplies the LLVM notice for libc++ and unwind. The license
+Harmony native dependencies include [Boost 1.78.0](https://github.com/boostorg/boost/blob/boost-1.78.0/LICENSE_1_0.txt),
+[libwebsockets 2.4.2](https://github.com/warmcat/libwebsockets/blob/v2.4.2/LICENSE),
+[libpng 1.6.37](https://github.com/pnggroup/libpng/blob/v1.6.37/LICENSE),
+and [IJG JPEG 9d](https://www.ijg.org/files/jpegsrc.v9d.tar.gz).
+The Harmony native SDK's LLVM notice applies to libc++ and unwind. The license
 text for [Mbed TLS 2.28.1](https://github.com/Mbed-TLS/mbedtls/blob/v2.28.1/LICENSE)
 matches the repository's Apache-2.0 text, which the PacketVideo MP3 source also
 references. The pinned OpenHarmony arm64 [curl archive](https://github.com/cocos/cocos-engine-external/blob/c16ca649a9ab3c40543e989609c34d7bcecf8b7e/openharmony/arm64-v8a/lib/libcurl.a)

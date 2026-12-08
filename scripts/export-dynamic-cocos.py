@@ -14,7 +14,9 @@ import shutil
 import subprocess
 import sys
 from hjgame.creator import executable as creator_executable
-from public_license_metadata import strip_cocos_file_header
+from public_license_metadata import (
+    CREATOR_ADAPTER_NOTICES, stage_cocos_js_adapters, stage_cocos_native_engine, strip_cocos_file_header,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 LAUNCHER = "1f8c00fd-a833-4c81-96be-0145cc107b6e"
@@ -70,8 +72,9 @@ def main():
     args = parser.parse_args()
     try:
         creator = creator_executable()
+        engine = creator.parents[2] / 'Contents/Resources/resources/3d/engine'
         from cocos_audio_adapter import stage_engine_scripts
-        audio_script_inputs = stage_engine_scripts(creator.parents[2] / 'Contents/Resources/resources/3d/engine')
+        audio_script_inputs = stage_engine_scripts(engine)
     except ValueError as error:
         raise SystemExit(str(error))
     status = subprocess.check_output(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=all"], text=True)
@@ -184,11 +187,16 @@ def main():
         # Preserve the mainline Native short-effect assets, but distribute them
         # only inside the independently verified game package.
         shutil.copytree(ROOT / "assets/audio", data / "assets/billiards/sound", dirs_exist_ok=True)
+        stage_cocos_native_engine(engine, destination)
+        staged_engine = destination / "creator-engine"
+        adapter_notices = stage_cocos_js_adapters(data / "jsb-adapter", staged_engine / "jsb-adapter")
+        (staged_engine / CREATOR_ADAPTER_NOTICES).write_bytes(adapter_notices)
         if args.platform == "android":
             # Core's detached reset is reviewed for GLES3. Do not silently fall
             # back to an unadapted GLES2 renderer after a GLES3 driver failure.
             (destination / "native/engine/common/localCfg.cmake").write_text(
-                "set(CC_USE_GLES2 OFF)\nset(CC_USE_GLES3 ON)\nset(CC_USE_VULKAN OFF)\nset(USE_AUDIO ON)\n")
+                'get_filename_component(COCOS_X_PATH "${CMAKE_CURRENT_LIST_DIR}/../../../creator-engine/native" ABSOLUTE)\n'
+                'set(CC_USE_GLES2 OFF)\nset(CC_USE_GLES3 ON)\nset(CC_USE_VULKAN OFF)\nset(USE_AUDIO ON)\n')
     print(json.dumps({"project": str(destination), "sourceCommit": commit, "inputSha256": fingerprint,
                       "probeOnly": args.allow_dirty_probe, "exported": not args.prepare_only}))
 

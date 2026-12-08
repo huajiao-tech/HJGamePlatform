@@ -1,7 +1,7 @@
 Android Core AAR third-party notices
 ====================================
 
-These components ship with Android Core. The Apache License, Version 2.0 is included at LICENSES/Apache-2.0.txt in the companion license directory. The renamed Java packages and JNI symbols retain their upstream notices.
+The Apache License, Version 2.0 is included at LICENSES/Apache-2.0.txt.
 
 CocosVideoView.java
 ------------------
@@ -70,3 +70,23 @@ https://repo.maven.apache.org/maven2/com/squareup/okio/okio/1.15.0/okio-1.15.0-s
 
 The SDK POM also declares OkHttp 4.11.0 as a Maven dependency.
 https://github.com/square/okhttp/blob/parent-4.11.0/LICENSE.txt
+
+Cocos native engine build inputs
+--------------------------------
+Upstream: https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/native/cocos
+
+native/cocos/bindings/sebind/class.inl
+Copyright (c) 2022 Xiamen Yaji Software Co., Ltd.
+
+native/cocos/platform/StdC.h
+Copyright (c) 2020 cocos.com Xiamen Yaji Software Co., Ltd.
+Copyright (c) undefined-2022 Xiamen Yaji Software Co., Ltd.
+
+native/cocos/renderer/pipeline/custom/LayoutGraphUtils.cpp
+native/cocos/renderer/pipeline/custom/NativeFactory.cpp
+native/cocos/renderer/pipeline/custom/NativeProgramLibrary.cpp
+Copyright (c) 2021-2022 Xiamen Yaji Software Co., Ltd.
+
+native/cocos/scene/RangedDirectionalLight.cpp
+native/cocos/scene/RangedDirectionalLight.h
+Copyright (c) 2023 Xiamen Yaji Software Co., Ltd.

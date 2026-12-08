@@ -264,6 +264,9 @@ def main():
                                  'versionInfo':tbb['version']+'@'+tbb['commit'],'downloadLocation':tbb['url'],
                                  'filesAnalyzed':False,'licenseConcluded':'Apache-2.0'})
     if license_files is not None:
+        for notice in (public_license_metadata.CREATOR_NATIVE_SOURCE_NOTICES,
+                       public_license_metadata.CREATOR_ADAPTER_NOTICES):
+            license_files[f'third_party/licenses/{notice}'] = (project/'creator-engine'/notice).read_bytes()
         if args.platform == 'ios':
             notice = 'third_party/licenses/TBB-2020.2-Apache-2.0.txt'
             license_files[notice] = (output/notice).read_bytes()
