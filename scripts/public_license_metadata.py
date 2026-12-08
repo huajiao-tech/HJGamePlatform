@@ -80,12 +80,10 @@ def _creator_notice(comment: bytes) -> bool:
 
 
 def _blank_comment(comment: bytes) -> bytes:
-    # Keep line endings, so __LINE__ and diagnostics resolve to the same lines.
     return re.sub(rb"[^\r\n]+", b"", comment)
 
 
 def stage_cocos_native_engine(engine: Path, project: Path) -> None:
-    """Stage a build-local Cocos source tree with the original notices beside it."""
     native = engine / "native"
     staged_engine = project / "creator-engine"
     staged_native = staged_engine / "native"
@@ -119,7 +117,6 @@ def stage_cocos_native_engine(engine: Path, project: Path) -> None:
 
 
 def stage_cocos_js_adapters(source: Path, destination: Path) -> bytes:
-    """Move Creator notices out of Browserify module headers in packaged JS."""
     destination.mkdir(parents=True, exist_ok=True)
     notices = []
     for name in JS_ADAPTERS:
@@ -141,7 +138,6 @@ def stage_cocos_js_adapters(source: Path, destination: Path) -> bytes:
 
 
 def split_cocos_file_header(source: bytes) -> tuple[bytes, bytes]:
-    """Return the vendor notice and source body separately."""
     content = source.removeprefix(b"\xef\xbb\xbf")
     header, end, body = content.partition(b"*/")
     if (end and header.lstrip().startswith(b"/*") and b"copyright" in header.lower()

@@ -44,8 +44,7 @@ def creator_template_notices(engine: Path) -> bytes:
     sections = [(
         '===== Cocos Creator terms (Harmony templates) =====\n'
         f'Upstream source: https://github.com/cocos/cocos-engine/tree/{revision}\n'
-        'Project-authored changes are marked separately. Public redistribution of the Creator-specific '
-        'portions is pending confirmation.'
+        'Public redistribution of the Creator-specific portions is pending confirmation.'
     ).encode()]
     for relative in (
         'templates/common/Classes/Game.cpp',

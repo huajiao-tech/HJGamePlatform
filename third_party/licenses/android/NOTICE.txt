@@ -1,7 +1,7 @@
 Android Core AAR third-party notices
 ====================================
 
-These components ship with Android Core. The Apache License, Version 2.0 is included at LICENSES/Apache-2.0.txt in the companion license directory. The renamed Java packages and JNI symbols retain their upstream notices.
+The Apache License, Version 2.0 is included at LICENSES/Apache-2.0.txt.
 
 CocosVideoView.java
 ------------------
@@ -73,11 +73,6 @@ https://github.com/square/okhttp/blob/parent-4.11.0/LICENSE.txt
 
 Cocos native engine build inputs
 --------------------------------
-The Android Core build stages these seven files from the pinned Cocos Creator
-3.8.8 engine. The build copy records the original notices in
-`creator-engine/COCOS_SOURCE_NOTICES.txt`. The original terms are also included
-in `LICENSES/LicenseRef-Cocos-Creator-Native-Template.txt` in the companion
-license directory.
 Upstream: https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/native/cocos
 
 native/cocos/bindings/sebind/class.inl
