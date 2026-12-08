@@ -84,7 +84,7 @@ import { GamePlatformV2, GPInitParams, GPServiceConfig } from 'game-platform-v2'
 
 const sdk = new GamePlatformV2(abilityContext)
 sdk.initSDK(
-  new GPInitParams(appId, appKey, userId, new GPServiceConfig(baseUrl)),
+  GPInitParams.forApplication(appId, appKey, new GPServiceConfig(baseUrl)),
   (code: number, message: string): void => {
     if (code === 0) {
       // 读取 sdk.getMGList()，选定游戏和房间后向应用后台领 code。

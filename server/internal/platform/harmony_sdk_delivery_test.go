@@ -126,6 +126,12 @@ func TestHarmonySDKSessionPinsResourceAndRequiresExactApplicationGrant(t *testin
 			q := f.request(app.ID, "alice", string(platform)+"-owned-room")
 			q.Platform, q.Package, q.SDK = platform, pkg, "0.3.0"
 			init := InitRequest{AppID: q.AppID, AppKey: q.AppKey, Environment: q.Environment, UID: q.UID, Platform: q.Platform, Package: q.Package, Versions: q.Versions}
+			if platform == "harmony" {
+				init.UID = ""
+			}
+			if _, err := f.service.Init(ctx, InitRequest{Platform: "android"}); err != Invalid {
+				t.Fatalf("legacy Android initialization without a UID returned %v", err)
+			}
 			list, err := f.service.Init(ctx, init)
 			if err != nil || len(list) != 1 || list[0].SDKVersion != q.SDK || list[0].CatalogURL != "" || list[0].Resource != nil {
 				t.Fatal("Harmony discovery depended on an old catalog or exposed a resource before session authorization", err)

@@ -64,8 +64,8 @@ func (s *Service) application(ctx context.Context, app, key string, p Platform, 
 	return a, nil
 }
 func (s *Service) Init(ctx context.Context, q InitRequest) ([]Game, error) {
-	diagnosticScope(ctx, q.AppID, q.UID, "", "", q.Platform, q.SDK)
-	if !ValidOpaque(q.UID, 200) {
+	diagnosticScope(ctx, q.AppID, "", "", "", q.Platform, q.SDK)
+	if (q.Platform != "harmony" || q.UID != "") && !ValidOpaque(q.UID, 200) {
 		return nil, Invalid
 	}
 	a, e := s.application(ctx, q.AppID, q.AppKey, q.Platform, q.Package, q.Versions)

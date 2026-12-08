@@ -61,7 +61,7 @@ export class GamePlatformV2 {
     this.generation = nextGeneration(); const epoch = this.generation;
     this.initialized = false; this.params = undefined; this.config = undefined; this.games = []; this.http.cancel();
     if (!params || !opaque(params.appId, 128) || !opaque(params.appKey, 256) ||
-      !opaque(params.userId, 200) || !params.service) { completion(2001, 'invalid_argument'); return; }
+      (params.userId !== '' && !opaque(params.userId, 200)) || !params.service) { completion(2001, 'invalid_argument'); return; }
     const operation = this.initialize(params, epoch, completion);
     this.initializations.add(operation);
     void operation.finally((): void => { this.initializations.delete(operation); });
@@ -71,7 +71,7 @@ export class GamePlatformV2 {
       const config = await PlatformConfiguration.read(this.ability, params.service);
       if (epoch !== this.generation) return;
       const data = await this.http.post(config.origin, '/v2/sdk/init', versions({ app_id: params.appId,
-        app_key: params.appKey, user_id: params.userId,
+        app_key: params.appKey,
         platform: 'harmony', package_id: this.ability.applicationInfo.name }));
       if (epoch !== this.generation) return;
       if (data.host_contract !== 2 || !Array.isArray(data.mg_info_list)) throw new GPFailure(2013, 'upgrade_required');
@@ -95,7 +95,7 @@ export class GamePlatformV2 {
     let error = 0;
     if (active || maintenance) error = 2101;
     else if (!this.initialized || !this.params || !this.config) error = 2102;
-    else if (!params || !opaque(params.userId, 200) || params.userId !== this.params.userId ||
+    else if (!params || !opaque(params.userId, 200) || (this.params.userId !== '' && params.userId !== this.params.userId) ||
       !opaque(params.roomId, 128) || !opaque(params.code, 8192) || !gameID(params.mgId)) error = 2001;
     else if (params.language !== 'zh-CN') error = 2014;
     if (error) { setTimeout((): void => controller.reject(error), 0); return controller; }

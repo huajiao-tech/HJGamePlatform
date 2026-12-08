@@ -2,7 +2,11 @@
 
 按 [独立鸿蒙 Demo](../../demo/harmony/README.md) 准备同一候选的 HAR、资源与宿主。按 [共用 Native V2 契约](native-v2.md) 实现应用登记、领码、续票、关闭和关房。
 
-宿主创建 GPServiceConfig(baseUrl)，使用可信的 HTTPS 根地址。调用 GamePlatformV2.initSDK 初始化；getMGList 展示授权目录；取得对应应用、用户、游戏和房间的 code 后调用 loadMG。将 controller 的 GPGameViewModel 挂载到一个 GamePlatformView，在 UI 线程处理公开回调。
+宿主先向用户展示 [SDK 隐私说明](harmony-sdk-privacy.md)，由宿主保存和执行用户的选择。使用 `GPInitParams.forApplication(appId, appKey, new GPServiceConfig(baseUrl))` 配置可信 HTTPS 根地址。用户同意后调用 `GamePlatformV2.initSDK` 和 `getMGList`，目录请求不传 UID。升级时先更新平台服务，再更新 HAR。现有构造函数仍可用于宿主本地锁定用户，旧参数中的 UID 不会随目录请求发送。
+
+用户选择进入联机房间时，宿主领对应用户、游戏和房间的短期 `code`，然后将应用内 UID、房间号和 `code` 传给 `loadMG`。将 controller 的 `GPGameViewModel` 挂载到一个 `GamePlatformView`，在 UI 线程处理公开回调。准备页继续展示宿主回调提供的昵称和头像。
+
+用户拒绝时留在可重新选择的说明页面。用户撤回时，停掉宿主的房间列表、领码和自动续连，移除游戏视图并调用 `destroyMG`、`uninitSDK`。已有会话可以发送一次销毁请求，等待实际的 `onGameDestroyed` 后才允许重新进入联机流程。尚在初始化时调用 `uninitSDK` 会取消初始化请求。
 
 首次 session 返回带大小和 SHA-256 的游戏 ZIP 地址。SDK 校验平台、库存和版本后加载 Bundle。同一会话续票时继续使用原有资源。场景 ready、联网、首份权威状态须分别验证。
 

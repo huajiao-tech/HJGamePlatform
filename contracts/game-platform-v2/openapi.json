@@ -8,7 +8,7 @@
   "paths": {
     "/v2/sdk/init": {
       "post": {
-        "description": "Validate application, environment, real package and SDK policy; list installed and authorized games. Android/iOS/Harmony use the SDK-reported public VERSION M.F.B. Init does not select or read ZIP resource metadata.",
+        "description": "Validate application, environment, real package and SDK policy; list installed and authorized games. Harmony catalog initialization can omit user_id. Android/iOS/Harmony use the SDK-reported public VERSION M.F.B. Init does not select or read ZIP resource metadata.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1070,21 +1070,28 @@
             "const": 2
           },
           "user_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Optional for Harmony catalog initialization. Required for legacy initialization on other platforms."
           }
         },
         "required": [
           "app_id",
           "app_key",
-          "environment",
           "platform",
           "package_id",
           "sdk_version",
           "runtime_version",
           "resource_version",
-          "host_contract",
-          "user_id"
-        ]
+          "host_contract"
+        ],
+        "if": {
+          "properties": {
+            "platform": { "const": "harmony" }
+          }
+        },
+        "else": {
+          "required": ["user_id"]
+        }
       },
       "SessionRequest": {
         "type": "object",
