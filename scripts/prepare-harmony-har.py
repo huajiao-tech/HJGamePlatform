@@ -39,10 +39,10 @@ def edit(path: Path, old: str, new: str) -> None:
     path.write_text(text.replace(old, new))
 
 
-def creator_native_notices(engine: Path) -> bytes:
+def creator_template_notices(engine: Path) -> bytes:
     revision = json.loads((ROOT/'toolchain.lock.json').read_text())['cocosEngineRevision']
     sections = [(
-        '===== Cocos Creator terms (Harmony templates and native build inputs) =====\n'
+        '===== Cocos Creator terms (Harmony templates) =====\n'
         f'Upstream source: https://github.com/cocos/cocos-engine/tree/{revision}\n'
         'Project-authored changes are marked separately. Public redistribution of the Creator-specific '
         'portions is pending confirmation.'
@@ -52,41 +52,6 @@ def creator_native_notices(engine: Path) -> bytes:
         'templates/common/Classes/Game.h',
         'templates/harmonyos-next/entry/src/main/ets/cocos/game.ts',
         *(f'templates/harmonyos-next/entry/src/main/ets/{name}' for name in CREATOR_WORKER_FILES),
-        'native/cocos/platform/openharmony/FileUtils-OpenHarmony.cpp',
-        'native/cocos/platform/openharmony/FileUtils-OpenHarmony.h',
-        'native/cocos/platform/openharmony/OpenHarmonyPlatform.cpp',
-        'native/cocos/platform/openharmony/OpenHarmonyPlatform.h',
-        'native/cocos/platform/openharmony/WorkerMessageQueue.cpp',
-        'native/cocos/platform/openharmony/WorkerMessageQueue.h',
-        'native/cocos/platform/openharmony/napi/NapiHelper.cpp',
-        'native/cocos/platform/openharmony/napi/NapiHelper.h',
-        'native/cocos/platform/openharmony/napi/NapiPromiseBridge.cpp',
-        'native/cocos/platform/openharmony/napi/NapiPromiseBridge.h',
-        'native/cocos/platform/openharmony/napi/native_common.h',
-        'native/cocos/platform/openharmony/modules/Accelerometer.cpp',
-        'native/cocos/platform/openharmony/modules/Accelerometer.h',
-        'native/cocos/platform/openharmony/modules/Battery.cpp',
-        'native/cocos/platform/openharmony/modules/Battery.h',
-        'native/cocos/platform/openharmony/modules/CanvasRenderingContext2DDelegate.cpp',
-        'native/cocos/platform/openharmony/modules/CanvasRenderingContext2DDelegate.h',
-        'native/cocos/platform/openharmony/modules/Screen.cpp',
-        'native/cocos/platform/openharmony/modules/Screen.h',
-        'native/cocos/platform/openharmony/modules/System.cpp',
-        'native/cocos/platform/openharmony/modules/System.h',
-        'native/cocos/platform/openharmony/modules/SystemWindow.cpp',
-        'native/cocos/platform/openharmony/modules/SystemWindow.h',
-        'native/cocos/bindings/jswrapper/jsvm/Class.cpp',
-        'native/cocos/bindings/jswrapper/jsvm/Class.h',
-        'native/cocos/bindings/jswrapper/jsvm/CommonHeader.h',
-        'native/cocos/bindings/jswrapper/jsvm/HelperMacros.h',
-        'native/cocos/bindings/jswrapper/jsvm/Object.cpp',
-        'native/cocos/bindings/jswrapper/jsvm/Object.h',
-        'native/cocos/bindings/jswrapper/jsvm/ScriptEngine.cpp',
-        'native/cocos/bindings/jswrapper/jsvm/ScriptEngine.h',
-        'native/cocos/bindings/jswrapper/jsvm/SeApi.h',
-        'native/cocos/bindings/jswrapper/jsvm/Utils.cpp',
-        'native/cocos/bindings/jswrapper/jsvm/Utils.h',
-        'native/cocos/bindings/manual/jsb_platform_openharmony.cpp',
     ):
         header, end, _ = (engine/relative).read_bytes().partition(b'*/')
         if not end or not header.removeprefix(b'\xef\xbb\xbf').startswith(b'/*') or b'solely to develop games' not in header:
@@ -95,7 +60,8 @@ def creator_native_notices(engine: Path) -> bytes:
     return b'\n\n'.join(sections) + b'\n'
 
 
-def stage_third_party_notices(raw: Path, engine: Path, sdk: Path, public: bool) -> None:
+def stage_third_party_notices(raw: Path, engine: Path, sdk: Path, public: bool,
+                              native_notices: bytes, adapter_notices: bytes) -> None:
     external = engine/'native/external/sources'
     notices = [
         ('Cocos Creator engine', engine/'LICENSE.md'),
@@ -121,12 +87,16 @@ def stage_third_party_notices(raw: Path, engine: Path, sdk: Path, public: bool) 
         ])
     sections = [f'===== {name} =====\n'.encode() + (path.read_bytes() if public else path.read_text().encode())
                 for name, path in notices]
+    sections.extend((
+        b'===== Cocos native source notices =====\n' + native_notices,
+        b'===== Cocos JS adapter notices =====\n' + adapter_notices,
+    ))
     for name in MIT_ARKTS_FILES:
         relative = f'templates/harmonyos-next/entry/src/main/ets/common/{name}'
         header, _ = public_license_metadata.split_cocos_file_header((engine/relative).read_bytes())
         sections.append(relative.encode() + b'\n' + header)
     if public:
-        sections.append(creator_native_notices(engine))
+        sections.append(creator_template_notices(engine))
         sections.append(
             b'===== Mbed TLS 2.28.1 and PacketVideo MP3 decoder =====\n'
             b'Copyright The Mbed TLS Contributors\n'
@@ -222,9 +192,10 @@ def main() -> None:
         "        cc.director.once(cc.Director.EVENT_AFTER_DRAW, () => console.info('GP2_STAGE first_after_draw'));\n"
         "        " + init_call)
     main_js.write_text(value); (raw/'main.js').write_text(value)
-    for base in (DATA, raw):
-        edit(base/'jsb-adapter/web-adapter.js', 'jsbWindow.gameTick = tick;',
-             'jsbWindow.billiardsServiceTick = fireTimeout;\njsbWindow.gameTick = tick;')
+    edit(DATA/'jsb-adapter/web-adapter.js', 'jsbWindow.gameTick = tick;',
+         'jsbWindow.billiardsServiceTick = fireTimeout;\njsbWindow.gameTick = tick;')
+    adapter_notices = public_license_metadata.stage_cocos_js_adapters(
+        DATA/'jsb-adapter', raw/'jsb-adapter')
     # Remove environment inputs left by an older incremental export.
     (raw/'platform-environments.json').unlink(missing_ok=True)
     lock = json.loads((ROOT/'toolchain.lock.json').read_text())
@@ -259,6 +230,13 @@ def main() -> None:
 
     from cocos_audio_adapter import stage as stage_audio
     engine = Path(os.environ['COCOS_CREATOR']).parents[1]/'Resources/resources/3d/engine'
+    public_license_metadata.stage_cocos_native_engine(engine, RUNTIME)
+    local_cfg = common.parent/'localCfg.cmake'
+    engine_path = ('get_filename_component(COCOS_X_PATH '
+                   '"${CMAKE_CURRENT_LIST_DIR}/../../../creator-engine/native" ABSOLUTE)')
+    local_settings = local_cfg.read_text() if local_cfg.exists() else ''
+    if engine_path not in local_settings:
+        local_cfg.write_text(local_settings.rstrip() + '\n' + engine_path + '\n')
     stage_audio(engine/'native', common)
     shutil.copy2(ROOT/'android/cocos-core/src/main/cpp/CocosAudioPolicy.h', common/'CocosAudioPolicy.h')
     cmake = NATIVE/'CMakeLists.txt'; value = cmake.read_text()
@@ -311,7 +289,8 @@ def main() -> None:
     (MODULE/'hvigorfile.ts').write_text("export { harTasks } from '@ohos/hvigor-ohos-plugin';\n")
     (MODULE/'oh-package.json5').write_text(json.dumps({'name':'game-platform-v2','version':distribution,'main':'Index.ets',
         'dependencies':{'libcocos.so':'file:./src/main/cpp/types/libcocos'},'metadata':{'workers':['./src/main/ets/workers/cocos_worker.ets']}},indent=2)+'\n')
-    engine = Path(os.environ['COCOS_CREATOR']).parents[1]/'Resources/resources/3d/engine'
-    stage_third_party_notices(raw, engine, Path(os.environ.get('OHOS_SDK_ROOT', '')), public)
+    native_notices = (RUNTIME/'creator-engine'/public_license_metadata.CREATOR_NATIVE_SOURCE_NOTICES).read_bytes()
+    stage_third_party_notices(raw, engine, Path(os.environ.get('OHOS_SDK_ROOT', '')), public,
+                              native_notices, adapter_notices)
     print('Prepared V2 HAR: platform=harmony, min API14, Cocos WSS/audio, schema4 resources and schema3 environments')
 if __name__ == '__main__': main()

@@ -199,32 +199,55 @@ class ExportValidationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'serialized'): exporter.validate_export(self.root, 'android')
 
 
-    def test_android_native_stage_moves_only_selected_headers(self):
+    def test_native_stage_moves_only_creator_headers(self):
         engine = self.root / 'editor-engine'
         (engine / 'templates').mkdir(parents=True)
         (engine / 'native/external').mkdir(parents=True)
-        notice = b'/* Copyright Xiamen Yaji, to use Cocos Creator solely to develop games */'
+        notice = (b'/* Copyright Xiamen Yaji\r\n to use Cocos Creator solely to develop games\r\n'
+                  b' You are not granted to publish */')
         body = b'#define SOURCE_LINE __LINE__\n'
-        original = notice + b'\n\n' + body
-        for relative in exporter.ANDROID_CREATOR_HEADERS:
+        original = b'\xef\xbb\xbf' + notice + b'\n\n' + body
+        inputs = ('cocos/bindings/sebind/class.inl', 'cocos/platform/openharmony/WorkerMessageQueue.cpp',
+                  'cocos/platform/ios/View.mm')
+        for relative in inputs:
             path = engine / 'native' / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(original)
         untouched = 'cocos/untouched.h'
-        (engine / 'native' / untouched).write_bytes(original)
+        mit = b'/* Copyright Xiamen Yaji. MIT License. */\n' + body
+        (engine / 'native' / untouched).write_bytes(mit)
         project = self.root / 'project'
-        exporter.stage_android_native_engine(engine, project)
-        exporter.stage_android_native_engine(engine, project)
+        licenses = distribution.public_license_metadata
+        licenses.stage_cocos_native_engine(engine, project)
+        licenses.stage_cocos_native_engine(engine, project)
         staged = project / 'creator-engine'
         log = (staged / 'COCOS_SOURCE_NOTICES.txt').read_bytes()
-        self.assertEqual(log.count(notice), 7)
+        self.assertEqual(log.count(notice), len(inputs))
         self.assertEqual((staged / 'native/external').resolve(), (engine / 'native/external').resolve())
-        self.assertEqual((staged / 'native' / untouched).read_bytes(), original)
-        for relative in exporter.ANDROID_CREATOR_HEADERS:
+        self.assertEqual((staged / 'native' / untouched).read_bytes(), mit)
+        for relative in inputs:
             with self.subTest(relative=relative):
                 self.assertIn(f'native/{relative}\n'.encode() + notice, log)
-                self.assertEqual((staged / 'native' / relative).read_bytes(), b'\n\n' + body)
+                self.assertEqual((staged / 'native' / relative).read_bytes(),
+                                 b'\xef\xbb\xbf\r\n\r\n\n\n' + body)
                 self.assertEqual((engine / 'native' / relative).read_bytes(), original)
+
+    def test_packaged_js_preserves_code_lines_and_unrelated_comments(self):
+        source = self.root / 'original'
+        source.mkdir()
+        staged = self.root / 'staged'
+        header = (b'/* Copyright Xiamen Yaji\n to use Cocos Creator solely to develop games\n'
+                  b' You are not granted to publish */')
+        prefix = b'function(require,module,exports){\n"use strict";\n\n'
+        body = b'\n/* MIT */\nmodule.exports = 42;\n}'
+        for name in ('engine-adapter.js', 'web-adapter.js'):
+            (source / name).write_bytes(prefix + header + body)
+        log = distribution.public_license_metadata.stage_cocos_js_adapters(source, staged)
+        for name in ('engine-adapter.js', 'web-adapter.js'):
+            with self.subTest(name=name):
+                self.assertEqual((source / name).read_bytes(), prefix + header + body)
+                self.assertEqual((staged / name).read_bytes(), prefix + b'\n\n' + body)
+                self.assertIn(f'jsb-adapter/{name}:4\n'.encode() + header, log)
 
 
 class ArtifactIsolationTest(unittest.TestCase):

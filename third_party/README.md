@@ -95,11 +95,12 @@ Software License for [Boost 1.78.0](https://github.com/boostorg/boost/blob/boost
 the [libwebsockets 2.4.2 license](https://github.com/warmcat/libwebsockets/blob/v2.4.2/LICENSE),
 the [libpng 1.6.37 license](https://github.com/pnggroup/libpng/blob/v1.6.37/LICENSE),
 and the README from the [IJG 9d source release](https://www.ijg.org/files/jpegsrc.v9d.tar.gz).
-The pinned Creator installation supplies the other engine notices. A separate section
-in the HAR preserves the original Creator declarations for the Harmony ArkTS export,
-including the source template of `BilliardsCocosView.ets`, and the C++ template,
-platform, Worker queue, N-API and JSVM build inputs. The Android, iOS and Harmony
-companion license directories carry the `LicenseRef-Cocos-Creator-Native-Template` text.
+The pinned Creator installation supplies the other engine notices. The HAR
+preserves the original Creator declarations for the Harmony ArkTS export,
+C++ templates, the native engine source copy, and the two JS adapters. Android
+and iOS keep the original native and JS adapter notices beside the SDK in
+`licenses/third_party/licenses/`. The three companion license directories carry
+the `LicenseRef-Cocos-Creator-Native-Template` text.
 The installed Harmony native SDK supplies the LLVM notice for libc++ and unwind. The license
 text for [Mbed TLS 2.28.1](https://github.com/Mbed-TLS/mbedtls/blob/v2.28.1/LICENSE)
 matches the repository's Apache-2.0 text, which the PacketVideo MP3 source also
