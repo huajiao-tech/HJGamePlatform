@@ -14,6 +14,7 @@ import public_license_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 from hjgame.errors import check as check_error_catalog
+from hjgame.runtime import UNUSED_HARMONY_HAR_SOURCES, harmony_compiler
 check_error_catalog()
 
 RUNTIME = Path(os.environ.get('HJGAME_HARMONY_PROJECT',ROOT/'work/harmony-runtime'))
@@ -157,8 +158,8 @@ def main() -> None:
         if path.name not in ('Index.ets', 'BilliardsCocosView.ets', 'BilliardsSocketBridge.ets'):
             shutil.copy2(path, MODULE/'src/main/ets'/path.name)
     shutil.copy2(SOURCE/'BilliardsCocosView.ets', MODULE/'src/main/ets/pages/index.ets')
-    for template_component in ('EditBoxDialog.ets', 'CocosWebView.ets', 'CocosVideoPlayer.ets'):
-        (MODULE/'src/main/ets/components'/template_component).unlink(missing_ok=True)
+    for relative in UNUSED_HARMONY_HAR_SOURCES:
+        (MODULE / relative).unlink(missing_ok=True)
     shutil.copy2(SOURCE/'Index.ets', MODULE/'Index.ets')
     types = MODULE/'src/main/cpp/types/libcocos/index.d.ets'
     edit(types, 'export const evalString: (value: string)',
@@ -198,7 +199,6 @@ def main() -> None:
     # Remove environment inputs left by an older incremental export.
     (raw/'platform-environments.json').unlink(missing_ok=True)
     lock = json.loads((ROOT/'toolchain.lock.json').read_text())
-    from hjgame.runtime import harmony_compiler
     _, compiler = harmony_compiler(lock)
     commit = __import__('subprocess').check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     compat_spec = importlib.util.spec_from_file_location('harmony_compat', ROOT/'scripts/dynamic-runtime-compatibility.py')
