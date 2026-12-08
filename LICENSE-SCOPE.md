@@ -82,6 +82,7 @@ Creator 3.8.8 的原生 `Game` 入口和下表所列鸿蒙及 Android 构建源�
 | [Harmony 页面入口](harmony/har/BilliardsCocosView.ets) | 宿主页面、输入框和媒体组件按现有宿主接口和 Worker 协议独立实现，采用 `LGPL-2.1-only`。[旧实现的上游署名和条款](NOTICE) | 页面作为 `src/main/ets/pages/index.ets`。构建移除导出工程中的 Creator 输入框、WebView 和视频组件。 |
 | Harmony Creator ArkTS 导出 | `WorkerManager.ets`、`sys-ability-polyfill.ets`、`cocos_worker.ets`、`ui_port.ts`、`Constants.ts`、`WorkerPort.ts` 均署名为 2022–2023 Xiamen Yaji Software Co., Ltd.。 | 各原声明与来源路径列入 HAR 的 `THIRD_PARTY_NOTICES.txt`，其中也登记 `game.ts` 的上游原声明。 |
 | Android Core 的 Cocos Java 源集 | `CocosAudioFocusManager.java` 署名为 2018–2022，`CocosDownloader.java`、`CocosWebView.java` 为 2017–2018，`JsbBridge.java`、`JsbBridgeWrapper.java` 为 2018–2021，均为 Xiamen Yaji Software Co., Ltd.。 | 无对应输入。 |
+| Android Core 的 Cocos 原生编译输入 | 7 个 C++ 源文件和头文件在构建副本中移去原文件头，完整原声明随构建副本的 `creator-engine/COCOS_SOURCE_NOTICES.txt` 生成。发行许可材料记录[文件路径、来源和原署名](third_party/licenses/android/NOTICE.txt)。 | 无对应的 Android 构建副本。 |
 | 三端的原生模板头文件 | `templates/common/Classes/Game.h`，2018 Xiamen Yaji Software Co., Ltd.。 | Harmony、Android 和 iOS Core 构建均引用。 |
 | iOS Core 的其余平台输入 | Apple 音频 `AudioCache.mm`、`AudioDecoder.mm`、`AudioPlayer.mm`，以及 `View.mm` 和各模块中带原条款的实现。 | 无对应输入。 |
 | [Harmony 入口](harmony/har/Game.cpp) | `Game.cpp` 模板骨架，2017–2018 Xiamen Yaji Software Co., Ltd. | `Game.cpp` 的编译对象直接链接到 `libcocos.so`。 |

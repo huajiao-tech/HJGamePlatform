@@ -199,6 +199,34 @@ class ExportValidationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'serialized'): exporter.validate_export(self.root, 'android')
 
 
+    def test_android_native_stage_moves_only_selected_headers(self):
+        engine = self.root / 'editor-engine'
+        (engine / 'templates').mkdir(parents=True)
+        (engine / 'native/external').mkdir(parents=True)
+        notice = b'/* Copyright Xiamen Yaji, to use Cocos Creator solely to develop games */'
+        body = b'#define SOURCE_LINE __LINE__\n'
+        original = notice + b'\n\n' + body
+        for relative in exporter.ANDROID_CREATOR_HEADERS:
+            path = engine / 'native' / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(original)
+        untouched = 'cocos/untouched.h'
+        (engine / 'native' / untouched).write_bytes(original)
+        project = self.root / 'project'
+        exporter.stage_android_native_engine(engine, project)
+        exporter.stage_android_native_engine(engine, project)
+        staged = project / 'creator-engine'
+        log = (staged / 'COCOS_SOURCE_NOTICES.txt').read_bytes()
+        self.assertEqual(log.count(notice), 7)
+        self.assertEqual((staged / 'native/external').resolve(), (engine / 'native/external').resolve())
+        self.assertEqual((staged / 'native' / untouched).read_bytes(), original)
+        for relative in exporter.ANDROID_CREATOR_HEADERS:
+            with self.subTest(relative=relative):
+                self.assertIn(f'native/{relative}\n'.encode() + notice, log)
+                self.assertEqual((staged / 'native' / relative).read_bytes(), b'\n\n' + body)
+                self.assertEqual((engine / 'native' / relative).read_bytes(), original)
+
+
 class ArtifactIsolationTest(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(); self.addCleanup(self.temporary.cleanup)

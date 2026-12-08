@@ -14,10 +14,49 @@ import shutil
 import subprocess
 import sys
 from hjgame.creator import executable as creator_executable
-from public_license_metadata import strip_cocos_file_header
+from public_license_metadata import split_cocos_file_header, strip_cocos_file_header
 
 ROOT = Path(__file__).resolve().parent.parent
 LAUNCHER = "1f8c00fd-a833-4c81-96be-0145cc107b6e"
+ANDROID_CREATOR_HEADERS = (
+    "cocos/bindings/sebind/class.inl",
+    "cocos/platform/StdC.h",
+    "cocos/renderer/pipeline/custom/LayoutGraphUtils.cpp",
+    "cocos/renderer/pipeline/custom/NativeFactory.cpp",
+    "cocos/renderer/pipeline/custom/NativeProgramLibrary.cpp",
+    "cocos/scene/RangedDirectionalLight.cpp",
+    "cocos/scene/RangedDirectionalLight.h",
+)
+
+
+def stage_android_native_engine(engine, project):
+    """Give CMake one private source tree, including relative header includes."""
+    native = engine / "native"
+    staged_engine = project / "creator-engine"
+    staged_native = staged_engine / "native"
+    staged_native.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(native / "cocos", staged_native / "cocos", dirs_exist_ok=True)
+    # Share unmodified tooling and prebuilts with the pinned installation.
+    for source, target in (
+        (engine / "templates", staged_engine / "templates"),
+        *((path, staged_native / path.name) for path in native.iterdir() if path.name != "cocos"),
+    ):
+        if not target.is_symlink():
+            target.symlink_to(source, target_is_directory=source.is_dir())
+        elif target.readlink() != source:
+            raise ValueError(f"Staged Android engine input changed: {target}")
+    notices = []
+    for relative in ANDROID_CREATOR_HEADERS:
+        source = (native / relative).read_bytes()
+        header, body = split_cocos_file_header(source)
+        if b"solely to develop games" not in header:
+            raise ValueError(f"Expected the original Creator declaration in native/{relative}")
+        # Preserve source line numbers, including any use of __LINE__.
+        line_count = source.count(b"\n") - body.count(b"\n")
+        bom = b"\xef\xbb\xbf" if body.startswith(b"\xef\xbb\xbf") else b""
+        (staged_native / relative).write_bytes(bom + b"\n" * line_count + body.removeprefix(bom))
+        notices.append(f"native/{relative}\n".encode() + header)
+    (staged_engine / "COCOS_SOURCE_NOTICES.txt").write_bytes(b"\n\n".join(notices) + b"\n")
 
 
 def creator_environment(platform):
@@ -185,10 +224,12 @@ def main():
         # only inside the independently verified game package.
         shutil.copytree(ROOT / "assets/audio", data / "assets/billiards/sound", dirs_exist_ok=True)
         if args.platform == "android":
+            stage_android_native_engine(creator.parents[1] / "Resources/resources/3d/engine", destination)
             # Core's detached reset is reviewed for GLES3. Do not silently fall
             # back to an unadapted GLES2 renderer after a GLES3 driver failure.
             (destination / "native/engine/common/localCfg.cmake").write_text(
-                "set(CC_USE_GLES2 OFF)\nset(CC_USE_GLES3 ON)\nset(CC_USE_VULKAN OFF)\nset(USE_AUDIO ON)\n")
+                'get_filename_component(COCOS_X_PATH "${CMAKE_CURRENT_LIST_DIR}/../../../creator-engine/native" ABSOLUTE)\n'
+                'set(CC_USE_GLES2 OFF)\nset(CC_USE_GLES3 ON)\nset(CC_USE_VULKAN OFF)\nset(USE_AUDIO ON)\n')
     print(json.dumps({"project": str(destination), "sourceCommit": commit, "inputSha256": fingerprint,
                       "probeOnly": args.allow_dirty_probe, "exported": not args.prepare_only}))
 
