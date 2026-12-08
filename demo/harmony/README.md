@@ -79,7 +79,7 @@ export DEMO_PUBLIC_ORIGIN=https://game-demo.example.com
   --out "$PWD/work/harmony-review/host"
 ```
 
-在 DevEco Studio 打开输出工程。用你自己的调试签名配置给宿主 `dev.gameplatform.demo.harmony` 签名，将要安装 HAP 的鸿蒙设备纳入调试签名，再通过 USB 安装。保存实际安装的 HAP 摘要、对应 HAR 摘要和设备系统版本。应用启动后自动连接构建时配置的 HTTPS 大厅。连接失败时，可在大厅内检查地址并重试。
+在 DevEco Studio 打开输出工程。用你自己的调试签名配置给宿主 `dev.gameplatform.demo.harmony` 签名，将要安装 HAP 的鸿蒙设备纳入调试签名，再通过 USB 安装。保存实际安装的 HAP 摘要、对应 HAR 摘要和设备系统版本。应用启动后先展示隐私说明，点「同意并继续」后连接构建时配置的 HTTPS 大厅。可在大厅或对局页点「撤回同意」关闭当前联机；再次同意后才会重新连接。连接失败时，可在大厅内检查地址并重试。 [SDK 隐私说明](../../docs/integration/harmony-sdk-privacy.md)
 
 三游戏验收使用前述受设备系统信任的 HTTPS 入口。`--demo-ca` 只给生成的 ArkUI 宿主配置指定主机的额外 CA。Harmony SDK 的 Remote Communication Kit 和游戏内 Cocos HTTPS 地址发现也需要认可证书链，直接将 Compose 的回环端口通过 USB 转发不足以完成三游戏验收。
 

@@ -36,6 +36,10 @@ export class GPInitParams {
   readonly userId: string;
   readonly showinfo: boolean;
   constructor(appId: string, appKey: string, userId: string, service: GPServiceConfig, showinfo: boolean = false) { this.appId = appId; this.appKey = appKey; this.userId = userId; this.service = service; this.showinfo = showinfo; }
+
+  static forApplication(appId: string, appKey: string, service: GPServiceConfig, showinfo: boolean = false): GPInitParams {
+    return new GPInitParams(appId, appKey, '', service, showinfo);
+  }
 }
 /** mgId is a canonical decimal int64 string: ArkTS number cannot represent all int64 IDs. */
 export class GPLoadParams {

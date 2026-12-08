@@ -39,7 +39,7 @@ python3 scripts/build-dynamic-sdk.py --platform ios --variant release
 python3 scripts/build-harmony-har.py --variant release
 ```
 
-公开 Harmony HAR 在包根目录提供 `LICENSE` 和 `README.md`，其中包含桌球 GPLv3 声明、许可证正文及原署名。Android 和 iOS 交付目录也为桌球能力附上 GPLv3 许可材料。随制品提供同一候选的完整对应源码。已有公开源码归档地址时，在鸿蒙构建命令追加 `--source-url` 和该 HTTPS 地址，构建会同时填写 README 源码链接和包元数据的 `repository`。[桌球制品分发范围](../../LICENSE-SCOPE.md#桌球制品分发)
+公开候选 Harmony HAR 在包根目录提供 `LICENSE`、`README.md`、`CHANGELOG.md` 和 `API.md`。包元数据的 `repository` 指向项目仓库，`author.url` 指向项目反馈页。已有同一候选的公开对应源码归档时，在鸿蒙构建命令追加 `--source-url` 和该 HTTPS 地址，构建会将此地址写入 README。公开分发须按实际链接结果提供完整对应源码，并确认 Creator 专用片段的公开再分发授权。Android 和 iOS 交付目录也为桌球能力附上 GPLv3 许可材料。[桌球制品分发范围](../../LICENSE-SCOPE.md#桌球制品分发)
 
 保留交付目录里的 `licenses/`、制品清单及现有依赖声明。接收方使用同一源码 ZIP、工具链锁和本页构建步骤重建 SDK。验证适用的静态链接场景时，在示例宿主中重新链接使用对应源码修改并重建的库。验证共享库替换时，使用接口兼容的新库重新打包并运行示例。将实际验证的方法和结果与制品 SHA-256 一同保存。
 

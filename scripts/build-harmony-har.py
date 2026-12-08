@@ -25,6 +25,8 @@ WORK = ROOT/'work'
 RUNTIME = WORK/'harmony-runtime'
 NATIVE = RUNTIME/'native/engine/harmonyos-next'
 DIST = ROOT/'dist/harmony'
+PUBLIC_PACKAGE_NAME = 'hjgame-platform'
+PUBLIC_REPOSITORY = 'https://github.com/huajiao-tech/HJGamePlatform'
 
 def run(command: list[str], log: Path, cwd: Path = ROOT, successful: tuple[int,...] = (0,), env=None):
     with log.open('w') as output:
@@ -48,25 +50,33 @@ def public_source_link(source_url: str | None) -> tuple[str, str | None]:
 
 
 def stage_public_package(module: Path, license_files: dict[str, bytes], source_link: str,
-                         source_commit: str | None, repository: str | None) -> tuple[dict, dict[str, bytes]]:
+                         source_commit: str | None) -> tuple[dict, dict[str, bytes]]:
     project_license = public_license_metadata.PROJECT_LICENSE
     billiards_license = public_license_metadata.BILLIARDS_LICENSE
-    fields = {'author': {'name': 'Game Platform contributors'}, 'license': f'{billiards_license} AND {project_license}'}
-    if repository:
-        fields['repository'] = repository
+    fields = {
+        'name': PUBLIC_PACKAGE_NAME,
+        'description': 'HarmonyOS SDK for embedding multiplayer games and connecting self-hosted game services.',
+        'author': {'name': 'Game Platform contributors', 'url': f'{PUBLIC_REPOSITORY}/issues'},
+        'repository': PUBLIC_REPOSITORY,
+        'license': f'{billiards_license} AND {project_license}',
+    }
     package_path = module/'oh-package.json5'
     package = json.loads(package_path.read_text(encoding='utf-8'))
     package.update(fields)
     package_path.write_text(json.dumps(package, indent=2)+'\n', encoding='utf-8')
     commit_line = f'源码提交 `{source_commit}`。\n' if source_commit else ''
     readme = (
-        '# 游戏平台 Harmony SDK\n\n'
+        '# HJGamePlatform Harmony SDK\n\n'
+        '通过 OHPM 安装时，使用 `ohpm install hjgame-platform`。'
+        'ArkTS 从 `hjgame-platform` 引入所需接口。\n\n'
         f'作者 Game Platform contributors。桌球 C++ 内核采用 `{billiards_license}`，'
         f'项目中标记 `{project_license}` 的源码沿用该许可。正文与署名见 [LICENSE](LICENSE)。\n\n'
         f'[对应源码与构建说明](<{source_link}>)。{commit_line}\n'
-        '随 HAR 提供同一候选的完整对应源码和构建脚本。libcocos.so 编入桌球内核和 Creator 专用片段，'
-        '分发前需确认这些片段的授权与 GPLv3 兼容。\n'
-        '[版本变更](CHANGELOG.md) · [第三方许可与署名](src/main/resources/rawfile/Resources/THIRD_PARTY_NOTICES.txt)。\n'
+        '公开分发时须提供同一候选的完整对应源码和构建脚本。libcocos.so 编入桌球内核和 Creator 专用片段，'
+        '分发前需确认这些片段的授权与 GPLv3 兼容。源码中的 `LICENSE-SCOPE.md` 记录适用范围。\n'
+        '版本变更见 [CHANGELOG.md](CHANGELOG.md)。第三方组件沿用各自条款。运行时声明见 '
+        '[THIRD_PARTY_NOTICES.txt](src/main/resources/rawfile/Resources/THIRD_PARTY_NOTICES.txt)。\n'
+        '宿主接口见 [API.md](API.md)。个人信息处理及宿主接入要求见 [PRIVACY.md](PRIVACY.md)。\n'
     )
     documents = {
         'LICENSE': b'\n\n'.join(
@@ -74,6 +84,7 @@ def stage_public_package(module: Path, license_files: dict[str, bytes], source_l
         ),
         'README.md': readme.encode('utf-8'),
         'CHANGELOG.md': (ROOT/'harmony/har/CHANGELOG.md').read_bytes(),
+        'API.md': (ROOT/'docs/integration/harmony-api.md').read_bytes(),
     }
     for name, content in documents.items():
         (module/name).write_bytes(content)
@@ -89,7 +100,7 @@ def verify_public_build_paths(package: tarfile.TarFile) -> None:
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__); parser.add_argument('--variant',choices=('debug','release'),default='debug')
-    parser.add_argument('--source-url', help='HTTPS source repository URL for the public HAR')
+    parser.add_argument('--source-url', help='HTTPS URL for the source bundle referenced in the public HAR README')
     args=parser.parse_args()
     try:
         license_files = public_license_metadata.load('harmony-sdk') if public_license_metadata.enabled() else None
@@ -176,11 +187,14 @@ def main():
     run([sys.executable,str(ROOT/'scripts/prepare-harmony-har.py')],WORK/'harmony-prepare.log',env=env)
     if license_files is not None:
         package_fields, package_documents = stage_public_package(
-            NATIVE/'entry', license_files, source_link, source_archive_commit, args.source_url)
+            NATIVE/'entry', license_files, source_link, source_archive_commit)
     else:
-        for name in ('LICENSE', 'README.md', 'CHANGELOG.md'):
+        for name in ('LICENSE', 'README.md', 'CHANGELOG.md', 'API.md'):
             (NATIVE/'entry'/name).unlink(missing_ok=True)
         package_fields, package_documents = {}, {}
+    privacy = (ROOT/'docs/integration/harmony-sdk-privacy.md').read_bytes()
+    (NATIVE/'entry/PRIVACY.md').write_bytes(privacy)
+    package_documents['PRIVACY.md'] = privacy
     run([hvigor,'--mode','module','-p','module=billiardshar@default','-p','product=default','-p',f'buildMode={args.variant}','assembleHar','--no-daemon'],
         WORK/'cocos-har-build.log',NATIVE,env=env)
     outputs=list((NATIVE/'entry/build/default/outputs/default').glob('*.har'))
@@ -207,14 +221,14 @@ def main():
         if required-names: raise RuntimeError(f'HAR missing required entries: {sorted(required-names)}')
         for name, content in package_documents.items():
             if package.extractfile(f'package/{name}').read() != content:
-                raise RuntimeError(f'HAR public package document differs from build input: {name}')
+                raise RuntimeError(f'HAR package document differs from build input: {name}')
         notice = 'src/main/resources/rawfile/Resources/THIRD_PARTY_NOTICES.txt'
         if package.extractfile(f'package/{notice}').read() != (NATIVE/'entry'/notice).read_bytes():
             raise RuntimeError('HAR third-party notices differ from the staged build input')
         if package_fields:
             metadata = json.load(package.extractfile('package/oh-package.json5'))
             if any(metadata.get(name) != value for name, value in package_fields.items()):
-                raise RuntimeError('HAR public package author, license or repository differs from build input')
+                raise RuntimeError('HAR public package metadata differs from build input')
             verify_public_build_paths(package)
         if any('test-server-root' in name for name in names): raise RuntimeError('Legacy fixed certificate in HAR')
         facade = package.extractfile('package/src/main/cpp/types/libcocos/index.d.ets').read().decode()

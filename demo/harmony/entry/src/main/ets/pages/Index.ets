@@ -20,6 +20,8 @@ interface DemoConfig {
   origin: string;
 }
 
+enum PrivacyChoice { Pending, Granted, Denied, Revoked }
+
 @Component
 struct DemoButton {
   @Prop label: string = '';
@@ -41,6 +43,8 @@ struct DemoButton {
 @Entry
 @Component
 struct Index {
+  @State private privacyChoice: PrivacyChoice = PrivacyChoice.Pending;
+  @State private releasingSession: boolean = false;
   @State private origin: string = '';
   @State private input: string = '';
   @State private manualJoin: boolean = false;
@@ -74,6 +78,12 @@ struct Index {
     } catch (_) {
       this.origin = '';
     }
+  }
+
+  private acceptPrivacy(): void {
+    if (this.privacyChoice === PrivacyChoice.Granted || this.releasingSession) return;
+    this.privacyChoice = PrivacyChoice.Granted;
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
     this.host = new LobbyHost(context, (state: LobbyState): void => {
       if (state.room?.room_id !== this.room?.room_id) this.clearCopy();
       this.connected = state.connected;
@@ -100,7 +110,26 @@ struct Index {
 
   aboutToDisappear(): void {
     this.clearCopy();
-    this.host?.dispose();
+    void this.host?.dispose();
+    this.host = undefined;
+    this.privacyChoice = PrivacyChoice.Pending;
+  }
+
+  private async withdrawPrivacy(): Promise<void> {
+    const host = this.host;
+    if (!host) return;
+    this.host = undefined;
+    this.privacyChoice = PrivacyChoice.Revoked;
+    this.releasingSession = true;
+    this.clearCopy();
+    this.input = '';
+    this.userId = '';
+    this.invite = '';
+    this.rooms = [];
+    this.room = undefined;
+    this.model = undefined;
+    await host.dispose();
+    this.releasingSession = false;
   }
 
   private gameName(id: string): string {
@@ -157,6 +186,8 @@ struct Index {
             .padding({ top: 2, bottom: 2, left: 5, right: 5 })
             .border({ color: '#8D7034', width: 1, radius: 4 })
         }
+        Blank()
+        DemoButton({ label: '撤回同意', compact: true, pressed: (): void => { void this.withdrawPrivacy(); } })
       }.width('100%')
       Text(this.userId ? '用户 ' + this.userId : '正在创建用户…')
         .fontSize(12)
@@ -328,6 +359,7 @@ struct Index {
           pressed: (): void => { void this.copy(this.invite); } })
         DemoButton({ label: '退出', compact: true, available: !this.busy,
           pressed: (): void => { this.clearCopy(); void this.host?.leave(); } })
+        DemoButton({ label: '撤回同意', compact: true, pressed: (): void => { void this.withdrawPrivacy(); } })
         if (this.canClose(room)) {
           DemoButton({ label: '关房', compact: true, available: !this.busy, danger: true,
             pressed: (): void => { this.confirmClose(room); } })
@@ -343,9 +375,33 @@ struct Index {
     }.width('100%').height('100%')
   }
 
+  @Builder
+  private privacyNotice(): void {
+    Column({ space: 14 }) {
+      Text('游戏隐私说明').fontSize(23).fontWeight(FontWeight.Bold).fontColor(TEXT)
+      Text('同意后，Demo 会连接测试大厅。进房时，SDK 会将应用内用户标识、房间号和短期凭证发给游戏平台。昵称和头像用于向房间内的玩家展示。')
+        .fontSize(15).fontColor(MUTED)
+      Text('你可以拒绝或在大厅和游戏页撤回同意。拒绝或撤回后，Demo 不再连接大厅或进入联机游戏。')
+        .fontSize(15).fontColor(MUTED)
+      if (this.privacyChoice === PrivacyChoice.Denied) {
+        Text('已拒绝').fontSize(15).fontColor(MUTED)
+      } else if (this.privacyChoice === PrivacyChoice.Revoked) {
+        Text(this.releasingSession ? '已撤回，正在关闭会话' : '已撤回同意').fontSize(15).fontColor(MUTED)
+      }
+      Row({ space: 12 }) {
+        DemoButton({ label: '拒绝', available: !this.releasingSession,
+          pressed: (): void => { this.privacyChoice = PrivacyChoice.Denied; } })
+        DemoButton({ label: '同意并继续', available: !this.releasingSession,
+          pressed: (): void => { this.acceptPrivacy(); } })
+      }
+    }.alignItems(HorizontalAlign.Start).padding(20).width('100%').constraintSize({ maxWidth: 560 })
+  }
+
   build() {
     Column() {
-      if (this.room) {
+      if (this.privacyChoice !== PrivacyChoice.Granted) {
+        this.privacyNotice()
+      } else if (this.room) {
         this.game(this.room)
       } else {
         this.lobby()

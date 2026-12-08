@@ -101,6 +101,7 @@ export class LobbyClient {
   readonly origin: string;
   private guest = '';
   private requests: Set<http.HttpRequest> = new Set<http.HttpRequest>();
+  private disposed = false;
 
   constructor(origin: string) {
     this.origin = origin;
@@ -167,6 +168,7 @@ export class LobbyClient {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.requests.forEach((request: http.HttpRequest): void => request.destroy());
     this.requests.clear();
     this.guest = '';
@@ -179,6 +181,7 @@ export class LobbyClient {
 
   private async request<T>(path: string, method: http.RequestMethod = http.RequestMethod.GET,
     body?: DemoRequest): Promise<T> {
+    if (this.disposed) throw new Error('lobby_closed');
     const request = http.createHttp();
     this.requests.add(request);
     const headers: Record<string, string> = { 'Accept': 'application/json', 'Origin': this.origin };
@@ -191,6 +194,7 @@ export class LobbyClient {
     };
     try {
       const response = await request.request(this.origin + '/demo/api/' + path, options);
+      if (this.disposed) throw new Error('lobby_closed');
       if (typeof response.result !== 'string') throw new Error('大厅返回了无效响应');
       const reply = JSON.parse(response.result) as DemoReply<T>;
       if (response.responseCode < 200 || response.responseCode >= 300 || reply.ret_code !== 0 || !reply.data) {

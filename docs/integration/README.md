@@ -34,7 +34,7 @@ HTTP 字段以 [OpenAPI](../../contracts/game-platform-v2/openapi.json) 为准�
 | --- | --- |
 | Android | 当前 V2 首次会话直接资源路径；交付目标 API29+、arm64。Core 的 API24 声明不等于双游戏交付支持低版本 |
 | iOS | 当前 V2 首次会话直接资源路径；iOS15+、真机 arm64 |
-| Harmony | 有 V2 HAR 和旧模型设备证据；当前 schema2 HAR 与新授权/资源路径兼容性待核实，不能据历史证据宣称本次发布可用 |
+| Harmony | 0.4.2 候选 HAR 只接受 Schema 4 游戏资源 ZIP。候选、配套资源及服务器的真机验证按实际制品核对。见 [0.4.2 接口文档](harmony-api.md)。 |
 | 桌球 | 已安装真实服务端模块与 Native 能力；实际应用和端由授权、资源及验收共同决定 |
 | 五子棋 | 默认模块声明 Android、iOS、Harmony。独立大厅模式另外提供 Web，加载仍需应用授权与匹配资源。见[五子棋适配](../games/gomoku/platform-adapter.md)。 |
 

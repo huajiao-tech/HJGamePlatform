@@ -219,7 +219,7 @@ type InitRequest struct {
 	AppID       string   `json:"app_id"`
 	AppKey      string   `json:"app_key"`
 	Environment string   `json:"environment"` // Legacy SDK input; admission and storage use Service.Environment.
-	UID         string   `json:"user_id"`
+	UID         string   `json:"user_id,omitempty"`
 	Platform    Platform `json:"platform"`
 	Package     string   `json:"package_id"`
 	Versions

@@ -103,6 +103,8 @@ export class LobbyHost {
   private createID = '';
   private handleDeparture?: (confirmed: boolean) => void;
   private handleDestroy?: () => void;
+  private releaseTask?: Promise<void>;
+  private disposal?: Promise<void>;
 
   constructor(context: common.UIAbilityContext, changed: (state: LobbyState) => void) {
     this.changed = changed;
@@ -240,14 +242,17 @@ export class LobbyHost {
     this.startDirectory();
   }
 
-  dispose(): void {
-    if (this.disposed) return;
+  dispose(): Promise<void> {
+    if (this.disposal) return this.disposal;
     this.disposed = true;
     this.stopDirectory();
     this.handleDeparture?.(false);
     this.client?.dispose();
+    const release = this.releaseRuntime();
     this.sdk.uninitSDK();
     if (LobbyHost.active === this) LobbyHost.active = undefined;
+    this.disposal = release.then((): Promise<void> => this.sdk.uninitSDKAndWait());
+    return this.disposal;
   }
 
   started(generation: number): void {
@@ -317,6 +322,7 @@ export class LobbyHost {
     this.controller = undefined;
     this.handleDestroy?.();
     this.handleDestroy = undefined;
+    this.releaseTask = undefined;
     this.render();
   }
 
@@ -354,7 +360,7 @@ export class LobbyHost {
 
   private initialize(profile: DemoProfile): Promise<void> {
     return new Promise<void>((resolve, reject) => {
-      const params = new GPInitParams(profile.app_id, profile.app_key, profile.user_id,
+      const params = GPInitParams.forApplication(profile.app_id, profile.app_key,
         new GPServiceConfig(profile.platform_origin));
       this.sdk.initSDK(params, (code: number, message: string): void => {
         if (code === 0) resolve();
@@ -382,10 +388,11 @@ export class LobbyHost {
   private releaseRuntime(): Promise<void> {
     const controller = this.controller;
     if (!controller) return Promise.resolve();
-    return new Promise<void>(resolve => {
-      this.handleDestroy = resolve;
+    if (!this.releaseTask) {
+      this.releaseTask = new Promise<void>((resolve: () => void): void => { this.handleDestroy = resolve; });
       controller.destroyMG();
-    });
+    }
+    return this.releaseTask;
   }
 
   private returnToLobby(status: string): void {

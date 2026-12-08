@@ -20,6 +20,7 @@ path = [
   "docs/integration/application-v2.md",
   "docs/integration/demo-host.md",
   "docs/integration/harmony.md",
+  "docs/integration/harmony-sdk-privacy.md",
   "docs/integration/ios.md",
   "docs/integration/native-v2.md",
   "docs/delivery/game-platform-database-initialization.md",

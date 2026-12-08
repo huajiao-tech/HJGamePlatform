@@ -10,7 +10,7 @@ Android 正常 V2 依赖同源同 variant 的 `cocos-core`、`billiards-capabili
 
 第一次 `initSDK` 会确保默认 Core 已初始化。宿主若需要自定义缓存/下载/UI 策略，须在这之前完成一次进程级 Core 初始化并保留同一配置对象，之后换账号/游戏不重建 Core 配置。Core 初始化不登录、不领码、不下载或启动游戏；V2 init 才校验应用、真实包名、SDK 版本并取得可展示目录。`getMGList` 可用于展示，`loadMG` 不使用缓存名单提前拒绝；最终授权由首次 session 的 Go 判断。
 
-初始化和首次 session 请求由服务端确定已登记的环境。SDK 使用宿主配置的 HTTPS 基址；资源 URL 来自首次授权的 session。缺少有效 session 或资源授权时会话失败。
+初始化和首次 session 请求由服务端确定已登记的环境。Harmony 的目录初始化不发送用户标识，首次 session 才使用宿主传入的 UID 和短期 code。SDK 使用宿主配置的 HTTPS 基址；资源 URL 来自首次授权的 session。缺少有效 session 或资源授权时会话失败。
 
 宿主切换应用、账号或部署环境时结束当前会话，等待原 Runtime 释放后重新初始化。
 
