@@ -1,5 +1,7 @@
 # Harmony V2 接入
 
+SDK 0.4.2 的 ArkTS 方法、参数、回调、调用示例和错误码见 [0.4.2 接口文档](harmony-api.md)。游戏资源 ZIP 使用 Schema 4，旧资源须重建，并更新平台上的文件大小与 SHA-256 登记。
+
 按 [独立鸿蒙 Demo](../../demo/harmony/README.md) 准备同一候选的 HAR、资源与宿主。按 [共用 Native V2 契约](native-v2.md) 实现应用登记、领码、续票、关闭和关房。
 
 宿主先向用户展示 [SDK 隐私说明](harmony-sdk-privacy.md)，由宿主保存和执行用户的选择。使用 `GPInitParams.forApplication(appId, appKey, new GPServiceConfig(baseUrl))` 配置可信 HTTPS 根地址。用户同意后调用 `GamePlatformV2.initSDK` 和 `getMGList`，目录请求不传 UID。升级时先更新平台服务，再更新 HAR。现有构造函数仍可用于宿主本地锁定用户，旧参数中的 UID 不会随目录请求发送。
