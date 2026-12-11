@@ -150,6 +150,17 @@ def main() -> None:
     edit(polyfill, 'import cocos from "libcocos.so";', 'import cocos, { context } from "libcocos.so";')
     edit(polyfill, 'const displayUtils = cocos.getContext(ContextType.DISPLAY_UTILS);',
          'const displayUtils: context = cocos.getContext(ContextType.DISPLAY_UTILS);')
+    # The embedded runtime does not use the Creator template's system vibrator.
+    polyfill_source = polyfill.read_text()
+    polyfill_source = polyfill_source.replace("import vibrator from '@ohos.vibrator';\n", '')
+    polyfill_source = re.sub(
+        r'(?ms)^globalThis\.vibrate = \(duration: number\) => \{\n.*?^\}\n\n',
+        '',
+        polyfill_source,
+    )
+    if '@ohos.vibrator' in polyfill_source or 'startVibration' in polyfill_source:
+        raise RuntimeError(f'Creator vibration adapter changed: {polyfill}')
+    polyfill.write_text(polyfill_source)
     manager = MODULE/'src/main/ets/cocos/WorkerManager.ets'
     for path in ['"billiardshar/ets/workers/cocos_worker.ets"', '"entry/ets/workers/billiards_cocos_worker.ets"',
                  '"entry/ets/workers/cocos_worker.ets"']:
