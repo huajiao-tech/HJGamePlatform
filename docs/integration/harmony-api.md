@@ -1,9 +1,9 @@
 <!-- SPDX-FileCopyrightText: 2026 Game Platform contributors -->
 <!-- SPDX-License-Identifier: LGPL-2.1-only -->
 
-# HJGamePlatform 鸿蒙 SDK 0.4.2 接口文档
+# HJGamePlatform 鸿蒙 SDK 0.4.4 接口文档
 
-包名 `hjgame-platform`，入口 `Index.ets`，`SDK_VERSION` 为 `'0.4.2'`。候选 HAR 面向 `arm64-v8a`，声明最低 API 14，使用 API 26 构建。ArkTS 方法和回调均在 UI 线程使用。
+包名 `@hj-live/hjgame-platform`，入口 `Index.ets`，`SDK_VERSION` 为 `'0.4.4'`。候选 HAR 面向 `arm64-v8a`，声明最低 API 14，使用 API 26 构建。ArkTS 方法和回调均在 UI 线程使用。
 
 宿主为 `GPServiceConfig` 提供设备信任的 HTTPS 服务根地址，例如 `https://games.example.com`。服务端登记实际宿主包名、应用与游戏授权，按会话发放配套资源。游戏资源 ZIP 只接受清单 `schemaVersion: 4`。现有 Schema 3 资源需要重新构建，并更新平台的资源登记、大小和 SHA-256。包内 SDK 自身清单的 `schema` 与游戏资源 ZIP 的 `schemaVersion` 分别用于各自的校验。
 
@@ -83,7 +83,7 @@ import { common } from '@kit.AbilityKit';
 import {
   GamePlatformV2, GPGameController, GPGameInfo, GPGameListenerAdapter,
   GPInitParams, GPLoadParams, GPServiceConfig
-} from 'hjgame-platform';
+} from '@hj-live/hjgame-platform';
 
 function initialize(
   ability: common.UIAbilityContext, baseUrl: string, appId: string, appKey: string,

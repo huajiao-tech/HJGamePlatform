@@ -155,8 +155,13 @@ int main(int argc,char** argv){assert(argc==2);std::string mode=argv[1];int comp
         for relative in files:
             target=work/'native/cocos'/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(engine/'native/cocos'/relative,target)
         shutil.copy2(engine/'native/cocos/renderer/gfx-gles3/GLES3Std.h',work/'native/cocos/renderer/gfx-gles3/GLES3Std.h')
+        shutil.copy2(engine/'native/CMakeLists.txt', work/'native/CMakeLists.txt')
         subprocess.run(['patch','--force','--fuzz=0','-p1','-i',str(ROOT/'harmony/har/creator-3.8.8-harmony.patch')],cwd=work,check=True,stdout=subprocess.DEVNULL)
         patcher.extra_patch(work)
+        cmake = (work/'native/CMakeLists.txt').read_text()
+        assert 'cocos/platform/openharmony/modules/Accelerometer.' not in cmake
+        assert 'cocos/platform/empty/modules/Accelerometer.cpp' in cmake
+        assert 'libohsensor.so' not in cmake
         before={p:p.read_bytes() for p in work.rglob('*') if p.is_file()};patcher.extra_patch(work);assert all(p.read_bytes()==v for p,v in before.items())
         platform=(work/'native/cocos/platform/openharmony/OpenHarmonyPlatform.cpp').read_text()
         commit=platform[platform.index('extern "C" void hjHarmonyCommitRenderTarget()'):platform.index('extern "C" void hjHarmonyRetireRuntimeTarget()')]
