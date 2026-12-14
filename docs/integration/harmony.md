@@ -1,6 +1,8 @@
 # Harmony V2 接入
 
-SDK 0.4.2 的 ArkTS 方法、参数、回调、调用示例和错误码见 [0.4.2 接口文档](harmony-api.md)。游戏资源 ZIP 使用 Schema 4，旧资源须重建，并更新平台上的文件大小与 SHA-256 登记。
+SDK 0.4.3 的 ArkTS 方法、参数、回调、调用示例和错误码见 [0.4.3 接口文档](harmony-api.md)。游戏资源 ZIP 使用 Schema 4，旧资源须重建，并更新平台上的文件大小与 SHA-256 登记。
+
+使用 `ohpm install @hj-live/hjgame-platform@0.4.3` 安装公开 HAR。
 
 按 [独立鸿蒙 Demo](../../demo/harmony/README.md) 准备同一候选的 HAR、资源与宿主。按 [共用 Native V2 契约](native-v2.md) 实现应用登记、领码、续票、关闭和关房。
 
