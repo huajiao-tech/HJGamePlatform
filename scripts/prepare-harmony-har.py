@@ -150,16 +150,18 @@ def main() -> None:
     edit(polyfill, 'import cocos from "libcocos.so";', 'import cocos, { context } from "libcocos.so";')
     edit(polyfill, 'const displayUtils = cocos.getContext(ContextType.DISPLAY_UTILS);',
          'const displayUtils: context = cocos.getContext(ContextType.DISPLAY_UTILS);')
-    # The embedded runtime does not use the Creator template's system vibrator.
+    # The embedded runtime uses neither of these Creator system adapters.
     polyfill_source = polyfill.read_text()
     polyfill_source = polyfill_source.replace("import vibrator from '@ohos.vibrator';\n", '')
+    polyfill_source = polyfill_source.replace("import connection from '@ohos.net.connection'\n", '')
     polyfill_source = re.sub(
-        r'(?ms)^globalThis\.vibrate = \(duration: number\) => \{\n.*?^\}\n\n',
+        r'(?ms)^globalThis\.(?:vibrate = \(duration: number\)|getNetworkType = \(\)) => \{\n.*?^\}\n\n',
         '',
         polyfill_source,
     )
-    if '@ohos.vibrator' in polyfill_source or 'startVibration' in polyfill_source:
-        raise RuntimeError(f'Creator vibration adapter changed: {polyfill}')
+    if any(api in polyfill_source for api in ('@ohos.vibrator', 'startVibration', '@ohos.net.connection',
+                                             'getDefaultNetSync', 'getNetCapabilitiesSync')):
+        raise RuntimeError(f'Unused Creator system adapter remains: {polyfill}')
     polyfill.write_text(polyfill_source)
     manager = MODULE/'src/main/ets/cocos/WorkerManager.ets'
     for path in ['"billiardshar/ets/workers/cocos_worker.ets"', '"entry/ets/workers/billiards_cocos_worker.ets"',
@@ -295,7 +297,7 @@ def main() -> None:
         'modules':[{'name':'billiardshar','srcPath':'./entry','targets':[{'name':'default','applyToProducts':['default']}]}]}, indent=2)+'\n')
     (MODULE/'src/main/module.json5').write_text(json.dumps({'module': {
         'name':'billiardshar','type':'har','deviceTypes':['phone','tablet'],
-        'requestPermissions':[{'name':'ohos.permission.INTERNET'},{'name':'ohos.permission.GET_NETWORK_INFO'}]}},indent=2)+'\n')
+        'requestPermissions':[{'name':'ohos.permission.INTERNET'}]}},indent=2)+'\n')
     (MODULE/'hvigorfile.ts').write_text("export { harTasks } from '@ohos/hvigor-ohos-plugin';\n")
     (MODULE/'oh-package.json5').write_text(json.dumps({'name':'game-platform-v2','version':distribution,'main':'Index.ets',
         'dependencies':{'libcocos.so':'file:./src/main/cpp/types/libcocos'},'metadata':{'workers':['./src/main/ets/workers/cocos_worker.ets']}},indent=2)+'\n')

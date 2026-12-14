@@ -386,6 +386,13 @@ def patch_target_retirement(engine: Path) -> None:
 
 def extra_patch(engine: Path) -> None:
     source = Path(__file__).resolve().parent.parent/'harmony/har'
+    cmake = engine/'native/CMakeLists.txt'
+    cmake_source = cmake.read_text()
+    # Keep the accelerometer interface without subscribing to device sensors.
+    cmake_source = cmake_source.replace('        cocos/platform/openharmony/modules/Accelerometer.',
+                                        '        cocos/platform/empty/modules/Accelerometer.')
+    cmake_source = cmake_source.replace('        libohsensor.so\n', '')
+    cmake.write_text(cmake_source)
     if any(marker in (engine/'native/cocos/core/Root.cpp').read_text() for marker in
            ('HJ_RENDER_COORDINATOR_PATCH_V1', 'HJ_RENDER_COORDINATOR_PATCH_V2')):
         raise SystemExit('Render coordinator source identity differs; rebuild the isolated editor from its locked base')

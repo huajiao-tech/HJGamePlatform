@@ -219,6 +219,15 @@ def main():
         if unused_sources:
             raise RuntimeError(f'HAR contains unused ArkTS sources: {sorted(unused_sources)}')
         if required-names: raise RuntimeError(f'HAR missing required entries: {sorted(required-names)}')
+        permissions = json.load(package.extractfile('package/src/main/module.json'))['module']['requestPermissions']
+        if permissions != [{'name': 'ohos.permission.INTERNET'}]:
+            raise RuntimeError('HAR must declare only INTERNET')
+        native = package.extractfile('package/libs/arm64-v8a/libcocos.so').read()
+        if any(symbol in native for symbol in (b'OH_Sensor_Subscribe', b'OH_Sensor_Unsubscribe', b'libohsensor.so')):
+            raise RuntimeError('HAR still contains native sensor subscriptions')
+        polyfill = package.extractfile('package/src/main/ets/cocos/oh-adapter/sys-ability-polyfill.ets').read()
+        if b"@ohos.net.connection" in polyfill or b"globalThis.getNetworkType" in polyfill:
+            raise RuntimeError('HAR still contains system network status queries')
         for name, content in package_documents.items():
             if package.extractfile(f'package/{name}').read() != content:
                 raise RuntimeError(f'HAR package document differs from build input: {name}')
