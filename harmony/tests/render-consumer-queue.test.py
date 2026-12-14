@@ -37,6 +37,7 @@ def patched_present(engine: Path, work: Path) -> str:
         target = work/'native/cocos'/relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(engine/'native/cocos'/relative, target)
+    shutil.copy2(engine/'native/CMakeLists.txt', work/'native/CMakeLists.txt')
     subprocess.run(
         ['patch', '--force', '--fuzz=0', '-p1', '-i',
          str(ROOT/'harmony/har/creator-3.8.8-harmony.patch')],
