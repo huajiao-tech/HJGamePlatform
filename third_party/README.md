@@ -22,8 +22,8 @@ against the publisher SHA-256. Creator/JDK `ObservedSha256` fields are local
 provenance checksums, not claimed publisher signatures.
 
 The probe scene derives from the engine's empty 2D scene template; table/ball
-drawing code is original. A full runtime SBOM and Creator SDK redistribution terms review
-remain M5/commercial-delivery prerequisites. This is not a completed license audit.
+drawing code is original. A full runtime SBOM remains a prerequisite for
+M5 and commercial delivery. This is not a completed license audit.
 
 Embedded preview now bundles the Creator-provided game-sdk, OkHttp 3.12.14,
 Okio 1.15.0 and expansion-zipfile JARs inside the runtime AAR. Their observed
@@ -99,4 +99,4 @@ contains the runtime string `7.80.0-DEV` (SHA-256
 `dad4da076f84f5072d1c1b5fe706b0c036bfebf30986baeee646a7fe6e4926e6`).
 The [shipped header](https://github.com/cocos/cocos-engine-external/blob/c16ca649a9ab3c40543e989609c34d7bcecf8b7e/openharmony/arm64-v8a/include/curl/curlver.h)
 declares `7.74.0-DEV`. The exact curl source commit and final HAR link input
-remain open, as do Creator-specific redistribution terms. See [license scope](../LICENSE-SCOPE.md).
+remain open. See [license scope](../LICENSE-SCOPE.md).

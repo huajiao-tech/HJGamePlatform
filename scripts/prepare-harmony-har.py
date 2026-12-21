@@ -44,8 +44,7 @@ def creator_template_notices(engine: Path) -> bytes:
     revision = json.loads((ROOT/'toolchain.lock.json').read_text())['cocosEngineRevision']
     sections = [(
         '===== Cocos Creator terms (Harmony templates) =====\n'
-        f'Upstream source: https://github.com/cocos/cocos-engine/tree/{revision}\n'
-        'Public redistribution of the Creator-specific portions is pending confirmation.'
+        f'Upstream source: https://github.com/cocos/cocos-engine/tree/{revision}'
     ).encode()]
     for relative in (
         'templates/common/Classes/Game.cpp',

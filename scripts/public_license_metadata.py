@@ -13,7 +13,7 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT_LICENSE = "LGPL-2.1-only"
 BILLIARDS_LICENSE = "GPL-3.0-only"
-SCOPE = "The projectLicense applies to the LGPL-marked files. See LICENSE-SCOPE.md for the file and artifact scope, third-party terms, and pending permissions."
+SCOPE = "The projectLicense applies to the LGPL-marked files. See LICENSE-SCOPE.md for file and artifact licensing and third-party terms."
 MANIFEST_PATH = "licenses/manifest.json"
 PRIVATE_INPUT = "server/internal/auth/company_environment.go"
 PROJECT_LICENSE_FILE = f"LICENSES/{PROJECT_LICENSE}.txt"

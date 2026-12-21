@@ -1,6 +1,6 @@
 # 游戏平台授权范围
 
-**Cocos Creator 专用模板和专用引擎片段的公开再分发授权待确认。** 桌球 C++ 物理内核及其受覆盖的组合按 GNU GPL 第 3 版分发，范围见[桌球物理内核](#桌球物理内核)。
+桌球 C++ 物理内核及其受覆盖的组合按 GNU GPL 第 3 版分发，范围见[桌球物理内核](#桌球物理内核)。
 
 [REUSE.toml](REUSE.toml) 标记各文件适用的许可证。平台、独立大厅、部署示例、游戏项目及原创素材中标记 `LGPL-2.1-only` 的文件沿用该许可。桌球 C++ 内核、专用原生能力和 C++ Worker 的适用源码按 `GPL-3.0-only` 标记，内核保留适用的 MIT 署名和许可。项目文件使用 `2026 Game Platform contributors` 署名。[LGPL 正文](LICENSE) · [GPLv3 正文](LICENSES/GPL-3.0-only.txt)
 
@@ -30,9 +30,9 @@ REUSE 中标记 GPLv3 的桌球自研代码采用 GNU LGPL 2.1 第 3 条允许�
 | 桌球 Web Bundle、独立大厅镜像 | 包含直接分发或嵌入资源的 `billiards-core.wasm`。独立大厅镜像携带桌球 Web Bundle。 |
 | C++ Worker 镜像 | `billiards_worker` 直接编译桌球内核，须提供对应的 Worker、RPC 定义和生成输入、依赖及镜像构建脚本。 |
 | Android AAR、iOS XCFramework | `billiards-capability` 和 `HJBilliardsCapability` 编入桌球内核。独立或随 SDK 组合分发时，按实际链接和交付范围附上适用声明及对应源码。 |
-| Harmony HAR | `libcocos.so` 同时编入桌球内核和 Creator 专用输入。分发前需确认这些输入的授权与 GPLv3 兼容，或在将它们移出受覆盖组合后重新核对。 |
+| Harmony HAR | `libcocos.so` 包含桌球内核和 [Creator 专用片段](#creator-专用片段及其制品范围)。 |
 
-随上述制品提供可取得的完整对应源码，包含实际使用的改编、配套源代码和控制编译及安装的脚本。发布下载件时，在同一发布位置无额外费用提供对应源码，并用同一候选的源提交与制品 SHA-256 建立对应。随后以精确源提交验证可重建，保留 `licenses/`、构建清单和适用的运行时声明。向下游以其产品或应用的一部分交付时，按 GPLv3 第 6 条同时核对适用的安装信息。现有 SDK 和镜像脚本生成许可材料，用于候选核对；Creator 专用片段及实际制品的分发仍以授权和源码交付核对为准。[SDK 构建](docs/development/sdk-build.md#本地公开候选) · [Web 和镜像构建](demo/standalone/README.md#构建本地镜像归档)
+随上述制品提供可取得的完整对应源码，包含实际使用的改编、配套源代码和控制编译及安装的脚本。发布下载件时，在同一发布位置无额外费用提供对应源码，并用同一候选的源提交与制品 SHA-256 建立对应。随后以精确源提交验证可重建，保留 `licenses/`、构建清单和适用的运行时声明。向下游以其产品或应用的一部分交付时，按 GPLv3 第 6 条同时核对适用的安装信息。SDK 和镜像构建脚本会生成配套的许可材料。[SDK 构建](docs/development/sdk-build.md#本地公开候选) · [Web 和镜像构建](demo/standalone/README.md#构建本地镜像归档)
 
 ## Cocos 的 MIT 片段
 
@@ -89,6 +89,6 @@ REUSE 中标记 GPLv3 的桌球自研代码采用 GNU LGPL 2.1 第 3 条允许�
 | [音频适配](scripts/cocos_audio_adapter.py)的 `apple_audio` | `AudioEngine-inl.mm`，2014–2016 Chukong Technologies Inc.、2017–2022 Xiamen Yaji Software Co., Ltd. | 只启用上表的 MIT 音频适配。 |
 | [iOS 适配](scripts/prepare-ios-dynamic.py) | `IOSPlatform.mm`、`SystemWindow.mm`、`Screen.mm`、`System.mm` 署名为 2021–2022 Xiamen Yaji Software Co., Ltd.。`WebSocket-apple.mm` 同一权利人署名为 2017–2022。 | 无对应输入。 |
 
-这些专用片段及包含它们的 SDK 制品的公开分发授权仍待确认。[Creator 使用条款](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/licenses/EDITOR_license_and_terms_en.txt#L13-L19) · [Harmony 模板](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/templates/harmonyos-next/entry/src/main/ets/pages/index.ets) · [原生模板](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/templates/common/Classes/Game.h) · [Native 运行时 JS](https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/platforms/native)
+[Creator 使用条款](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/licenses/EDITOR_license_and_terms_en.txt#L13-L19) · [Harmony 模板](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/templates/harmonyos-next/entry/src/main/ets/pages/index.ets) · [原生模板](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/templates/common/Classes/Game.h) · [Native 运行时 JS](https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/platforms/native)
 
 [OpenHarmony 平台](https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/platform/openharmony) · [JSVM 引擎](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/bindings/jswrapper/jsvm/ScriptEngine.cpp) · [Apple 音频](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/audio/apple/AudioEngine-inl.mm) · [iOS 平台](https://github.com/cocos/cocos-engine/tree/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/platform/ios) · [iOS WebSocket](https://github.com/cocos/cocos-engine/blob/411f98df047c25902f93440d4b22925c2fb65461/native/cocos/network/WebSocket-apple.mm)
